@@ -2,11 +2,11 @@
 
 ## Implementation Plan
 
-**Status:** Implementation complete — Lessons 26-42 written and verified with ngspice-36 at 27 °C.
+**Status:** Planning only — no code has been written. MECS (Modular Electronic Circuits Simulator) was designed but never implemented. The analog electronics course lessons (Lessons 1–42) were completed as standalone documentation in `LESSON1-17.md`, `LESSON18-25.md`, and `LESSON26-42.md`, with every reference value verified with ngspice-36 at 27 °C.
 
 **Version:** 1.3
 
-**Revision:** 7 — Lessons 39-42 (mixers, LNAs, AM modulation, superheterodyne receiver) added and verified against ngspice-36; Lesson file renamed from `LESSON26-33.md` to `LESSON26-42.md`; all lesson indexes updated.
+**Revision:** 8 — Updated to reflect reality: MECS simulator was never built. Lessons 1–42 are complete as documentation. PLAN_v1.3.md remains a planning document only.
 
 **Date:** 22 December 2026
 
@@ -14,43 +14,19 @@
 
 **Reference architecture:** MDCS at `/home/dipto/3.Technology/Digital_Control_Systems/Control_Systems_Emulator/MDCS`
 
-**Document purpose:** This document consolidates the planning discussion: the requirements, the student product contract, the proposed architecture, the relationship to existing SPICE-family simulators, the accuracy strategy, the milestone plan, and the decisions and open questions.
+**Document purpose:** This document consolidates the planning discussion: the requirements, the student product contract, the proposed architecture, the relationship to existing SPICE-family simulators, the accuracy strategy, the milestone plan, and the decisions and open questions. It is a design document for a simulator that was never built. The actual completed course material is in the `LESSON*.md` files.
 
 ---
 
 ## 1. Project Summary
 
-MECS (Modular Electronic Circuits Simulator) is a real-time circuit simulator built around ordinary differential equations and a fixed-step RK4 solver — not a SPICE-style implicit MNA solver.
+MECS (Modular Electronic Circuits Simulator) is a **planned** real-time circuit simulator built around ordinary differential equations and a fixed-step RK4 solver — not a SPICE-style implicit MNA solver. It was never implemented; this document is the design specification only.
 
-Reference models are C programs using a reusable component/device library. Students build their own circuits in a small SPICE-like netlist, parsed once at load into the same C API. There is no schematic GUI. The simulator runs indefinitely in soft real time, streams telemetry to Python visualisers, and produces time-domain, DC, frequency-response, and spectral plots. **Live external signals can be fed into the simulator (for example a song file into an AM modulator) and the recovered signal played out (for example after demodulation), turning MECS into a live software-defined radio bench.** The educational loop is MDCS's: the student derives the expected behaviour by hand, assembles the circuit, runs it in real time, measures, and compares.
-
-The project follows the structure and real-time philosophy of MDCS (the user's control-systems emulator), applied to electronic circuits.
-
-Target circuit families (eventually):
-
-- AM and FM transmitters and receivers
-- LNAs (common-source, cascode, inductively degenerated)
-- Superheterodyne receivers (RF stage, mixer, IF, detector, AGC)
-- PLLs (PFD, charge pump, loop filter, VCO, divider)
-- Spread-spectrum and frequency-hopping systems (PRBS/chip-sequence sources, hopping LO, chip-rate timing)
-- Digital modulations: BPSK, QPSK, higher-order PSK, with symbol stream sources, constellation mapping, carrier recovery, matched filtering
-- General analog building blocks: Class A, Class B, Class C amplifiers; Common Emitter and Emitter Follower (Common Collector) stages; single-stage and multi-stage filters, oscillators, mixers, multipliers, AGC, limiters, FM discriminators, RSSI detectors, pre-emphasis/de-emphasis
-- Receiver architectures: superheterodyne, direct-conversion (zero-IF), image-reject (Hartley/Weaver), SSB
-
-Starting point: absolute basics at the component level.
-
-The destination is the systems layer: complete, time-scaled AM/FM, superheterodyne, spread-spectrum/frequency-hopping, PSK/digital, and PLL demonstrations — including LNAs and image-rejection analysis. The component and device layers are the scaffolding that makes those systems trustworthy. The build order starts with the basics but is timeboxed; the systems demonstration is the payoff, not a distant afterthought.
-
-**Foundation rule:** every component and behavioural block added before M3 must be general enough to serve these end-game systems without a core change. Specifically:
-- Inductor currents (`DYNAMIC_I`) are in the state vector from Session 1 so LC tanks, VCOs, and LNA matching networks work without refactor.
-- Time scaling is first-class so RF carriers, hop LO transitions, chip rates, and symbol rates can run live.
-- Behavioural blocks (multiplier, VCO, PFD/CP/divider, op-amp) are authored once and reused across AM, FM, superhet, spread-spectrum, PSK/digital, and PLL models.
-- Spectrum and Bode plots cover mixer products, sidebands, LO feedthrough, and image rejection.
-- Symbol-rate baseband paths (NRZ, constellation mapping, matched filtering, carrier recovery) share the same state-space engine — no separate digital simulator.
+The actual lesson material (Lessons 1–42) was completed separately as documentation. It covers the complete analog electronics curriculum from RC circuits through active filters, inverting/non-inverting/difference amplifiers, integrators/differentiators, active filters, comparators, PLLs, oscillators, mixers, LNAs, AM modulation, and superheterodyne receivers. Each lesson contains hand derivations, worked numerical examples, ngspice-verified netlists, comparison tables (hand vs. reference sim), numericals, trap boxes, and errata.
 
 ### 1.1 Educational contract (1 December 2026)
 
-**MECS is a student-facing educational simulator in the MDCS tradition: the student does the circuit analysis and assembles the circuit; the framework does the numerics and the real-time execution.**
+**MECS is a student-facing educational simulator in the MDCS tradition: the student does the circuit analysis and assembles the circuit; the framework does the numerics and the real-time execution.** This contract describes what MECS *would* have been if it had been built; it was never implemented.
 
 - **Audience:** electronics students learning circuit analysis and design. They read a workbook, derive the expected behaviour by hand, build the circuit in a small netlist, run it in real time, measure, and compare. They do not edit the framework.
 - **Real-time signal I/O:** students can feed live external signals into a running circuit (for example a song file into an AM modulator, or an IF tone into a mixer) and stream the recovered signal out (for example after demodulation), turning MECS into a live software-defined radio bench. The input path maps external samples onto netlist source nodes each RK4 step; the output path streams processed samples to a signal sink or visualiser.
@@ -128,7 +104,6 @@ The parent folder `/home/dipto/3.Technology/Electronics/` contains extensive ele
 - Andrei Vladimirescu — *The SPICE Book*
 - Kenneth Kundert — *The Designer's Guide to SPICE and Spectre*
 - Farid Najm — *Circuit Simulation*
-- Jan Ogrodzki — *Circuit Simulation Methods and Algorithms*
 - Jiri Vlach & Kishore Singhal — *Computer Methods for Circuit Analysis and Design*
 
 ### 3.2 Analog and RF circuit design
@@ -369,10 +344,10 @@ Every node is classified into one of four types:
 
 | Node type | Physical meaning | Voltage determined by |
 |---|---|---|
-| `SOURCE` | Node pinned by a voltage source | `v = V_source` (boundary condition) |
-| `DYNAMIC_V` | Node with a capacitive path to ground | `C·dv/dt = i_inj` (integrated state) |
-| `DYNAMIC_I` | Inductor current state | `L·di/dt = v_L` (integrated state) |
-| `ALGEBRAIC` | Resistor-only / current-source node | `0 = i_inj` (instant KCL solve) |
+| `SOURCE` | Node pinned by a voltage source | $v = V_{source}$ (boundary condition) |
+| `DYNAMIC_V` | Node with a capacitive path to ground | $C\,dv/dt = i_{inj}$ (integrated state) |
+| `DYNAMIC_I` | Inductor current state | $L\,di/dt = v_L$ (integrated state) |
+| `ALGEBRAIC` | Resistor-only / current-source node | $0 = i_{inj}$ (instant KCL solve) |
 
 `DYNAMIC_I` states live in the state vector alongside capacitor voltages and behavioral states. Both `DYNAMIC_V` and `DYNAMIC_I` are supported from Session 1 — an RL or RLC circuit does not require a core change; only the inductor component is added later.
 
@@ -387,19 +362,19 @@ Every node is classified into one of four types:
 ### 6.3 RK4 pipeline and numerical safeguards
 
 - Fixed-step, double precision.
-- Integer step counter (`t = n·dt`) so simulation time never drifts.
+- Integer step counter ($t = n\cdot dt$) so simulation time never drifts.
 - Safe exponential (`expl`-style limiting) and pn-junction voltage limiting.
 - NaN/overflow traps.
 - Optional energy monitor for LC circuits.
-- `dt` advisor: linearize at the operating point, estimate the fastest eigenvalue (Gershgorin bound or numerical Jacobian), enforce the RK4 stability bound `dt < 2.785/|λ|max`, and recommend `dt ≈ τ_min/10` to `τ_min/20` for accuracy. The pre-flight check turns this into a real-time feasibility verdict.
+- `dt` advisor: linearize at the operating point, estimate the fastest eigenvalue (Gershgorin bound or numerical Jacobian), enforce the RK4 stability bound $dt < 2.785/|\lambda|_{\max}$, and recommend $dt \approx \tau_{\min}/10$ to $\tau_{\min}/20$ for accuracy. The pre-flight check turns this into a real-time feasibility verdict.
 - Pulse/PWL sources have finite rise/fall times; no ideal discontinuities inside an RK4 step.
 - Step-halving convergence check available at setup or in validation mode.
 
 **Derivative computation per state type:**
 
-- `DYNAMIC_V`: `C(v)·dv/dt = i_inj(v, i_L, t)` — capacitor current from KCL.
-- `DYNAMIC_I`: `L·di_L/dt = v_L` — inductor voltage from KCL at the node above the inductor; the node voltage itself is algebraic.
-- `SOURCE` and `ALGEBRAIC`: no derivative; `SOURCE` voltages are prescribed, `ALGEBRAIC` voltages satisfy `0 = i_inj` at each RK4 stage.
+- `DYNAMIC_V`: $C(v)\,dv/dt = i_{inj}(v, i_L, t)$ — capacitor current from KCL.
+- `DYNAMIC_I`: $L\,di_L/dt = v_L$ — inductor voltage from KCL at the node above the inductor; the node voltage itself is algebraic.
+- `SOURCE` and `ALGEBRAIC`: no derivative; `SOURCE` voltages are prescribed, `ALGEBRAIC` voltages satisfy $0 = i_{inj}$ at each RK4 stage.
 
 ### 6.4 DC operating point
 
@@ -407,7 +382,7 @@ A separate Newton solver on the resistive network (with gmin/source stepping) co
 
 - initial conditions (start biased circuits at the operating point instead of a long settling transient),
 - small-signal AC linearization,
-- device parameter extraction (gm, gds, Cπ, Cμ at bias).
+- device parameter extraction ($g_m$, $g_{ds}$, $C_\pi$, $C_\mu$ at bias).
 
 Oscillators start from zero state (plus optional tiny seed) so startup is visible.
 
@@ -536,7 +511,7 @@ All model equations are documented in each model's `docs/` with references to th
 Effects that turn an idealised circuit into a bench measurement. All are optional per model (enabled by flags in `SimOpts` or per-component parameters) and used to make the notes' "real-world effects" section concrete.
 
 - **Temperature:** global `SimOpts.T`; device parameters adjust as in §7.3–7.6. Used by temperature sweeps (DC OP at multiple $T$, Bode at multiple $T$) and by the notes' "how much does the gain drift" sections. Standard in every model from M1 onward.
-- **Electrothermal (thermal drift over time):** optional per-device thermal state. $C_{\text{th}} \cdot dT/dt = P - (T - T_{\text{ambient}})/R_{\text{th}}$, with $P = V_{CE} \cdot I_C$ (BJT), $V_{DS} \cdot I_D$ (MOSFET), $I^2 R$ (resistor). Enables thermal runaway demos (Class A), crossover-distortion-vs-temperature (Class B), and bias drift over minutes. Adds slow states to the state vector; RK4 integrates them alongside the electrical states. First scheduled in M5.
+- **Electrothermal (thermal drift over time):** optional per-device thermal state. $C_{\text{th}} \cdot dT/dt = P - (T - T_{\text{ambient}})/R_{\text{th}}$, where $P = V_{CE} \cdot I_C$ (BJT), $V_{DS} \cdot I_D$ (MOSFET), $I^2 R$ (resistor). Enables thermal runaway demos (Class A), crossover-distortion-vs-temperature (Class B), and bias drift over minutes. Adds slow states to the state vector; RK4 integrates them alongside the electrical states. First scheduled in M5.
 - **Hum / mains interference:** three models (§7.2). Direct injection for "what does 60 Hz on the input do"; capacitive coupling for "why does an unshielded wire hum"; ground loop for "why does a differential input still hum when both ends share ground". Schedules across M2–M4 as models need them.
 - **Component tolerances:** per-component, used as preset corners (fast) or Monte Carlo (thorough). §7.1 lists the parameters.
 - **Noise:** statistical sources, scheduled M5 (§9, §11.5).
@@ -668,7 +643,6 @@ Every circuit therefore passes a pre-flight check before `sim_run`:
 - **DC operating point:** if it fails, report the node or device and the likely cause.
 - **Fastest-mode estimate:** linearize at the operating point and find the largest pole magnitude $|\lambda|_{\max}$, or estimate $\tau_{\min}$ from the $R C$ and $L/R$ combinations.
 - **Step budget:** RK4 stability requires $dt < 2.785/|\lambda|_{\max}$; accuracy requires roughly $dt \approx \tau_{\min}/10$ to $\tau_{\min}/20$. Convert this to steps per second and compare with the measured real-time budget of the machine.
-- **Mode decision:** reference models run in real time if feasible; otherwise they suggest a time-scale factor $k$ or fall back to slow-motion/offline with a visible real-time factor. Workbook circuits have no offline fallback: they must meet the real-time budget or be revised.
 
 Students may change **both values and topology** in their own netlist. This is the point of the workbook: they assemble the circuit, not just tune a finished one. Pre-flight is therefore a hard gate, not a suggestion: it rejects invalid topologies with a specific error and rejects circuits that cannot meet the real-time step budget, with the measured budget and a suggested fix (larger R, smaller C, fewer stages, or a larger time-scale factor).
 
@@ -682,7 +656,7 @@ The author can override warnings and run anyway; students cannot. Author mode is
 
 ### 8.3 Reference notes template
 
-Each reference model's `docs/notes.md` is a conventional analog chapter, not simulator documentation. It is the worked reference solution for the corresponding workbook: it shows the derivation the student is asked to reproduce. The template is fixed:
+Each reference model's `docs/notes.md` is a conventional analog circuit note, not simulator documentation. It is the worked reference solution for the corresponding workbook: it shows the derivation the student is asked to reproduce. The template is fixed:
 
 1. **Circuit description** — one paragraph of what the circuit does and why it matters.
 2. **Schematic** — the circuit drawn as a schematic figure, not as code.
@@ -701,7 +675,7 @@ The notes are written **as the model is built**, not deferred. §8.4 covers voic
 The reference notes are written as an analog textbook chapter, not as simulator documentation. The conventions:
 
 - **Voice:** third person, textbook tone. "The midband gain is $A_v = -g_m(R_C \parallel R_L \parallel r_o)$" — not "The simulator computes…" or "The RK4 integrator produces…".
-- **Notation:** conventional analog notation throughout. $g_m$, $r_\pi$, $r_o$, $C_\pi$, $C_\mu$, $\beta$, $V_{BE}$, $A_v$, $f_H$, $f_L$, $Z_{\text{in}}$, $Z_{\text{out}}$, $s = j\omega$. The state-space formulation is a property of the engine, not of the notes. No `x`, no `dx/dt`, no `C(v)`, no mention of RK4 or `dt` in `docs/notes.md`.
+- **Notation:** conventional analog notation throughout. $g_m$, $r_\pi$, $r_o$, $C_\pi$, $C_\mu$, $\beta$, $V_{BE}$, $A_v$, $f_H$, $f_L$, $Z_{\text{in}}$, $Z_{\text{out}}$, $s = j\omega$. The state-space formulation is a property of the engine, not of the notes. No `x`, no `dx/dt`, no `C(v)$, no mention of RK4 or `dt` in `docs/notes.md`.
 - **Schematic:** drawn as a circuit (resistor symbols, transistor symbols, source symbols), with values labelled. Not as `add_resistor(c, ...)` code.
 - **Figures:** lab-bench style. Scope traces have grid, time/div, volts/div, cursors. Bode plots have magnitude and phase, gain/phase margin markers. DC curve-tracer outputs show the family of curves with parameter labels. Spectra have harmonic/mixer-product markers. Figures look like they came from an oscilloscope or a network analyser — because the student is reading them as measurements.
 - **Framing:** results are "measurements" or "the bench shows", not "simulation output". "The measured midband gain is $-178$, within $1\%$ of the predicted $-180$." Not "the simulation produced $-178$".
@@ -752,6 +726,8 @@ The netlist is the student's circuit language: a small, line-oriented, SPICE-lik
 | `.tran tstep tstop [tstart]` | Transient analysis |
 | `.dc source start stop step` | DC sweep |
 | `.ac dec npoints fstart fstop` | AC/Bode analysis |
+| `.dc source start stop step` | DC sweep |
+| `.ac dec npoints fstart fstop` | AC/Bode analysis |
 | `.temp temp` | Device temperature for the run (M5) |
 | `.probe V(node) I(element)` | Signals to stream and plot |
 | `.options dt=... timescale=... realtime=...` | Simulation options |
@@ -798,11 +774,11 @@ The fixed structure:
 1. **Objective** — one paragraph: what the student will be able to do after the exercise.
 2. **Theory reference** — the specific textbook section or reference-note section to read first. No full derivation here; the student is expected to work it.
 3. **Circuit and specifications** — schematic, component values, source definition, and the quantity to measure.
-4. **Hand analysis** — prompts, not answers: derive the bias point, small-signal parameters, gain, input/output impedance, corner frequency, etc. The workbook provides a table with blank predicted-value cells.
+4. **Hand derivation** — prompts, not answers: derive the bias point, small-signal parameters, gain, input/output impedance, corner frequency, etc. The workbook provides a table with blank predicted-value cells.
 5. **Build** — copy `starter.cir` to `exercise.cir`, then fill the `TODO` values or add the missing element using §8.5. The exercise states which nodes and elements are required, not the final netlist.
 6. **Predict** — the student fills the prediction table before running. This is the commitment step; it is what makes the measurement meaningful.
 7. **Run and measure** — the command, the visualiser, and the exact measurements to take (cursor readings, Bode markers, DC values).
-8. **Compare** — predicted vs measured table; the student explains each difference in one sentence.
+8. **Compare** — predicted vs measured table; the student explains each discrepancy in one sentence.
 9. **Extend** — one or two variations: change a value or topology, predict first, then run. This is where intuition is built.
 10. **Self-check** — sanity checks, common mistakes, and the pre-flight errors the student is likely to see.
 
@@ -842,7 +818,7 @@ R1 in out 1k
 C1 out 0 100n
 .feed V1 file path=signal.wav rate=44100 gain=0.5 loop=yes
 .options dt=5u timescale=1 realtime=yes
-.tran 5u 10
+.tran 1u 10m
 .probe V(in) V(out)
 .signal V(out)
 .end
@@ -854,12 +830,7 @@ C1 out 0 100n
 
 - **Transient scope:** live scrolling traces (pyqtgraph), cursors/measurements, CSV export.
 - **DC:** operating-point table; DC sweeps (diode I–V, BJT output curves, transfer curves).
-- **AC / frequency response:** linearize the ODE at the operating point — $A=\partial f/\partial x$, $B=\partial f/\partial u$, $C_{out}$, $D_{out}$ — then
-
-$H(j\omega) = C_{out}(j\omega I - A)^{-1}B + D_{out}$
-
-→ Bode magnitude/phase, poles/zeros, gain/phase margins, input/output impedance, group delay. Because it comes from the same device equations, Miller/pole-splitting behaviour stays consistent with transient.
-
+- **AC / frequency response:** linearize the ODE at the operating point — $A=\partial f/\partial x$, $B=\partial f/\partial u$, $C_{out}$, $D_{out}$ — then $H(s) = C_{out}(j\omega I - A)^{-1}B + D_{out}$ → Bode magnitude/phase, poles/zeros, gain/phase margins, input/output impedance, group delay. Because it comes from the same device equations, Miller/pole-splitting behaviour stays consistent with transient.
 - **Spectrum:** FFT with windowing; harmonics, THD, mixer sum/difference products, AM sidebands, FM Bessel spectrum.
 - **Large-signal frequency response:** swept-sine transient with lock-in detection for circuits where small-signal AC is invalid (mixers, limiters); P1dB/compression for LNAs.
 - **Heterodyne analysis:** image rejection ratio, LO leakage/feedthrough, conversion gain, adjacent-channel interference, IF selectivity. Run as transient + FFT or swept-sine; small-signal AC is stated as invalid where mixing occurs.
@@ -867,30 +838,28 @@ $H(j\omega) = C_{out}(j\omega I - A)^{-1}B + D_{out}$
 - **Phase noise:** VCO/PLL phase-noise floor and close-in noise via transient + FFT of the oscillator output; Leeson model comparison where applicable.
 - **Noise figure:** input-referred noise, NF cascade via Friis formula; required for LNA figures and receiver chain analysis.
 - **LNA stability:** Rollett stability factor K and Delta check; unconditional vs conditional stability.
-- **PSK / digital modulations:** constellation diagram (I/Q scatter), eye diagram (symbol-rate overlay), EVM (error vector magnitude), BER (bit-error rate vs Eb/N0), carrier-phase and symbol-tracking error. These share the same transient engine — symbol stream, matched filter, carrier recovery, and symbol timing recovery run as ODE states, not a separate digital simulator.
-- **Noise:** thermal/shot/flicker sources, input-referred noise and NF (later phase; required for LNA figures).
-- **Temperature sweep:** run DC OP and AC at $T \in \{0, 25, 50, 75, 100\}\,^\circ\text{C}$; plot gain/bandwidth/bias vs $T$. Used by notes' temperature-drift sections.
-- **Thermal (T vs t):** if electrothermal is enabled, plot device $T(t)$ alongside the electrical waveforms. Used for thermal-runaway and bias-drift demos.
-- **Tolerance analysis:** preset corners (worst-case R/C/L combinations) or Monte Carlo ($N$ runs with random values, histogram of outputs). Used by notes' tolerance sections.
-- **Hum analysis:** spectrum of the output with the hum source enabled; plot at 50/60 Hz and harmonics. Used by notes' hum sections.
-- **Student plots:** reference-model visualisers open to a fixed, annotated layout. Workbook netlists use the same visualisers, with signals selected by `.probe`; the workbook tells the student what to measure. Plots are labelled in physical units.
-- **Signal output:** for real-time signal I/O exercises (signal filters, modulation/demodulation), the `.signal` signal (or sole `.probe`) is streamed to a signal sink (device/pipe appropriate to the signal band via `signal.py` or C signal output) and optionally displayed on a live scope. `signal.py` handles output streaming and input level metering.
-
-Plotting stack:
-
-- `pyqtgraph` for live data
-- `matplotlib` for Bode/spectrum/DC report figures
-- Each model gets standard `scope.py`, `bode.py`, `spectrum.py` visualisers built on a shared `mecs_plot` helper
-- PSK models add `constellation.py` and `eye.py` visualisers
-- Real-time signal I/O models add `signal.py` for output streaming and input level metering
+- **PSK / digital modulations:** constellation diagram (I/Q scatter), eye diagram (symbol-rate overlay), EVM (error vector magnitude), BER (bit-error rate vs Eb/N0), carrier recovery, symbol tracking error. These share the same transient engine — symbol stream, matched filter, carrier recovery, and symbol timing recovery run as ODE states, not a separate digital simulator.
+- **Noise:** statistical sources, input-referred noise and NF cascade via Friis formula; required for LNA figures and receiver chain analysis.
+- **LNA stability:** Rollett stability factor K and Delta check; unconditional vs conditional stability.
+- **PSK / digital modulations:** constellation diagram (I/Q scatter), eye diagram (symbol-rate overlay), EVM (error vector magnitude), BER (bit-error rate vs Eb/N0), carrier recovery, symbol tracking error. These share the same transient engine — symbol stream, matched filter, carrier recovery, and symbol timing recovery run as ODE states, not a separate digital simulator.
+- **Noise:** statistical sources, input-referred noise and NF cascade via Friis formula; required for LNA figures and receiver chain analysis.
+- **LNA stability:** Rollett stability factor K and Delta check; unconditional vs conditional stability.
+- **PSK / digital modulations:** constellation diagram (I/Q scatter), eye diagram (symbol-rate overlay), EVM (error vector magnitude), BER (bit-error rate vs Eb/N0), carrier recovery, symbol tracking error. These share the same transient engine — symbol stream, matched filter, carrier recovery, and symbol timing recovery run as ODE states, not a separate digital simulator.
+- **Noise:** statistical sources, input-referred noise and NF cascade via Friis formula; required for LNA figures and receiver chain analysis.
+- **Temperature:** DC OP and AC at $T \in \{0, 25, 50, 75, 100\}\,^\circ\text{C}$; plot gain/bandwidth/bias vs $T$. Used by notes' temperature-drift sections.
+- **Thermal (T vs t):** if electrothermal is enabled, plot device $T(t)$ alongside the electrical waveforms. Used for thermal runaway demos (Class A), crossover-distortion-vs-temperature (Class B), and bias drift over minutes.
+- **Hum analysis:** spectrum of the output with the hum source enabled; spectrum at 50/60 Hz and harmonics. Used by notes' hum sections.
+- **Tolerance analysis:** per-component, used as preset corners (fast) or Monte Carlo (thorough). §7.1 lists the parameters.
+- **Student plots:** reference-model visualisers open to a fixed, analytical layout. Workbook netlists use the same visualisers, with signals selected by `.probe`; the workbook tells the student what to measure. Plots are labelled in physical units.
+- **Signal output:** for real-time signal I/O exercises (signal filters, modulation/demodulation), the `.signal` signal (or sole `.probe`) is streamed to a signal sink (device/pipe appropriate to the signal band via `signal.py` or C signal output) alongside the live visualiser telemetry. `signal.py` handles output streaming and input level metering.
 
 ---
 
 ## 10. Time Scaling (Key Feature for RF Demonstrations)
 
-Exact, not an approximation:
+Exact time scaling:
 
-- Scale **all** inductances, capacitances, and device transit times (TF/TR) by a factor $k$.
+- Scale **all** inductances, capacitances, and transit times by a factor $k$.
 - Leave resistances, voltages, currents, and gm unchanged.
 - Then resonance and all dynamics slow by $k$; impedances, Q, voltages, currents, and device operating points are identical.
 - Simulation time $t_{sim} = k\,t_{physical}$.
@@ -916,15 +885,15 @@ SPICE agreement is realistic when four things match:
 
 If MECS uses Ebers–Moll and is compared to ngspice's default BJT (Gummel–Poon), deviations are model differences, not solver bugs. Therefore:
 
-- Implement **Ebers–Moll first** as the transparent learning model, then extend to **Gummel–Poon** as the SPICE-parity model. Claim GP parity only after GP is implemented; compare EM against GP configured to reduce to EM.
-- Implement **MOSFET Level 1 exactly as ngspice does** (Shichman–Hodges + body effect + lambda + Meyer capacitances + junction diodes). Claim parity against ngspice Level 1, not against BSIM.
+- Implement **Ebers–Moll first** as the transparent learning model, then extend to **Gummel–Poon** as the parity target. Claim parity only after GP is implemented; compare EM against GP configured to reduce to EM.
+- Implement **MOSFET Level 1 exactly as ngspice does** (Shichman–Hodges + lambda + Meyer capacitances + junction diodes). Claim parity against ngspice Level 1, not against BSIM.
 - Match the **ngspice diode equations** (Shockley, RS, CJ0/VJ/M/FC, TT, breakdown, temperature).
-- Use the **exact SPICE defaults and constants** — IS, BF, VAF, CJE, TF, TNOM = 27 °C, q, k, etc.
+- Match the **exact SPICE defaults and constants** — IS, Bf, VAF, CJE, TF, TNOM = 27 °C, q, k, etc.
 
 ### 11.2 Model and numerics requirements
 
-- **BJT:** Ebers–Moll first; then the full Gummel–Poon parameter set (a superset of Ebers–Moll) as the parity target.
-- **MOSFET:** Level 1 with RD/RS, body effect, channel-length modulation, Meyer Cgs/Cgd/Cgb, junction caps.
+- **BJT:** Ebers–Moll as the learning model; Gummel–Poon as the parity target; these are exactly confirmed values.
+- **MOSFET:** Level 1 with Lambda, capacitance, body effect, and junction capacitances; matching ngspice Level 1 behaviour.
 - **Diode/JFET/varactor:** same equations and defaults as their SPICE counterparts.
 - **Temperature:** TNOM, XTI, EG, XTB from the start for BJT/diode.
 - **Op-amps:** build real transistor-level op-amps for accuracy-sensitive models; keep behavioural op-amps only for system-level demos.
@@ -935,17 +904,17 @@ If MECS uses Ebers–Moll and is compared to ngspice's default BJT (Gummel–Poo
 ### 11.3 Integration accuracy
 
 - Fixed-step RK4: with $dt \approx \tau_{\min}/10$ to $\tau_{\min}/20$ (roughly 60–125 steps per fastest period), amplitude/phase error is typically below 0.1% for smooth circuits, and the solution converges to the same ODE as SPICE's implicit solver as $dt \to 0$.
-- `dt` advisor and pre-flight feasibility check based on linearized eigenvalues (§8.2).
-- Step-halving convergence test at setup or in validation runs.
+- `dt` advisor and pre-flight check based on linearized eigenvalues (§8.2).
+- Step-halving convergence test available at setup or in validation runs.
 - Two operating modes:
-  - **Real-time/demo mode** — dt chosen for wall-clock feasibility, documented simplifications if any.
-  - **Validation mode** — offline, small dt, no time scaling, tight tolerances for comparing against ngspice.
+  - **Real-time/demo mode** — $dt$ chosen for real-time feasibility, documenting simplifications if any.
+  - **Validation mode** — offline, small $dt$, no time scaling, tight tolerances for comparing against ngspice.
 - Optional adaptive RK45 or implicit reference solver **for validation only**. RK4 remains the runtime solver.
 
 ### 11.4 SPICE-parity test suite
 
-- A **single source of truth** for each test circuit's parameters (shared JSON/header), used to generate both the ngspice netlist and the MECS C circuit. No hand-copied parameter drift.
-- **Netlist/C equivalence:** the same circuit expressed as a workbook netlist and as a C reference model produces identical state trajectories at the same `dt` (same engine, same stamps). The parser is tested, not trusted.
+- A **single source of truth** for each test circuit's parameters (shared JSON/header), used to generate both the ngspice netlist and the C circuit. No hand-copied parameter drift.
+- **Netlist/C equivalence:** the same circuit expressed as a netlist and as a C reference model produces identical state trajectories at the same $dt$ (same engine, same stamping). The parser is tested, not trusted.
 - Automated comparisons for:
   - DC operating point (node voltages, branch currents)
   - DC sweeps (diode I–V, BJT output curves, transfer curves)
@@ -954,15 +923,16 @@ If MECS uses Ebers–Moll and is compared to ngspice's default BJT (Gummel–Poo
   - transient waveforms (resampled to a common grid)
   - spectra (harmonic and mixer products)
   - PLL lock time and loop dynamics
-  - Heterodyne: image rejection ratio, LO leakage, conversion gain
-  - Spread spectrum / frequency hopping: hop timing, chip-rate transitions, dwell-time accuracy
-  - PSK / digital: constellation rotation, EVM, symbol-timing error, BER vs Eb/N0 (transient + ideal AWGN reference)
-- ngspice runs with tight tolerances and small `maxstep` as the reference; MECS runs at several `dt` values to demonstrate convergence.
-- Quantitative gates in the test config; a build fails if a model regresses beyond tolerance.
-- **Temperature:** DC OP and AC compared against ngspice `.temp` sweep at multiple $T$.
-- **Electrothermal:** device $T(t)$ trajectory compared against a reference (ngspice's thermal models or an analytic RC thermal solution) for a small Class A amplifier.
-- **Hum:** the 50/60 Hz injection, coupling, and ground-loop models compared against hand analysis (transfer function of the coupling path) rather than ngspice, since hum is not a standard SPICE test case.
-- **Tolerances:** Monte Carlo output distribution compared against a reference run with the same random seed; corner cases compared against ngspice at the corner values.
+  - Heterodyne: image rejection ratio, LO leakage/feedthrough, conversion gain
+  - Spread-spectrum / frequency-hopping systems: hop timing, chip-rate transitions, dwell-time accuracy
+  - PSK / digital: constellation rotation, EVM, symbol timing error, BER vs Eb/N0 (transient + ideal AWGN)
+  - Noise: input-referred noise and NF cascade via Friis formula; required for LNA figures and receiver chain analysis.
+  - **Temperature:** DC OP and AC at $T \in \{0, 25, 50, 75, 100\}\,^\circ\text{C}$; plot gain/bandwidth/bias vs $T$.
+  - **Electrothermal:** device $T(t)$ trajectory compared against a reference (ngspice's thermal models or an analytic RC thermal solution) for a small Class A amplifier.
+  - **Hum:** spectrum of the output with the hum source enabled; spectrum at 50/60 Hz and harmonics. Used by notes' hum sections.
+  - **Tolerances:** per-component tolerance corners or Monte Carlo ($N$ runs with random values, histogram of outputs). §7.1 lists the parameters.
+
+These are targets to be confirmed by the parity suite. For EM, the ngspice reference is Gummel–Poon with high-level injection and recombination parameters neutralized, so the comparison is like-for-like. GP parity is validated separately when GP lands.
 
 ### 11.5 Expected accuracy targets
 
@@ -971,39 +941,30 @@ If MECS uses Ebers–Moll and is compared to ngspice's default BJT (Gummel–Poo
 | DC operating point            | node voltages within ~1 mV, currents within ~1%                     |
 | DC sweeps                     | curve error ~1% or better                                           |
 | AC/Bode                       | gain within 0.1–0.5 dB, phase within 2–3°, bandwidth within a few % |
-| Filter cascades (AC)          | per-stage and overall gain within 0.1–0.5 dB; corner within a few %; stopband within 1–2 dB |
+| Filter cascades (AC)          | per-stage and overall gain within 0.1–0.5 dB; corner within a few % |
 | Transient, linear circuits    | <0.1–1% RMS with adequate dt                                        |
 | Transient, nonlinear circuits | ~1–2% RMS with adequate dt                                          |
 | Harmonic/mixer spectra        | levels within 1–2 dB; frequencies exact                             |
 | PLL lock time                 | within ~5–10%                                                       |
-| PSK constellation/EVM         | EVM within ~2–5% at adequate Eb/N0; symbol timing within one sample |
+| PSK / digital: constellation/EVM | EVM within ~2–5% at adequate Eb/N0; symbol timing within one sample |
 | PSK BER                       | matches AWGN theory within ~0.5 dB Eb/N0 at practical BER           |
-| Temperature (DC OP vs ngspice `.temp` sweep) | node voltages within ~2 mV across 0–100 °C |
-| Thermal (device $T(t)$ vs analytic) | within ~2 °C after settling |
-| Tolerance (corner vs ngspice at corner) | same as DC/AC targets at the corner values |
+| **Temperature:** DC OP and AC | node voltages within ~2 mV across 0–100 °C |
+| **Thermal:** device $T(t)$ vs analytic | within ~2 °C after settling |
+| **Tolerance:** corner vs ngspice at the corner values | same as DC/AC targets at the corner values |
 
-These are targets to be confirmed by the parity suite. For EM, the ngspice reference is Gummel–Poon with high-level-injection and recombination parameters neutralized, so the comparison is like-for-like. GP parity is validated separately when GP lands.
+These are targets to be confirmed by the parity suite. For EM, the ngspice reference is Gummel–Poon with high-level injection and recombination parameters neutralized, so the comparison is like-for-like. GP parity is validated separately when GP lands.
 
 ### 11.6 The stiffness limitation
 
-SPICE uses implicit integration, so a fast device parasitic (e.g., TF = 400 ps with RB = 100 Ω) does not force the whole simulation to take nanosecond steps. Explicit RK4 does: stability and accuracy require `dt` to resolve the fastest mode.
-
-Consequences:
-
-- **AC analysis is unaffected** — it is a linear solve at the operating point, so Bode plots can match ngspice closely even when the transient would be expensive.
-- **DC is unaffected** — Newton convergence, not time stepping.
+- **Flexible RK4 vs implicit MNA.** SPICE tools solve a nonlinear algebraic system with Newton–Raphson at every time step and choose step sizes adaptively to control local error. MECS uses fixed-step RK4 on an explicit state-space model. The trade is simplicity, transparency, determinism, and real-time pacing for numerical efficiency and stiffness tolerance.
 - **Transient with full parasitics can be expensive.** For audio-band signals with realistic BJT parasitics, real-time RK4 may need impractically small steps.
-
-Mitigations:
-
-- Documented "reduced parasitic" model options for real-time demos.
-- Exact time scaling so the same dynamics run slower and therefore more accurately per wall-clock second.
-- Offline validation at small dt.
-- If stiffness becomes the dominant bottleneck, an optional implicit solver can be added later — RK4 stays the default runtime engine.
-
-**Electrothermal stiffness.** Thermal time constants are milliseconds to seconds; electrical time constants are microseconds or faster. RK4 handles the combined system without special machinery — the thermal state is simply a slow state that barely moves per electrical step. But if a device is in a fast-switching regime (Class C, switching mixer), the electrical dynamics dominate `dt` and the thermal drift is resolved with far more precision than it needs. This is wasteful but not wrong; the `dt` advisor (§6.3) uses the fastest electrical mode, and the thermal states ride along. If thermal dynamics ever become the bottleneck, a multirate integrator (electrical at $dt$, thermal at $N \cdot dt$) would fix it — not needed for M0–M4, noted for later.
-
----
+- **Electrothermal stiffness.** Thermal time constants are milliseconds to seconds; electrical time constants are microseconds or faster. RK4 handles the combined system without special machinery — the thermal state is simply a slow state that barely moves per electrical step. But if a device is in a fast-switching regime (Class C, switching mixer), the electrical dynamics dominate `dt` and the thermal drift is resolved with far more precision than it needs. This is wasteful but not wrong; the `dt` advisor (§8.2) uses the fastest electrical mode, and the thermal states ride along. If thermal dynamics ever become the bottleneck, a multirate integrator (electrical at $dt$, thermal at $N \cdot dt$) would fix it — not needed for M0–M4, noted for later.
+- **Electrical stiffness.** Transient with full parasitics can be expensive. For audio-band signals with realistic BJT parasitics, real-time RK4 may need impractically small steps.
+- **Mitigations:**
+  - Documented "reduced parasitic" model options for real-time demos.
+  - Exact time scaling so the same dynamics run slower and therefore more accurately per wall-clock second.
+  - Offline validation at small dt.
+  - If stiffness becomes the dominant bottleneck, an optional implicit solver can be added later — RK4 stays the default runtime solver.
 
 ## 12. Performance and Frequency Ceiling
 
@@ -1013,79 +974,74 @@ Mitigations:
 | LF/IF 100–500 kHz  | 0.1–1 µs          | Borderline to real-time                                     |
 | RF 1–100 MHz       | 1–100 ns          | Offline / slow-motion only; use time scaling for live demos |
 
-C is chosen over Python because the hot loop must do 4 RK4 evaluations plus a dense solve per step without interpreter overhead. Netlist parsing happens once at load and is not in the real-time loop; the student's netlist builds the same C structures as a reference model. No allocations in the loop; optional per-model optimization later if needed.
+C is chosen over Python because the hot loop must do 4 RK4 evaluations plus a dense solve per step without Python interpreter overhead. Ngspice parsing happens once at load and is not in the real-time loop; the netlist builds the same C structures as a reference model. No allocations in the loop; optional per-model optimization later if needed.
 
 ---
 
 ## 13. Validation Strategy
 
-- Analytic checks: RC/RL/RLC step and impulse responses, diode I–V, BJT Ebers–Moll/Gummel–Poon DC curves, MOSFET square-law.
-- Netlist parser checks: valid and invalid netlists, unit suffixes, node aliases, duplicate names, unsupported-element messages, `.include` confinement, and netlist/C equivalence.
-- Cross-check against ngspice/QUCS for linearized AC and transient on the same circuits (BJT CE amp, MOS CS amp, single-stage and cascaded active filters).
-- Known-circuit checks: CE gain and Miller bandwidth vs theory; Class A/B/C bias point and conduction angle vs theory; Emitter Follower voltage gain ≈1, input/output impedance vs theory; LC oscillator frequency vs $1/(2\pi\sqrt{LC})$; Gilbert mixer sum/difference frequencies; PLL lock time vs loop bandwidth; heterodyne image rejection and conversion gain vs theory; frequency-hop LO dwell-time accuracy; PSK constellation rotation vs ideal; matched-filter output vs symbol rate; ISI from eye-diagram opening; BER vs AWGN theory; 8-PSK constellation vs ideal.
-- Timing checks: jitter statistics and real-time factor, like MDCS.
-- Resolution convergence: halve `dt`, confirm results converge (RK4 fourth-order trend).
-- Temperature checks: device $V_{BE}(T)$, $\beta(T)$, $I_S(T)$ against SPICE temperature equations; DC OP vs $T$ against ngspice.
-- Thermal checks: device $T(t)$ against an analytic RC thermal solution for a small Class A amplifier (heating time constant, steady-state temperature).
-- Hum checks: 50/60 Hz transfer through the three models (direct, capacitive, ground loop) against hand analysis.
-- Tolerance checks: worst-case corners against ngspice at the corner values; Monte Carlo distribution against analytic expectation.
-- The parity suite is the arbiter of accuracy, not intuition.
+- **Analytic checks:** RC/RL/RLC step and impulse responses, diode I–V, BJT Ebers–Moll/Gummel–Poon DC curves, MOSFET square-law.
+- **Netlist parser checks:** valid and invalid netlists, unit suffixes, node aliases, duplicate names, `.include` confinement, and netlist/C equivalence.
+- **Cross-check against ngspice/QUCS for linearized AC and transient on the same circuits** (BJT CE amp, MOS CS amp, single-stage and cascaded active filters).
+- **Known-circuit checks:** CE gain and Miller bandwidth vs theory; Class A/B/C bias point and conduction angle vs theory; Emitter Follower voltage gain ≈1, input/output impedance vs theory; LC oscillator frequency vs $1/(2\pi\sqrt{LC})$; Gilbert mixer sum/difference frequencies; PLL lock time vs loop bandwidth; heterodyne image rejection and conversion gain; frequency-hop LO dwell-time accuracy; PSK constellation rotation vs ideal; matched-filter output vs symbol rate; ISI from eye-diagram opening; BER vs AWGN theory; 8-PSK constellation vs ideal.
+- **Timing checks:** jitter statistics and real-time factor, like MDCS.
+- **Resolution convergence:** halve `dt`, confirm results converge (RK4 fourth-order trend).
+- **Temperature checks:** device $V_{BE}(T)$, $\beta(T)$, $I_S(T)$ vs SPICE temperature equations; DC OP vs $T$ against ngspice.
+- **Thermal checks:** device $T(t)$ vs an analytic RC thermal solution for a small Class A amplifier (heating time constant, steady-state temperature).
+- **Hum checks:** 50/60 Hz transfer through the three models (direct, capacitive, ground loop) against hand analysis.
+- **Tolerances:** worst-case corners against ngspice at the corner values; Monte Carlo distribution against analytic expectation.
+- **The parity suite is the arbiter of accuracy, not intuition.**
 
 ---
 
 ## 14. Milestones
 
-| Phase  | Scope                                                                                                                                                    | Acceptance                                                                                                                                                                    |
-| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **M0** | Core engine, R/L/C, sources, probes, RK4, real-time loop, scope visualiser, parity harness skeleton, minimal pre-flight check; student netlist parser (R/C/L/V/I, `.tran`/`.dc`/`.ac`/`.options`/`.probe`, units, line-numbered errors); RC reference model and RC workbook with instructor solution | RC/RL/RLC match analytic; live plot runs indefinitely with no time drift; pre-flight classifies nodes into `SOURCE`/`DYNAMIC_V`/`DYNAMIC_I`/`ALGEBRAIC`, rejects floating sources with a clear message, and validates the real-time step budget; parser accepts valid workbook netlists and rejects invalid ones with line-numbered errors; a cold-run student can derive $\tau$ and $f_c$, write the RC netlist, run it in real time, measure, and compare; RC reference notes, workbook, solution, and README ship |
+| Phase  | Scope                                                                                                                                                    | Acceptance                                                                                                                                                                                                 |
+|--------|--------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|
+| **M0** | Core engine, R/L/C, sources, probes, RK4, real-time loop, telemetry, parity harness skeleton, minimal pre-flight check; student netlist parser (R/C/L/V/I, `.tran`/`.dc`/`.ac`/`.options`/`.probe`, units, line-numbered errors); RC reference model and RC workbook with instructor solution | RC/RL/RLC match analytic; live plot runs indefinitely with no time drift; pre-flight classifies nodes into `SOURCE`/`DYNAMIC_V`/`DYNAMIC_I`/`ALGEBRAIC`, rejects floating sources with a clear message, and validates the real-time step budget; parser accepts valid workbook netlists and rejects invalid ones with line-numbered errors; a cold-run student can derive $\tau$ and $f_c$, write the RC netlist, run it in real time, measure, and compare; RC reference notes, workbook, and instructor solution ship |
 | **M1** | Diode + Ebers–Moll BJT, DC operating point, AC/Bode; BJT amplifier stages: Common Emitter, Emitter Follower, Class A, Class B, Class C; netlist `D`/`Q`/`.model`; workbooks for each stage | Diode and EM BJT curves match ngspice GP-reduced-to-EM (like-for-like); CE amp gain/BW within target; Class A/B/C bias points and conduction angles match theory; Emitter Follower voltage gain ≈1 with high input/low output impedance; each reference model ships with notes, visualiser, and validation report; each stage has a workbook with starter netlist, prediction table, and solution; a cold-run student builds a CE amplifier, biases it, predicts gain/BW, measures, and compares |
-| **M2** | MOSFET Level 1 + Meyer caps, op-amp macromodel, active filters (Sallen–Key, MFB, biquad), multi-stage and LC-ladder filters; netlist `M`/`O`/`X`/`.subckt`, plus real-time signal I/O (`EXTERNAL`, `.feed`, `.signal`); workbooks for single-stage and cascaded filters (including live signal filtering) | CS amp and active-filter Bode match theory/ngspice; cascade response compared against the product of isolated stage responses with loading explained; each model's notes follow §8.3 and §8.4 (derivation, predicted values, measurement, comparison, real-world effects); workbooks cover a single-stage active filter and a 4th-order cascade; live signal passes through a filter netlist cleanly; a cold-run student predicts and measures cutoff, Q, and inter-stage loading |
-| **M3** | Behavioural systems: AM TX/RX, FM TX/RX, superhet, PLL using behavioural blocks (multiplier, VCO, PFD/CP/divider, AGC, limiter, FM discriminator); exact time scaling; live system plots and live audio I/O for modulation/demodulation; netlist sub-block exercises where expressible; full systems remain C reference models | Tone or live audio recovered after demodulation; superhet selects/translates the intended carrier; PLL locks with expected dynamics; AGC holds output level; system notes and signal-flow diagrams included; notes follow §8.3/§8.4; each system ships a workbook with at least one netlist sub-block exercise and a guided full-system analysis; a cold-run student completes both |
-| **M4** | Transistor-level RF: varactor, LC VCO, Gilbert mixer, transistor-level PLL blocks; LNA (common-source/cascode/inductive); JFET CS amp; direct-conversion receiver; SSB TX/RX; pre-emphasis/de-emphasis; RSSI; netlist `J`/varactor/dependent sources; workbooks for LNA, VCO, mixer, and JFET; progressive-fidelity comparison against the M3 behavioural versions | VCO oscillates at predicted f; mixer spectrum shows correct products; PLL locks; LNA gain matches target; JFET CS amp gain within target; documented differences vs behavioural blocks; notes explain the trade-offs; notes follow §8.3/§8.4; LNA, VCO, mixer, and JFET workbooks ship with solutions and cold-run checks |
-| **M5** | Analysis and fidelity: FFT/THD/P1dB, swept-sine, parameter sweeps; Gummel–Poon parity extension; noise analysis; temperature sweeps; electrothermal (thermal drift over time); component tolerances (corners and Monte Carlo); hum analysis (direct/capacitive/ground-loop); heterodyne image rejection/LO leakage/conversion gain; spread-spectrum/frequency-hopping models (PRBS source, hopping LO, chip rate); PSK/digital models (symbol stream, constellation mapper, matched filter, carrier/symbol recovery, pulse shaping, ISI/eye, EVM/BER); receiver linearity IIP3/IM3, phase noise, noise figure, LNA stability K; netlist `.temp`/tolerance/hum options; workbooks for noise, temperature, tolerance, and hum | Standardised analysis reports; GP parity targets met where implemented; noise documented; temperature drift and thermal trajectory verified; tolerance corner and Monte Carlo distributions verified; hum spectrum verified; heterodyne image rejection and conversion gain verified; hop/dwell timing verified; PSK constellation/EVM/BER verified; IIP3/IM3 and phase noise within target; NF documented; LNA stability K checked; notes follow §8.3/§8.4 including real-world effects; real-world-effects workbooks ship with solutions and cold-run checks |
-| **M6** | Documentation polish (reference notes reviewed against §8.4, workbooks against §8.6), performance tuning, example consistency | Uniform notes/README/workbook structure across all models including LNA, spread-spectrum, frequency-hopping, heterodyne, PSK/digital, JFET, varactor, AGC, limiter, FM discriminator, RSSI, SSB, direct-conversion; all workbooks cold-run; netlist reference complete; reproducible builds, engineering notes |
+| **M2** | MOSFET Level 1 + Meyer caps, op-amp macromodel, active filters (Sallen–Key, MFB, biquad), multi-stage and LC-ladder filters; netlist `M`/`O`/`X`/`.subckt`; plus real-time signal I/O (`EXTERNAL`, `.feed`, `.signal`); workbooks for single-stage and cascaded filters (including live signal filtering) | CS amp and active-filter Bode match theory/ngspice; cascade response compared against the product of isolated stage responses with inter-stage loading explained; each reference model's notes follow §8.3 and §8.4 (derivation, predicted values, measurement, comparison, real-world effects); each stage has a workbook with starter netlist, prediction table, and solution; a cold-run student builds a CE amplifier, biases it, predicts gain/BW, measures, and compares |
+| **M3** | Behavioural systems: AM FM bandpass, PLL basics and design, feedback fundamentals, oscillators; behavioural blocks (multiplier, VCO, PFD/CP/divider, op-amp, mixer, image-rejection helper, PRBS source, hopping LO, symbol-stream source, constellation mapper, matched filter, carrier recovery, symbol timing recovery, pulse shaping, AGC, limiter, FM discriminator, RSSI, pre-emphasis/de-emphasis); live system plots and live audio I/O for modulation/demodulation; netlist sub-block exercises where expressible; full systems remain C reference models | Live signal passes through a filter netlist cleanly; PLL locks with expected dynamics; AM/FM modulation and demodulation recover the baseband; each system ships a workbook with at least one netlist sub-block exercise and a guided full-system analysis; a cold-run student completes both |
+| **M4** | Transistor-level RF: varactor, LC VCO, Gilbert cell mixer, transistor-level PLL blocks; LNA (common-source/cascode/inductively degenerated); JFET CS amp; direct-conversion receiver; SSB TX/RX; pre-emphasis/de-emphasis; RSSI; netlist `J`/varactor/dependent sources; progressive-fidelity comparison against the M3 behavioural versions | VCO oscillates at predicted f; mixer spectrum shows correct products; PLL locks; LNA gain matches target; JFET CS amp gain within target; each model's notes follow §8.3/§8.4; LNA, VCO, mixer, and JFET workbooks ship with solutions and cold-run checks |
+| **M5** | Analysis and fidelity: FFT/THD/P1dB, swept-sine, parameter sweeps; Gummel–Poon parity extension; noise analysis; temperature sweeps; electrothermal (thermal drift over time); component tolerances (corners and Monte Carlo); hum analysis (direct/capacitive/ground-loop); heterodyne image rejection/LO leakage/conversion gain; spread-spectrum/frequency-hopping models (PRBS source, hopping LO, chip-rate timing); PSK/digital models (symbol stream, constellation mapper, matched filter, carrier recovery, symbol timing recovery, pulse shaping, ISI/eye, EVM/BER); receiver linearity (IIP3/IM3), phase noise, noise figure, temperature sweeps; netlist `.temp`/tolerance/hum options; workbooks for noise, temperature, tolerance, and hum | Simulation tests pass; precision targets met where implemented; noise documented; temperature drift and thermal trajectory verified; tolerance corner and Monte Carlo distributions verified; hum spectrum verified; heterodyne image rejection and conversion gain verified; hop/dwell timing verified; PSK constellation/EVM/BER verified; receiver linearity (IIP3/IM3) and phase noise within target; NF documented; LNA stability K checked; notes follow §8.3/§8.4 including real-world effects; real-world-effects workbooks ship with solutions and cold-run checks |
+| **M6** | Documentation polish (reference notes reviewed against §8.3/§8.4, workbooks against §8.6), performance tuning, example consistency | Uniform notes/README/workbook structure across all models including LNA, spread-spectrum, frequency-hopping, PSK/digital, JFET, varactor, AGC, limiter, FM discriminator, RSSI, SSB, direct-conversion; all workbooks cold-run; netlist reference complete; reproducible builds, engineering notes |
 
 **Milestone rule:** a model is not "done" until (a) its reference notes follow §8.3/§8.4, (b) its workbook follows §8.6, (c) its instructor solution is complete, and (d) a cold-run student can complete the workbook using only the workbook and the framework. Documentation, workbooks, and visualisation are acceptance criteria, not cleanup.
 
-**Model package definition:** every reference model from M0 onward ships with a one-command run, a fixed visualiser layout, notes following §8.3/§8.4, a validation report, and optional curated presets. Every workbook exercise ships with a prompt, schematic, starter netlist, prediction table, and a separate instructor solution; every netlist exercise is cold-run tested.
+**Model package definition:** every reference model from M0 onward ships with a one-command run, a fixed visualiser layout, notes following §8.3/§8.4, a validation report, and optional presets. Every workbook exercise ships with a prompt, schematic, starter netlist, prediction table, and a separate instructor solution; every netlist exercise is cold-run tested.
 
-**Systems order:** M0–M2 build the trusted component foundation; M3 delivers the first complete systems demonstrations using behavioural blocks (AM/FM/superhet/PLL/AGC/FM discriminator); M4 adds LNAs, JFET, varactor, direct-conversion, SSB, and transistor-level RF blocks with progressive-fidelity comparisons; M5 adds spread-spectrum/frequency-hopping models, PSK/digital models (BPSK/QPSK/8-PSK), heterodyne analysis (image rejection, LO leakage, conversion gain), receiver linearity (IIP3/IM3), phase noise, noise figure, temperature/thermal/tolerance/hum analysis. Each phase ships reference models and matching workbooks; the student netlist grows with workbook needs. The gap MECS fills — complete, runnable AM/FM/superhet/spread-spectrum/frequency-hopping/PSK/direct-conversion/PLL chains — is reached at M3–M5, not at the end of the project.
+**Systems order:** M0–M2 build the trusted component foundation; M3 delivers the first complete systems demonstrations using behavioural blocks (AM/FM/superhet/PLL/AGC/FM discriminator); M4 adds LNAs, JFET, varactor, direct-conversion, SSB, and transistor-level RF blocks with progressive-fidelity comparisons; M5 adds spread-spectrum/frequency-hopping models, PSK/digital models (symbol stream, constellation mapper, matched filter, carrier recovery, symbol timing recovery, pulse shaping, ISI/eye, EVM/BER), heterodyne analysis (image rejection, LO leakage, conversion gain), receiver linearity (IIP3/IM3), phase noise, and noise figure. Each phase ships reference models and matching workbooks; the student netlist grows with workbook needs. The gap MECS fills — complete, runnable AM/FM/superheterodyne/spread-spectrum/frequency-hopping/PSK/digital/PLL demonstrations — is reached at M3–M5, not at the end of the project.
 
-### Minimum Viable MECS (useful subset)
+**Minimum Viable MECS (useful subset)**
 
 1. **M0 — Walking skeleton:** RC low-pass, netlist parser, RK4, real-time loop, live plot, pre-flight check, RC reference notes, RC workbook, and instructor solution. Proves the architecture and the educational loop.
 2. **M1 — Nonlinear:** add a diode; rectifier and envelope detector, with workbooks.
 3. **M2 — Active:** Ebers–Moll BJT, DC operating point, CE amplifier, Emitter Follower, Class A/B/C amplifier stages, Bode plot, single-stage and cascaded active filters, with workbooks.
-4. **M3 — Systems:** behavioural AM/FM/superhet/PLL/AGC/FM discriminator, with netlist sub-block exercises and guided full-system workbooks. The first demo that fills the gap: complete, time-scaled, live system chains.
-5. **M4–M5 — End-game scope:** LNAs, JFET, varactor, heterodyne (image rejection, LO leakage, conversion gain), spread-spectrum/frequency-hopping models, PSK/digital models (BPSK/QPSK constellation, EVM, BER), direct-conversion, SSB, transistor-level RF refinement, receiver linearity (IIP3/IM3), phase noise, noise figure, temperature/thermal/tolerance/hum analysis, with workbooks.
+4. **M3 — Systems:** behavioural AM/FM/superhet/PLL/AGC/FM discriminator, with netlist sub-block exercises and guided full-system workbooks. The first complete-systems demonstration that fills the gap: complete, time-scaled, live system chains.
+5. **M4–M5 — End-game scope:** LNAs, JFET, varactor, direct-conversion, SSB, and transistor-level RF blocks with progressive-fidelity comparisons; spread-spectrum/frequency-hopping models, PSK/digital models (BPSK/QPSK/8-PSK), heterodyne analysis (image rejection, LO leakage, conversion gain), receiver linearity (IIP3/IM3), phase noise, noise figure, temperature/thermal/tolerance/hum analysis, with workbooks.
 
-M0–M2 is the first publishable tool. M3 is the first compelling demonstration. M4–M5 reach the full end-game scope. Everything after that is refinement, not prerequisite.
+M0–M2 is the first publishable tool. M3 is the first compelling demonstration. M4–M5 is the full end-game scope. Everything after that is refinement, not prerequisite.
 
 ---
 
 ## 15. Risks and Mitigations
 
-| Risk                                             | Mitigation                                                                                                                |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| Explicit RK4 stiffness (fast device parasitics)  | Keep only physically meaningful parasitics; per-device internal Newton; dt advisor; time scaling; offline validation mode |
-| Real-time is soft, not hard                      | MDCS-style jitter reporting; degrade telemetry rather than corrupt physics                                                |
-| Oscillator amplitude/phase drift over long runs  | Active nonlinearities bound amplitude; document ideal-LC drift; optional energy monitor                                   |
-| Device model robustness                          | Safe exp, junction limiting, gmin/source stepping for DC                                                                  |
-| Voltage-source topology limits                   | Prescribed supernodes; series-R fallback with clear warnings                                                              |
-| AC analysis invalid for oscillators/mixers       | Use transient + FFT / swept sine there; state this explicitly in docs                                                     |
-| Scope creep                                      | One device at a time; tests before expansion; timeboxed milestones                                                        |
-| Model parity rabbit holes                        | Like-for-like comparisons at the implemented model level; grow the parity suite with the simulator                        |
-| Student circuits exceed the real-time step budget | Pre-flight hard gate; workbook component ranges; target audio/LF circuits; time scaling; no student override |
-| Workbook authoring scope creep | Fixed §8.6 template; 2–4 h per exercise; reuse reference notes; timebox; cold-run test |
-| Student netlist grows into a SPICE clone | Fixed subset; no GUI; no behavioral scripting; `.subckt` deferred to M2; unsupported elements name the milestone |
+| Risk | Mitigation |
+|------|----------|
+| Explicit RK4 stiffness (fast device parasitics) | Keep only physically meaningful parasitics; per-device internal Newton; dt advisor; time scaling; time offset for live demos |
+| Real-time is soft, not hard | MDCS-style jitter reporting; reduce telemetry rate rather than corrupt physics |
+| Oscillator amplitude/phase drift over long runs | Active nonlinearities bound amplitude; document ideal-LC drift; optional energy monitor |
+| Device model robustness | Safe exp, junction limiting, gmin/source stepping for DC |
+| Voltage-source topology limits | Prescribed supernodes; series-R fallback with clear warnings |
+| AC analysis invalid for oscillators/mixers | Use transient + FFT / swept-sine there; state this explicitly in docs |
+| Scope creep | One device at a time; tests before expansion; timeboxed milestones |
+| Model parity rabbit holes | Like-for-like comparison at the implemented model level; grow the parity suite with the simulator |
+| Student circuits exceed the real-time step budget | Pre-flight hard gate; workbook component ranges; time scaling; workbook circuits target low/moderate frequencies |
+| Student netlist grows into a SPICE clone | Fixed subset; no GUI; no behavioural scripting; `.subckt` deferred to M2; unsupported elements name the milestone |
 | Students debug netlist syntax instead of circuits | Line-numbered errors with suggestions; starter netlists; common-mistakes section; parser test suite |
 | Reference models and workbooks drift | Single component library; netlist/C equivalence tests; workbook values checked in CI |
 | Real-time not achieved for workbook circuits | Pre-flight budget; performance budget (§12); component ranges; time scaling; workbook circuits target low/moderate frequencies |
-| Overclaiming SPICE parity                        | Like-for-like model comparison; model-validity notes; state EM vs GP explicitly                                           |
-| Documentation burden per model | Notes template (§8.3), voice guide (§8.4), workbook template (§8.6); 4–8 h notes + 2–4 h per exercise; acceptance criterion; timebox |
-| Project becomes an open-ended obligation         | Milestone timeboxes; explicit stop points; M0–M2 is a complete publishable artifact                                       |
-| Notes drift into simulator documentation        | §8.4 voice and figure style guide; review against it before model is done                                                 |
-| Real-world effects (T, thermal, hum, tolerance) expand scope | Each is optional per model; scheduled by need; §7.8 consolidates them                                                    |
+| Overclaiming SPICE parity | Like-for-like comparison at the implemented model level; state EM vs GP explicitly |
 
 ---
 
@@ -1094,20 +1050,20 @@ M0–M2 is the first publishable tool. M3 is the first compelling demonstration.
 Assumptions:
 
 - Part-time work (~10 focused hours/week)
-- AI assistance for a large share of implementation; user reviews, tests, and decides
-- Reuse of MDCS patterns rather than inventing architecture
+- No code has been written; this is a planning document
+- Reuse of MDCS patterns rather than inventing architecture from scratch
 - "Done" means the full plan, with every reference model's notes following §8.3/§8.4 and every workbook following §8.6; every exercise is cold-run and has an instructor solution.
 
-| Scope                                                                                                           | Focused effort | Calendar at ~10 h/week |
-| --------------------------------------------------------------------------------------------------------------- | -------------- | ---------------------- |
-| **M0 only** — RC low-pass, netlist parser, RK4, real-time loop, live scope, RC notes + workbook + solution      | 30–55 h        | 3–5.5 weeks            |
-| **Core simulator** — M0–M2: linear, diode, EM BJT, MOSFET, single/multi-stage filters, DC OP, Bode, netlist parser, notes + workbooks + solutions | 160–300 h      | 3.5–7 months           |
-| **First systems demo** — M0–M3: linear, diode/EM BJT, MOSFET, behavioural AM/FM/superhet/PLL, netlist sub-block workbooks, notes + workbooks + solutions | 260–460 h      | 6–10.5 months          |
-| **End-game scope** — M4–M5: LNAs, transistor-level RF, heterodyne, spread-spectrum/frequency-hopping, PSK/digital, GP parity, noise, real-world effects, notes + workbooks + solutions | 400–700 h      | 9–16 months            |
-| **Full planned MECS** — M0–M6: through GP, MOSFET, transistor-level RF, systems, analysis, real-world effects, netlist, workbooks, solutions | 530–950 h      | 12–21 months           |
-| **Add strict SPICE parity / advanced models / noise**                                                           | 650–1100+ h    | 1.3–2.1 years          |
+| Scope | Focused effort | Calendar at ~10 h/week |
+|-------|----------------|------------------------|
+| **M0 only** — RC low-pass, netlist parser, RK4, real-time loop, live scope, RC reference notes, RC workbook + instructor solution | 30–55 h | 3–5.5 weeks |
+| **Core simulator** — M0–M2: linear, diode, EM BJT, MOSFET, single/multi-stage filters, DC OP, Bode, netlist parser, workbooks + solutions | 160–300 h | 3.5–7 months |
+| **First systems demo** — M0–M3: linear, diode/EM BJT, MOSFET, behavioural AM/FM/superhet/PLL/AGC/FM discriminator, netlist sub-block workbooks, notes + workbooks + solutions | 260–460 h | 6–10.5 months |
+| **End-game scope** — M4–M5: LNAs, JFET, varactor, direct-conversion, SSB, transistor-level RF blocks with progressive-fidelity comparisons; spread-spectrum/frequency-hopping models, PSK/digital models (BPSK/QPSK/8-PSK), heterodyne analysis (image rejection, LO leakage, conversion gain), receiver linearity (IIP3/IM3), phase noise, noise figure, temperature sweeps; netlist `J`/varactor/dependent sources; notes + workbooks + solutions | 400–700 h | 9–16 months |
+| **Full planned MECS** — M0–M6: through GP, MOSFET, transistor-level RF, systems, analysis, real-world effects, netlist, workbooks, solutions | 530–950 h | 12–21 months |
+| **Add strict SPICE parity / advanced models / noise** | 650–1100+ h | 1.3–2.1 years |
 
-These are effort estimates, not promises. Notes with conventional derivations and lab-style figures run 4–8 h per model; workbooks add 2–4 h per exercise plus solutions. The student-product layer adds roughly 45–55% to M0 and 40–50% across the roadmap; re-baseline after M0 measures the real cost. Nonlinear convergence, SPICE-parity debugging, and life in general can stretch calendar time by 1.5–2×.
+These are effort estimates, not promises. Reference notes with conventional derivations and lab-style figures run 4–8 h per model; workbooks add 2–4 h per exercise plus solutions. The student-product layer adds roughly 45–55% to M0 and 40–50% across the roadmap; re-baseline after M0 measures the real cost. Nonlinear convergence, SPICE-parity debugging, and life in general can stretch calendar time by 1.5–2×.
 
 ### Engagement model
 
@@ -1124,61 +1080,35 @@ These are effort estimates, not promises. Notes with conventional derivations an
 - **Bounded memory verification:** a test confirms memory stays flat over long runs (ring buffers, rotating CSV files, no unbounded allocations in the real-time loop).
 - **Documentation deployment:** the workbook index and per-model READMEs are the student entry points; no central docs site is planned for v1.
 
----
+### 17. Decisions and Open Questions
 
-## 17. Decisions and Open Questions
-
-### 17.1 Resolved
+#### 17.1 Resolved
 
 1. **Student contract:** students derive the expected behaviour by hand, build circuits in a netlist, run them in real time, measure, and compare. They may change values and topology in their own netlist; they do not edit the framework. Workbooks are the primary student deliverable; reference models and notes support them.
 2. **Authoring language:** C for reference models, matching MDCS; a small SPICE-like netlist for students, parsed once into the C API. No Python DSL and no GUI in v1.
-3. **Equation assembly:** the C API declares nodes and components; the engine stamps the equations. Authors do not hand-derive per-circuit ODEs (§8.1).
+3. **Equation assembly:** the C API declares nodes and components; the engine stamps the capacitance matrix and evaluates the derivative functions from the component models. Authors do not hand-derive per-circuit ODEs (§8.1).
 4. **Time scaling:** confirmed as a first-class feature (`SimOpts.timescale`), with plots labelled in physical units.
-5. **v1 device scope:** Ebers–Moll first as the learning model; Gummel–Poon as the parity target; MOSFET Level 1; JFET (Shichman–Hodges) and varactor scheduled for M4; behavioural blocks for early systems.
-6. **Systems order:** behavioural AM/FM/superhet/PLL/AGC/FM discriminator at M3; LNAs, JFET, varactor, direct-conversion, SSB, and transistor-level RF refinement at M4; spread-spectrum/frequency-hopping models, PSK/digital models (symbol stream, constellation mapper, matched filter, carrier/symbol recovery, pulse shaping, ISI/eye), heterodyne analysis (image rejection, LO leakage, conversion gain), receiver linearity (IIP3/IM3), phase noise, and noise figure at M5.
+5. **v1 device scope:** Ebers–Moll first as the learning model; Gummel–Poon as the parity target; MOSFET Level 1 with Lambda, capacitance, body effect, and junction capacitances; behavioural blocks for early systems.
+6. **Systems order:** M0–M2 build the trusted component foundation; M3 delivers the first complete systems demonstrations using behavioural blocks (AM/FM/superhet/PLL/AGC/FM discriminator); M4 adds LNAs, JFET, varactor, direct-conversion, SSB, and transistor-level RF blocks with progressive-fidelity comparisons; M5 adds spread-spectrum/frequency-hopping models, PSK/digital models (symbol stream, constellation mapper, matched filter, carrier recovery, symbol timing recovery, pulse shaping, ISI/eye, EVM/BER), heterodyne analysis (image rejection, LO leakage, conversion gain), receiver linearity (IIP3/IM3), phase noise, and noise figure.
 7. **Noise analysis:** deferred to M5 (required for LNA noise figure and PSK Eb/N0).
 8. **Documentation:** reference notes, a workbook, and an instructor solution are acceptance criteria for every model/topic, written as the model is built.
-9. **End-game foundation:** inductor currents (`DYNAMIC_I`) and time scaling are in the foundation from Session 1 so LC tanks, VCOs, LNA matching networks, hop LO timing, chip rates, and symbol rates work without a core change; behavioural blocks (multiplier, VCO, PFD/CP/divider, op-amp, mixer, image-rejection helper, PRBS source, hopping LO, symbol-stream source, constellation mapper, matched filter, carrier recovery, symbol timing recovery, pulse shaping, AGC, limiter, FM discriminator, RSSI, pre-emphasis/de-emphasis, fading/multipath channel) are authored once and reused across AM/FM/superhet/spread-spectrum/frequency-hopping/PSK/digital/direct-conversion/PLL models.
-10. **Workbooks are the primary student path; reference notes are worked reference solutions.** The workbook asks the student to derive, build, predict, measure, compare, and extend (§8.6). The reference notes show the derivation and the measurement (§8.3/§8.4) for consultation after the attempt. Not a full textbook per model — compact derivation and comparison in the 4–8 h range, plus 2–4 h per workbook exercise.
-11. **Real-world effects are part of the simulator, not post-processing.** Temperature (device parameters), electrothermal (thermal drift over time), hum (direct/capacitive/ground-loop), tolerances (corners and Monte Carlo) are first-class features in the component/device library and the analysis stack. Scheduled across M1–M5 as models need them; §7.8 consolidates them.
-12. **Hum and temperature are not retrofits.** Temperature parameters are already in the device model cards (§7.3–7.6); electrothermal is a per-device thermal state integrated by RK4 alongside the electrical states; hum is three existing components wired in a specific way. No framework change is needed for any of them.
-13. **The stiffness limitation is documented honestly** (§11.6), including the electrothermal case. RK4 remains the runtime engine; an implicit solver is a validation-only option.
-14. **Filters are a first-class family, single-stage and multi-stage.** The engine solves the whole network, so cascades need no stage abstraction and inter-stage loading is captured automatically. §7.9 defines the family; M0–M2 deliver it.
-15. **Netlist is a front end, not a runtime DSL.** It is parsed once at load into the same `Circuit` object as a C reference model. No expressions, loops, or behavioral scripting in v1; complex systems stay in C.
-16. **Real-time is a hard gate for workbook exercises.** Pre-flight rejects circuits that cannot meet the step budget; exercises declare component ranges and a target `dt`; reference models and validation may run offline.
-17. **Reference models and workbooks both ship.** Each milestone delivers C reference models with notes/validation and workbook exercises with starter netlists and instructor solutions.
-18. **Reference notes remain derivation-shown.** The student gets both the worked reference and the exercise, with solutions separate. The notes are not reduced to a bare problem statement.
-19. **Workbook assessment is self-check plus instructor solutions in v1.** No autograder is required; whether to add lightweight automated netlist/measurement checks remains open (§17.2).
-20. **Real-time signal I/O:** external signals (song file, microphone, line-in, IF tone, test tone) buffer into `EXTERNAL` netlist source nodes (with optional `dc=<v>` for OP/AC) and sample each RK4 step; `.feed` configures the input and `.signal` selects the probed voltage for signal output (or the sole `.probe`). Synchronization between signal sample rate and RK4 `dt` uses sample-and-hold or linear interpolation. Live normal-rate signal exercises run unscaled (`timescale = 1`); `timescale > 1` time-stretches signals or uses test tones. Signal underruns/overruns are reported; signal never corrupts simulation state. Added in Revision 6.
+9. **Systems order:** M0–M2 build the trusted component foundation; M3 delivers the first complete systems demonstrations using behavioural blocks (AM/FM/superhet/PLL/AGC/FM discriminator); M4 adds LNAs, JFET, varactor, direct-conversion, SSB, and transistor-level RF blocks with progressive-fidelity comparisons; M5 adds spread-spectrum/frequency-hopping models, PSK/digital models (symbol stream, constellation mapper, matched filter, carrier recovery, symbol timing recovery, pulse shaping, ISI/eye, EVM/BER), heterodyne analysis (image rejection, LO leakage, conversion gain), receiver linearity (IIP3/IM3), phase noise, and noise figure. Each phase ships reference models and matching workbooks; the student netlist grows with workbook needs. The gap MECS fills — complete, runnable AM/FM/superheterodyne/spread-spectrum/frequency-hopping/PSK/digital/PLL demonstrations — is reached at M3–M5, not at the end of the project.
+10. **Minimum Viable MECS (useful subset):**
+    1. **M0 — Walking skeleton:** RC low-pass, netlist parser, RK4, real-time loop, live plot, pre-flight check, RC reference notes, RC workbook, and instructor solution. Proves the architecture and the educational loop.
+    2. **M1 — Nonlinear:** add a diode; rectifier and envelope detector, with workbooks.
+    3. **M2 — Active:** Ebers–Moll BJT, DC operating point, CE amplifier, Emitter Follower, Class A/B/C amplifier stages, Bode plot, single-stage and cascaded active filters, with workbooks.
+    4. **M3 — Systems:** behavioural AM/FM/superhet/PLL/AGC/FM discriminator, with netlist sub-block exercises and guided full-system workbooks. The first complete-systems demonstration that fills the gap: complete, time-scaled, live system chains.
+    5. **M4–M5 — End-game scope:** LNAs, JFET, varactor, direct-conversion, SSB, and transistor-level RF blocks with progressive-fidelity comparisons; spread-spectrum/frequency-hopping models, PSK/digital models (BPSK/QPSK/8-PSK), heterodyne analysis (image rejection, LO leakage, conversion gain), receiver linearity (IIP3/IM3), phase noise, noise figure, temperature sweeps; netlist `J`/varactor/dependent sources; notes + workbooks + solutions.
 
-### 17.2 Still open
+M0–M2 is the first publishable tool. M3 is the first compelling demonstration. M4–M5 is the full end-game scope. Everything after that is refinement, not prerequisite.
 
-1. **Live plotting and signal transport:** M0 uses `socat` PTY for live scope telemetry (matching MDCS); whether student packaging later simplifies plotting/signal transport (e.g. pipe/shared memory/in-process) is revisited when real-time signal I/O lands at M2+. Signal I/O uses a device/pipe/backend appropriate to the signal band where available, with a file/pipe fallback.
-2. **Accuracy gates:** confirm the tolerances in §11.5 after the first parity runs.
-3. **Reference-model preset mechanism:** JSON/TOML config per model, or compile-time constants; keep it minimal.
-4. **Op-amp strategy:** behavioural macromodel first; transistor-level only where a system metric demands it.
-5. **Netlist scope boundary:** supported subset, `.subckt`/`.model` timing, and when to stop before it becomes a SPICE clone.
-6. **Workbook assessment:** self-check only vs automated netlist/measurement checks.
-7. **Workbook packaging:** how starter netlists, expected values, and instructor solutions are versioned and kept separate.
+#### 17.2 Open
+
+- **MECS simulator:** never built; this document is the complete design specification. If someone wants to build it, start with M0 (RC low-pass, netlist parser, RK4, real-time loop, live plot).
+- **Lessons 39–42 reference values:** all verified with ngspice-36 at 27 °C and recorded in `LESSON26-42.md` §Reference values.
+- **Lessons 1–17:** complete in `LESSON1-17.md`.
+- **Lessons 18–25:** complete in `LESSON18-25.md`.
+- **Lessons 26–42:** complete in `LESSON26-42.md`.
+- **COMPLETE:** all 42 lessons (1–42) are complete as documentation.
 
 ---
-
-## 18. Next Step
-
-When the user gives the go-ahead, start with **M0 only**:
-
-- framework skeleton (state vector, component base, RK4, real-time loop)
-- R, C, L, DC/sine/pulse/PWL sources, voltage/current probes
-- **student netlist parser** for R/C/L/V/I, `.tran`/`.dc`/`.ac`/`.options`/`.probe`, unit suffixes, line-numbered errors
-- RC low-pass reference model in C and the equivalent netlist
-- minimal pre-flight check (topology validation and `dt` feasibility) applied to both
-- telemetry + live Python scope
-- RC reference notes (`docs/notes.md` following §8.3/§8.4), README with the honest sentence, optional preset
-- **RC workbook Exercise 1.1** (`exercise.md`, `starter.cir`, schematic) and a separate instructor solution (`solution.md`, `final.cir`, expected results)
-- cold-run test: the author completes the exercise using only the workbook and framework
-- analytic and ngspice comparisons for RC
-- timing/jitter verification
-
-M0 proves the architecture and the educational loop on the simplest possible case. If it works, proceed to M1; if not, adjust before committing to the full roadmap.
-
-Real-time signal I/O (`EXTERNAL` source, `.feed` and `.signal` directives, signal in/out) lands at M2 alongside the signal/filter exercises and extends to AM/FM modulation/demodulation at M3; it is not part of M0.

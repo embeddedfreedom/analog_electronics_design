@@ -3523,6 +3523,70 @@ ngspice -b l36_colpitts.cir > l36_colpitts.log 2>&1
 
 Measure the oscillation frequency from the tank node waveform. Then run at different C1/C2 values to build the tuning curve. For the complete PLL, simulate the charge pump + loop filter + VCO together with a reference input and verify lock.
 
+### Additional Circuit: Complete Behavioral PLL Lock-in Demo
+
+This complete PLL demonstrates lock-in behavior end-to-end: a 10 kHz reference is compared with the VCO output using an analog multiplier phase detector, the error is filtered by an RC loop filter, and the control voltage steers a behavioral VCO until the VCO frequency equals the reference. The VCO is mathematical/behavioral (not discrete transistors) — ngspice has no native VCO block, so the phase and frequency are computed directly in a behavioral source.
+
+**Note:** This PLL uses different component values from the Lesson 35/36 charge-pump PLL analysis. The VCO center frequency is 9.5 kHz with Kvco = 5 kHz/V, locking to a 10 kHz reference in about 3–5 ms.
+
+```ngspice
+* PLL lock-in demonstration
+* Behavioral phase-locked loop for ngspice / QUCS-S (ngspice backend)
+*
+* Reference: 10 kHz sine
+* Phase detector: analog multiplier
+* Loop filter: R1 = 10k, C1 = 47n  (fc ~ 339 Hz)
+* VCO: f = 9500 + 5000*V(ctrl)  (center 9.5 kHz, Kvco = 5 kHz/V)
+*
+* At lock: V(ctrl) ~ 0.1 V, VCO = 10 kHz.
+* Lock time is about 3-5 ms.
+*
+* Run:  ngspice pll.cir
+* Data: pll_data.dat (time/value pairs for ctrl, freq, ref, vco)
+*
+* Plot in ngspice:
+*   plot v(ctrl)
+*   plot v(freq)
+*   plot v(ref) v(vco)
+*
+* Note: V(freq) is the instantaneous VCO frequency normalized to 10 kHz,
+* so 1.0 means the VCO is exactly on the reference frequency.
+
+* Reference oscillator
+V1 ref 0 SIN(0 1 10k)
+
+* Phase detector: multiply reference and VCO
+B1 pd 0 V = V(ref)*V(vco)
+
+* Loop filter
+R1 pd ctrl 10k
+C1 ctrl 0 47n
+
+* Integrate the control voltage: V(vint) = integral(V(ctrl)) dt
+* B2 injects current into vint; C2 integrates it; R2 provides a DC path.
+B2 0 vint I = V(ctrl)*1e-6
+C2 vint 0 1u
+R2 vint 0 100meg
+
+* VCO: phase = 2*pi*9500*t + 2*pi*5000*integral(V(ctrl))
+B3 vco 0 V = sin(2*pi*9500*time + 2*pi*5000*V(vint))
+
+* Normalized VCO frequency (1.0 = 10 kHz)
+B4 freq 0 V = (9500 + 5000*V(ctrl))/10000
+
+.control
+tran 1u 10m
+wrdata pll_data.dat v(ctrl) v(freq) v(ref) v(vco)
+.endc
+
+.plot tran v(ctrl) v(freq) v(ref) v(vco)
+.end
+```
+
+![Schematic — Lesson 36: Complete behavioral PLL lock-in demo](figures/lesson36-complete-behavioral-pll-lock-in-demo.png)
+
+**VCO is mathematical/behavioral:** The VCO (B3) is a behavioral voltage source that computes the phase directly as `2·π·9500·time + 2·π·5000·∫V(ctrl)·dt`. It is not built from discrete transistors or an op-amp oscillator. ngspice has no native VCO block, so the phase and frequency are computed behaviorally. The loop still demonstrates real PLL behavior: phase detector → loop filter → VCO → feedback, with lock-in observable in the control voltage and normalized frequency traces.
+
 ---
 
 ### 6. Comparison table

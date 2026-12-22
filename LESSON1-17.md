@@ -21,7 +21,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 > **Known errata:** Lesson 1 and the lesson-plan map have a few known faults. Attempt the lesson first, then check **Errata — Lesson 1 and the lesson plan** immediately after Lesson 1. The main text is intentionally unchanged.
 
-**Format:** 10 phases, 44 lessons. Razavi *Fundamentals of Microelectronics* primary; *Design of Analog CMOS ICs* as supplementary bridge only. PCB-level discrete components throughout. No VLSI, no layout, no process modeling.
+**Format:** 10 phases, 42 lessons. Razavi *Fundamentals of Microelectronics* primary; *Design of Analog CMOS ICs* as supplementary bridge only. PCB-level discrete components throughout. No VLSI, no layout, no process modeling.
 
 **Workflow:** text-only. You write netlists, run `ngspice -b`, export data, plot with matplotlib. No QUCS GUI.
 

@@ -17,8 +17,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 ---
 
-# Analog Electronics Slow Burn — Lessons 26–42
-
 A complete, self-paced analog electronics course covering Lessons 1–42:
 
 - **LESSON1-17.md** — Lessons 1–17: Folded-cascode OTA, output stages, frequency response, stability, op-amp characterization, and behavioral macromodel

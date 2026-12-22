@@ -149,8 +149,6 @@ The **only** tool used for netlist-to-diagram conversion in this repo was **aiSP
 | **NetlistDraw** | Clean schematic images (SVG/PNG) | github.com/flxkrlv/NetlistDraw · MIT. Reads SPICE/ngspice, CDL, Spectre; outputs SVG, PNG, Analog Canvas. Analog-aware layout (mirrors, diff pairs, rails) with ELK fallback. Requires Node.js ≥ 20.19. Displays assumed W=1.00um L=1.00um for MOSFETs without W/L. Not used here. |
 | **BetterSPICE** | KiCad `.kicad_sch` | v1.2.0 · github.com/arwidcool/BetterSPICE · web app / desktop simulator (~180 MB). Imports `.cir`/`.net` → drawn schematic → exports KiCad 9/10 schematic. License: AGPLv3 + Commons Clause (source-available, no resale). Needs glibc 2.39 for Linux binary. Not used here. |
 | **SpiceVision PRO** | Production-grade netlist reverse-engineering | Commercial (Concept Engineering / Altair). Multi-dialect support with editable exports. Not used here. |
-| **ngspice** | SPICE simulation (validation only) | Runs original netlists; verifies roundtrip element-by-element matches after `aispice draw`. Not a diagram tool. |
-| **LTspice** | Format reference for `.asc` and symbols | Stock `opamp2.asy` geometry was adapted for the custom `OPAMP5.asy`. |
 
 ### Why aiSPICE was used
 
@@ -160,19 +158,10 @@ The **only** tool used for netlist-to-diagram conversion in this repo was **aiSP
 - It supports extra symbol directories (`--symbols`), used for the custom `OPAMP5.asy`.
 - MIT-licensed source with a readily available symbol library.
 
-### Alternative workflows considered but not used
+### Supporting tools (not netlist→diagram converters)
 
-- **Manual schematic entry** in LTspice, xschem, or KiCad, then export netlist — slower and error-prone for 87 circuits.
-- **Other netlist-to-schematic auto-layout tools** — varies in quality; aiSPICE's `--effort 3` layout search was used to get clean placements automatically.
-
-### Tools explicitly skipped (not suitable)
-
-- **asg** — dead since 2020, qflow digital netlists only.
-- **netlist2image** — right idea, only 8 commits.
-- **f18m/netlist-viewer** — old caretaker project.
-- **Koppar online** — KiCad `.net` only; does not read SPICE.
-
-No other netlist-to-diagram conversion tool was used in this procedure. aiSPICE handled the entire pipeline end-to-end.
+- **ngspice** — SPICE simulator used to run the original netlists and verify roundtrip element-by-element matches after `aispice draw`. Validation only, not diagram conversion.
+- **LTspice** — Reference format for `.asc` schematics and stock symbols (e.g., `OpAmps/opamp2.asy`). The custom `OPAMP5.asy` was adapted from aiSPICE's MIT-licensed `opamp2.asy` geometry. Place `OPAMP5.asy` beside the `.asc` files so `aispice render`/`netlist` resolves it.
 
 ---
 

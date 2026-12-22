@@ -2053,18 +2053,83 @@ wrdata mirror_dc.txt i(VOUT) v(out)
 
 ![Schematic — Simple BJT current mirror](figures/simple-bjt-current-mirror.png)
 
+#### Wilson Mirror (BJT)
+
+The Wilson mirror adds a third transistor that feeds the output back through negative feedback, boosting output resistance by approximately $\beta$.
+
+```ngspice
+* Wilson Current Mirror
+* Three-transistor BJT Wilson mirror with boosted output resistance
+V1 n1 0 DC 15
+RPgm n1 n2 15k
+RLoad n1 n3 5k
+QPgm n2 n4 0 Q2N3904
+QLoad n4 n4 0 Q2N3904
+QCheck n3 n2 n4 Q2N3904
+
+.model Q2N3904 NPN(Is=6.734f Xti=3 Eg=1.11 Vaf=74.03 Bf=416.4 Ne=1.259 Ise=6.734f Ikf=66.78m Xtb=1.5 Br=.7371 Nc=2 Isc=0 Ikr=0 Rc=1 Cjc=3.638p Mjc=.3085 Vjc=.75 Fc=.5 Cje=4.493p Mje=.2593 Vje=.75 Tr=239.5n Tf=301.2p Itf=.4 Vtf=4 Xtf=2 Rb=10)
+
+.control
+op
+print all
+dc V1 10 15 0.1
+setplot dc1
+wrdata wilson_dc.txt i(V1) v(n3) v(n2) v(n4)
+.endc
+.end
+```
+
+![Schematic — Lesson 16: Wilson current mirror](figures/lesson16-wilson-mirror.png)
+
+**Note:** The Wilson mirror uses Q3 (QCheck) to feed the output collector voltage back to Q1's base through Q1's collector, creating negative feedback that raises output resistance by roughly $\beta$ compared to the simple mirror.
+
+#### Cascode Mirror (BJT)
+
+The cascode mirror stacks a cascode transistor on top of the output transistor, holding its collector voltage nearly constant and boosting output resistance by approximately $g_m r_o$.
+
+```ngspice
+* Cascode Current Mirror
+* Simple cascode BJT mirror with boosted output resistance
+V1 n1 0 DC 15
+VBIAS n4 0 DC 3.0
+RPgm n1 n2 7.5k
+Q1 n2 n2 0 Q2N3904
+Q2 n3 n2 0 Q2N3904
+Q3 n3 n4 n2 Q2N3904
+RLOAD n3 0 5k
+
+.model Q2N3904 NPN(Is=6.734f Xti=3 Eg=1.11 Vaf=74.03 Bf=416.4 Ne=1.259 Ise=6.734f Ikf=66.78m Xtb=1.5 Br=.7371 Nc=2 Isc=0 Ikr=0 Rc=1 Cjc=3.638p Mjc=.3085 Vjc=.75 Fc=.5 Cje=4.493p Mje=.2593 Vje=.75 Tr=239.5n Tf=301.2p Itf=.4 Vtf=4 Xtf=2 Rb=10)
+
+.control
+op
+print all
+dc V1 10 15 0.1
+setplot dc1
+wrdata cascode_dc.txt i(V1) v(n3) v(n2) v(n4)
+.endc
+.end
+```
+
+![Schematic — Lesson 16: Cascode current mirror](figures/lesson16-cascode-mirror.png)
+
+**Note:** Q3 is the cascode transistor. Its base is held at a fixed bias (3 V), so Q2's collector sits at a nearly constant voltage. This minimizes Early effect on Q2 and raises output resistance by roughly $g_m r_o$.
+
 ### 5. Analysis commands
 
-`ngspice -b mirror.cir`. The `.op` gives $I_{OUT}$ at $V_{OUT} = 5$ V. The `.dc` sweeps $V_{OUT}$ and gives the output characteristic: $I_{OUT}$ vs $V_{OUT}$, with the slope giving $r_o$. Compare to hand calc.
+`ngspice -b mirror.cir` (simple mirror), `ngspice -b wilson_mirror.cir` (Wilson), `ngspice -b cascode_mirror.cir` (cascode). The `.op` gives $I_{OUT}$ at the output node. The `.dc` sweeps the supply and gives the output characteristic: $I_{OUT}$ vs $V_{OUT}$, with the slope giving $r_o$. Compare to hand calc.
 
 ### 6. Comparison table
 
 | Quantity               | Predicted | Simulated | Difference |
 | ---------------------- | --------- | --------- | ---------- |
 | $I_{OUT}$ (simple BJT) | 0.98 mA   |           |            |
-| $r_o$ (BJT)            | 75.5 kΩ   |           |            |
+| $r_o$ (simple BJT)     | 75.5 kΩ   |           |            |
 | $I_{OUT}$ (simple MOS) | 1.0 mA    |           |            |
-| $r_o$ (MOS)            | 100 kΩ    |           |            |
+| $r_o$ (simple MOS)     | 100 kΩ    |           |            |
+| $I_{OUT}$ (Wilson BJT) | ~1.0 mA   |           |            |
+| $r_o$ (Wilson BJT)     | $\approx \beta \cdot r_o$ | | |
+| $I_{OUT}$ (cascode BJT)| ~1.0 mA   |           |            |
+| $r_o$ (cascode BJT)    | $\approx g_m \cdot r_o^2$ | | |
 
 ### 7. Numericals to solve
 

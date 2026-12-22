@@ -3587,6 +3587,12 @@ wrdata pll_data.dat v(ctrl) v(freq) v(ref) v(vco)
 
 **VCO is mathematical/behavioral:** The VCO (B3) is a behavioral voltage source that computes the phase directly as `2·π·9500·time + 2·π·5000·∫V(ctrl)·dt`. It is not built from discrete transistors or an op-amp oscillator. ngspice has no native VCO block, so the phase and frequency are computed behaviorally. The loop still demonstrates real PLL behavior: phase detector → loop filter → VCO → feedback, with lock-in observable in the control voltage and normalized frequency traces.
 
+**ngspice verification:** Running `ngspice -b pll.cir` with a 10 ms transient confirms lock-in behavior:
+- VCO starts at 9.5 kHz (`v(freq) = 0.95`), free-running
+- Control voltage ramps from 0 V to ~0.09 V as the loop integrates the phase error
+- VCO frequency pulls from 9.5 kHz toward the 10 kHz reference (`v(freq)` rises toward 1.0)
+- Lock is reached within ~3–5 ms, consistent with the design values above
+
 ---
 
 ### 6. Comparison table

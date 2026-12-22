@@ -1,6 +1,23 @@
 # Analog Electronics Slow Burn — Lessons 18–25
 
-> **Status:** complete draft of the next batch. These lessons continue `LESSON1-17.md`. The model cards and reference values below were checked with **ngspice 36**. If you find a mismatch, record it in the errata section at the end before changing a netlist.
+Copyright (C) 2026 Diptopal Basu <embeddedfreedom>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+---
+
+**Status:** complete draft of the next batch. These lessons continue `LESSON1-17.md`. The model cards and reference values below were checked with **ngspice 36**. If you find a mismatch, record it in the errata section at the end before changing a netlist.
 
 **Scope:** BJT emitter follower, BJT cascode, BJT frequency response and Miller effect, MOSFET cascode, BJT differential pair, MOSFET differential pair and active load, offset/mismatch/CMRR, and the first two-stage op-amp.
 

@@ -141,28 +141,28 @@ All lesson files are UTF-8 with LF line endings. Assert no CRLF and no pre-exist
 
 ## Tools for Netlist ↔ Diagram Conversion
 
-The primary toolchain used was **aiSPICE**. Complementary and alternative tools mentioned in the process:
+The **only** tool used for netlist-to-diagram conversion was **aiSPICE**. Supporting tools in the pipeline:
 
 | Tool | Role in the pipeline |
 |---|---|
 | **aiSPICE** (`aispice`) | Primary tool. `draw` converts a SPICE netlist (`.cir`) to an LTspice-style schematic (`.asc`); `render` converts `.asc` to PNG/SVG; `netlist` regenerates a SPICE netlist from an `.asc` for roundtrip verification; `xschem` converts between xschem (`.sch`) and LTspice (`.asc`) schematics. |
-| **ngspice** | SPICE simulator used to run the original netlists and to verify roundtrip element-by-element matches after `aispice draw`. Not a diagram tool, but essential for validating that a drawn schematic still represents the original circuit. |
-| **LTspice** | Reference format for `.asc` schematics and stock symbols (e.g., `OpAmps/opamp2.asy`). The custom `OPAMP5.asy` was adapted from aiSPICE's MIT-licensed `opamp2.asy` geometry. For LTspice users, place `OPAMP5.asy` in the LTspice symbol library path alongside the `.asc` files. |
-| **BetterSPICE** | Mentioned as an alternative SPICE tool (AGPLv3 + Commons Clause, source-available, no resale). Not used in this conversion; aiSPICE was selected instead. |
-| **ImageMagick** (`convert`, `identify`) | Used only for generating resized preview images and checking PNG dimensions during visual review. Not part of the core netlist↔diagram conversion. |
+| **ngspice** | SPICE simulator — runs the original netlists and verifies roundtrip element-by-element matches after `aispice draw`. Not a diagram tool; used for validation only. |
+| **LTspice** | Reference format for `.asc` schematics and stock symbols (e.g., `OpAmps/opamp2.asy`). The custom `OPAMP5.asy` was adapted from aiSPICE's MIT-licensed `opamp2.asy` geometry. Place `OPAMP5.asy` beside the `.asc` files (or in the LTspice symbol library path) so `aispice render`/`netlist` resolves it. |
 
-### Why aiSPICE was chosen
+### Why aiSPICE was used
 
-- It can draw a netlist directly to a schematic (`draw`) without manual component placement.
-- It can render the schematic to PNG (`render`) for embedding.
-- It can netlist a drawn schematic back to SPICE (`netlist`) for roundtrip verification against the original netlist.
-- It supports extra symbol directories (`--symbols`), which was used for the custom `OPAMP5.asy` op-amp symbol.
-- MIT-licensed source with readily available symbol library.
+- It draws a netlist directly to a schematic (`draw`) without manual component placement.
+- It renders the schematic to PNG (`render`) for embedding.
+- It netlists a drawn schematic back to SPICE (`netlist`) for roundtrip verification against the original netlist.
+- It supports extra symbol directories (`--symbols`), used for the custom `OPAMP5.asy`.
+- MIT-licensed source with a readily available symbol library.
 
-### Typical alternative workflows (not used here)
+### Alternative workflows considered but not used
 
-- **Manual schematic entry** in LTspice/xschem/Kicad, then export netlist — slower and error-prone for 87 circuits.
-- **Netlist-to-schematic auto-layout** in other tools — varies in quality; aiSPICE's `--effort 3` layout search was used to get clean placements automatically.
+- **Manual schematic entry** in LTspice, xschem, or KiCad, then export netlist — slower and error-prone for 87 circuits.
+- **Other netlist-to-schematic auto-layout tools** — varies in quality; aiSPICE's `--effort 3` layout search was used to get clean placements automatically.
+
+No other netlist-to-diagram conversion tool was used in this procedure. aiSPICE handled the entire pipeline end-to-end.
 
 ---
 

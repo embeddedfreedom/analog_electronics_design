@@ -190,6 +190,8 @@ wrdata ef_ac.txt v(out) v(b) v(e)
 .end
 ```
 
+![Schematic — Lesson 18: emitter follower](figures/lesson18-emitter-follower.png)
+
 **Output resistance (`ef_rout.cir`):**
 
 ```ngspice
@@ -212,6 +214,8 @@ wrdata ef_rout_ac.txt v(e)
 .endc
 .end
 ```
+
+![Schematic — Lesson 18: output resistance](figures/lesson18-output-resistance.png)
 
 The AC current source injects 1 A into the emitter node with the input AC source set to zero. The magnitude of $v(e)$ at midband is $R_{out}$ in ohms.
 
@@ -371,6 +375,8 @@ wrdata cascode_ac.txt v(c2) v(c1) v(b1)
 .end
 ```
 
+![Schematic — Lesson 19: BJT cascode](figures/lesson19-bjt-cascode.png)
+
 **Output resistance by DC sweep (`cascode_rout.cir`):**
 
 ```ngspice
@@ -396,6 +402,8 @@ wrdata cascode_rout_dc.txt i(VTEST) v(c2)
 .endc
 .end
 ```
+
+![Schematic — Lesson 19: output resistance: fix the collector and sweep it](figures/lesson19-output-resistance-fix-the-collector-and-sweep-it.png)
 
 The test voltage replaces $R_C$. It fixes the collector voltage, so the DC operating point is well defined. The current through `VTEST` is the collector current; its slope with respect to the test voltage is $1/R_{out}$. Compute
 
@@ -588,6 +596,8 @@ wrdata ce_freq_ac.txt v(out) v(b)
 .end
 ```
 
+![Schematic — Lesson 20: CE frequency response](figures/lesson20-ce-frequency-response.png)
+
 The model uses constant junction capacitances (`Mje=0`, `Mjc=0`) so the hand calculation and simulation use the same $C_\pi$ and $C_\mu$. A real 2N3904 card has voltage-dependent junctions; Lesson 20's last problem asks you to compare.
 
 ### 5. Analysis commands
@@ -768,6 +778,8 @@ wrdata mos_cascode_ac.txt v(d2) v(d1) v(g1)
 .end
 ```
 
+![Schematic — Lesson 21: MOS cascode](figures/lesson21-mos-cascode.png)
+
 **Output resistance by DC sweep (`mos_cascode_rout.cir`):**
 
 ```ngspice
@@ -792,6 +804,8 @@ wrdata mos_cascode_rout_dc.txt i(VTEST) v(d2)
 .endc
 .end
 ```
+
+![Schematic — Lesson 21: output resistance: fix the drain and sweep it](figures/lesson21-output-resistance-fix-the-drain-and-sweep-it.png)
 
 The slope of `i(VTEST)` versus `VTEST` gives $1/R_{out}$. With $R_D$ still in the circuit, the resistor dominates and you will measure $10\,\text{k}\Omega$; that is why the test voltage replaces $R_D$.
 
@@ -969,6 +983,8 @@ wrdata diffpair_ac.txt v(c1) v(c2) v(e)
 .endc
 .end
 ```
+
+![Schematic — Lesson 22: BJT differential pair, differential drive](figures/lesson22-bjt-differential-pair-differential-drive.png)
 
 **Common-mode drive (`diffpair_cm.cir`):** the same circuit with `V2` changed to `AC 1`:
 
@@ -1152,6 +1168,8 @@ wrdata mos_diffpair_ac.txt v(d1) v(d2) v(s)
 .end
 ```
 
+![Schematic — Lesson 23: MOS differential pair, resistor load](figures/lesson23-mos-differential-pair-resistor-load.png)
+
 **Common-mode drive:** change both AC sources to `AC 1` and measure $v(d1)$.
 
 **Active-load pair (`mos_diffpair_al.cir`):**
@@ -1178,6 +1196,8 @@ wrdata mos_diffpair_al_ac.txt v(d2) v(d1) v(s)
 .endc
 .end
 ```
+
+![Schematic — Lesson 23: MOS differential pair, PMOS active load](figures/lesson23-mos-differential-pair-pmos-active-load.png)
 
 `RBIAS` is a 1 GΩ simulation helper. It draws almost no current at DC and is an open at signal frequencies, but it defines the output node's DC solution. Without it, the active-load output is a high-impedance node with no DC feedback and ngspice may find a rail. In a real IC, common-mode feedback or a bias servo does this job. Do not pretend the 1 GΩ resistor is a real component.
 
@@ -1351,6 +1371,8 @@ wrdata diff_offset_dc.txt v(c1) v(c2)
 .end
 ```
 
+![Schematic — Lesson 24: offset from 1% RC mismatch](figures/lesson24-offset-from-1-rc-mismatch.png)
+
 The `wrdata` columns are `V1, v(c1), V1, v(c2)`. Compute the difference and interpolate the zero crossing.
 
 **CMRR with a resistor tail (`diff_cmrr_res.cir`):** the Lesson 22 pair. Run it twice: once with `V1 AC 1, V2 AC 0` for the differential gain, and once with `V1 AC 1, V2 AC 1` for the common-mode gain. Use the same output definition in both runs.
@@ -1382,6 +1404,8 @@ wrdata diff_cmrr_cs_ac.txt v(c1) v(c2) v(e)
 .endc
 .end
 ```
+
+![Schematic — Lesson 24: CMRR with a current-source tail](figures/lesson24-cmrr-with-a-current-source-tail.png)
 
 For the common-mode run, set both AC sources to 1. The current-source base divider sets $V_{B3}\approx-10.6\,\text{V}$; the emitter resistor sets the tail current. The $Q_3$ output resistance is boosted by $R_{E3}$, which is why the CMRR improves so much.
 
@@ -1585,6 +1609,8 @@ wrdata opamp_ac.txt v(out) v(d2)
 .end
 ```
 
+![Schematic — Lesson 25: two-stage CMOS op-amp, open loop](figures/lesson25-two-stage-cmos-op-amp-open-loop.png)
+
 `RBIAS` is a 1 GΩ simulation helper. It defines the output DC point without loading the signal. `RZ` is the nulling resistor; `CC` is the Miller compensation capacitor. The first-stage output is `d2`; the op-amp output is `out`.
 
 **Unity-gain buffer (`opamp_buffer.cir`):**
@@ -1617,6 +1643,8 @@ wrdata opamp_buffer_tran.txt v(out) v(in2) v(d2)
 .endc
 .end
 ```
+
+![Schematic — Lesson 25: two-stage CMOS op-amp, unity-gain step](figures/lesson25-two-stage-cmos-op-amp-unity-gain-step.png)
 
 Two details matter here:
 

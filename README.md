@@ -32,7 +32,7 @@ This is a self-study electronics course designed for learning by doing. Each les
 - **Concept** — The theory and intuition
 - **Hand derivation** — Step-by-step math with assumptions stated
 - **Worked numerical example** — Fully worked numbers to compare against
-- **Circuit** — ngspice netlists to run exactly as written
+- **Circuit** — ngspice netlists to run exactly as written, with a rendered schematic beside each complete netlist
 - **Analysis commands** — Exact `ngspice -b` commands to run
 - **Comparison table** — Hand vs. Reference sim vs. Your sim
 - **Numericals** — Problems to solve, including at least one design problem per lesson
@@ -58,6 +58,8 @@ This is a self-study electronics course designed for learning by doing. Each les
 | `LESSON18-25.md` | Lessons 18–25: Output stages, frequency response, stability, op-amp characterization |
 | `LESSON26-42.md` | Lessons 26–42: Comparators, PLL, oscillators, mixers, LNA, AM, superheterodyne receiver |
 | `STUDY_PLAN.md` | Study plan with lesson-by-lesson breakdown and time estimates |
+| `figures/` | Rendered schematic PNGs embedded beside the complete netlists (87 figures) |
+| `schematics/` | Editable `.asc` schematic sources and the custom `OPAMP5.asy` symbol (see `schematics/README.md`) |
 | `LICENSE` | GPLv3 license text |
 
 ## License

@@ -314,6 +314,8 @@ wrdata rc_ac.txt v(out)
 .end
 ```
 
+![Schematic — Lesson 1: RC Low-Pass: Step Response and Frequency Response](figures/rc-low-pass-step-response-and-frequency-response.png)
+
 Note: `PULSE(0 1 0 1u 1u 100m 200m)` — 0 V initial, 1 V pulse, 0 s delay, 1 µs rise, 1 µs fall, 100 ms pulse width, 200 ms period. The rise/fall times are finite (1 µs) to avoid numerical trouble in ngspice; the pulse width and period are long enough that the 5 ms transient sees only the rising edge.
 
 ### 5. Analysis commands
@@ -566,6 +568,8 @@ wrdata rc_hp_ac.txt v(out)
 .end
 ```
 
+![Schematic — Lesson 2: RC High-Pass and RL Circuits](figures/rc-high-pass-r-1k-c-1u-v-1v-step.png)
+
 **RL low-pass (`rl_lowpass.cir`):**
 
 ```
@@ -583,6 +587,8 @@ wrdata rl_lp_ac.txt v(out)
 .endc
 .end
 ```
+
+![Schematic — Lesson 2: RC High-Pass and RL Circuits](figures/rl-low-pass-r-1k-l-10mh-v-1v-step.png)
 
 Note the rise time is 10 ns for the RL (so it is short compared to $\tau = 10\,\mu\text{s}$), and the transient runs 100 µs (10 time constants).
 
@@ -676,6 +682,8 @@ wrdata rlc_ac.txt v(in)-v(n1)
 .endc
 .end
 ```
+
+![Schematic — Lesson 3: RLC Series Resonance: Q, Bandwidth, Damping](figures/rlc-series-r-10-l-1mh-c-1u-v-1v-step.png)
 
 Note: the output across R is `v(in) - v(n1)`, not a single node voltage. In ngspice, you can compute this in the plot script, or define a behavioral source to buffer it.
 
@@ -784,6 +792,8 @@ wrdata so_tran.txt v(n2) v(in)
 .endc
 .end
 ```
+
+![Schematic — Lesson 4: Second-Order Systems: Pole-Zero, Step Response](figures/second-order-low-pass-rlc-output-across-c.png)
 
 For $\omega_n = 1/\sqrt{LC} = 1/\sqrt{10^{-1} \cdot 10^{-5}} = 1000\,\text{rad/s}$ ✓. $\zeta = (R/2)\sqrt{C/L} = (100/2)\sqrt{10^{-5}/10^{-1}} = 50 \cdot 0.01 = 0.5$. So this gives $\zeta = 0.5$ (underdamped, ~16% overshoot).
 
@@ -898,6 +908,8 @@ wrdata diode_iv.txt v(n1) i(V1)
 .end
 ```
 
+![Schematic — Lesson 5: Diode I–V, Load-Line, Small-Signal Resistance](figures/diode-i-v-and-load-line.png)
+
 The `.dc V1 0 5 0.01` sweeps the source from 0 to 5 V in 10 mV steps. `v(n1)` is $V_D$; `i(V1)` is the current through the source (with sign; negate for $I_D$).
 
 ### 5. Analysis commands
@@ -998,6 +1010,8 @@ wrdata hw.txt v(in) v(out)
 .end
 ```
 
+![Schematic — Lesson 6: Rectifiers: Half-Wave, Full-Wave, Bridge](figures/half-wave-rectifier-with-filter.png)
+
 **Full-wave (center-tapped) and bridge** are similar; add the second diode (and center-tapped source for full-wave) or the four diodes (bridge).
 
 ### 5. Analysis commands
@@ -1090,6 +1104,8 @@ wrdata clipper.txt v(in) v(out)
 .end
 ```
 
+![Schematic — Lesson 7: Clippers, Clampers, Zener Regulators](figures/positive-clipper-with-bias.png)
+
 **Clamper (`clamper.cir`):**
 
 ```
@@ -1105,6 +1121,8 @@ wrdata clamper.txt v(in) v(out)
 .endc
 .end
 ```
+
+![Schematic — Lesson 7: Clippers, Clampers, Zener Regulators](figures/positive-clamper.png)
 
 **Zener regulator (`zener.cir`):**
 
@@ -1122,6 +1140,8 @@ wrdata zener.txt v(z)
 .endc
 .end
 ```
+
+![Schematic — Lesson 7: Clippers, Clampers, Zener Regulators](figures/zener-regulator.png)
 
 ### 5. Analysis commands
 
@@ -1204,6 +1224,8 @@ wrdata bjt_switch.txt v(vin) v(c) i(V2)
 .endc
 .end
 ```
+
+![Schematic — Lesson 8: BJT as a Switch (Large-Signal)](figures/bjt-switch-2n3904.png)
 
 ### 5. Analysis commands
 
@@ -1318,6 +1340,8 @@ print all
 .endc
 .end
 ```
+
+![Schematic — Lesson 9: BJT Bias: Fixed, Emitter-Stabilized, Divider](figures/bjt-voltage-divider-bias.png)
 
 ### 5. Analysis commands
 
@@ -1437,6 +1461,8 @@ wrdata ce_ac.txt v(out) v(b)
 .end
 ```
 
+![Schematic — Lesson 10: Small-Signal Model; CE Midband Gain](figures/ce-amplifier-voltage-divider-bias-no-load.png)
+
 Note: the coupling capacitors $C_1$, $C_2$ are large (10 µF) so they are shorts in the midband (say 1 kHz to 100 kHz). The bypass capacitor on $R_E$ is omitted in this netlist — the emitter degeneration is unbypassed. If you want the fully-bypassed version, add a 100 µF capacitor from emitter to ground.
 
 ### 5. Analysis commands
@@ -1535,6 +1561,8 @@ wrdata mosfet_iv.txt v(d) i(VDS)
 .endc
 .end
 ```
+
+![Schematic — 2N7000 I-V curves](figures/2n7000-i-v-curves.png)
 
 ### 5. Analysis commands
 
@@ -1649,6 +1677,8 @@ print all
 .end
 ```
 
+![Schematic — Lesson 12: MOSFET Bias Circuits](figures/2n7000-voltage-divider-bias.png)
+
 ### 5. Analysis commands
 
 `ngspice -b mosfet_bias.cir`. The `.op` prints $I_D$, $V_{GS}$, $V_{DS}$, $g_m$, $r_o$. Compare to hand calculation. Then change the model's `Kp` from 0.1 to 0.05 and 0.2, re-run, and observe the bias shift.
@@ -1756,6 +1786,8 @@ wrdata cs_ac.txt v(out) v(g)
 .endc
 .end
 ```
+
+![Schematic — Lesson 13: Common-Source Amplifier](figures/cs-amplifier-bss138.png)
 
 ### 5. Analysis commands
 
@@ -1921,6 +1953,8 @@ wrdata cd_ac.txt v(out) v(g)
 .end
 ```
 
+![Schematic — Common-drain (source follower)](figures/common-drain-source-follower.png)
+
 **CG (`cg_amp.cir`):** input at source (via coupling cap), gate at AC ground (large bypass cap), output at drain.
 
 ### 5. Analysis commands
@@ -2017,6 +2051,8 @@ wrdata mirror_dc.txt i(VOUT) v(out)
 .end
 ```
 
+![Schematic — Simple BJT current mirror](figures/simple-bjt-current-mirror.png)
+
 ### 5. Analysis commands
 
 `ngspice -b mirror.cir`. The `.op` gives $I_{OUT}$ at $V_{OUT} = 5$ V. The `.dc` sweeps $V_{OUT}$ and gives the output characteristic: $I_{OUT}$ vs $V_{OUT}$, with the slope giving $r_o$. Compare to hand calc.
@@ -2106,6 +2142,8 @@ wrdata aload_ac.txt v(d) v(vin)
 .endc
 .end
 ```
+
+![Schematic — Active-loaded CS (use a PMOS as the current source)](figures/active-loaded-cs-use-a-pmos-as-the-current-source.png)
 
 ### 5. Analysis commands
 
@@ -2216,6 +2254,8 @@ wrdata rl_lp_ac.txt v(out)
 .endc
 .end
 ```
+
+![Schematic — Lesson 2: RL low-pass: R=1k, L=10mH, output across R](figures/lesson02-rl-low-pass-r-1k-l-10mh-output-across-r.png)
 
 **What to learn:** the same two components give a high-pass or a low-pass depending on which node is the output. Always derive from the actual output node before choosing component values.
 

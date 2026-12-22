@@ -1,0 +1,11 @@
+* Lesson 29 2% input-pair width mismatch, common-mode sweep
+M1 d1 out s 0 MNMOS W=100u L=100u
+M2 d2 cm s 0 MNMOS W=102u L=100u
+* ... same mirror, output stage, bias ...
+.control
+op
+dc VCM 3.5 4.5 0.001
+setplot dc1
+wrdata mismatch_cm.txt v(out) v(cm)
+.endc
+.end

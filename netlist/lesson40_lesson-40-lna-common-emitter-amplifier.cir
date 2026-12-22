@@ -1,0 +1,20 @@
+* Lesson 40: LNA - common-emitter amplifier
+.model QN3904 NPN(Is=1e-14 Bf=100 Vaf=100 Rb=10 Rc=1 Cje=8p Mje=0 Cjc=4p Mjc=0 Tf=300p)
+VCC vcc 0 DC 5
+VIN rf_in 0 AC 1m 0
+RB1 vcc base 68k
+RB2 base 0 47k
+C1 rf_in base 100p
+Q1 out base emitter QN3904
+RC out vcc 220
+RE emitter 0 200
+CE emitter 0 100n
+RL out 0 10k
+.control
+op
+print v(out) v(base) v(emitter) v(vcc#branch)
+ac dec 50 1meg 500meg
+setplot ac1
+wrdata l40_lna_ac.txt v(out) v(rf_in)
+.endc
+.end

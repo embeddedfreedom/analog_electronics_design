@@ -1,0 +1,17 @@
+* Lesson 34 relaxation oscillator: Schmitt trigger + RC integrator
+.include opamp.sub
+VCC vcc 0 DC 12
+VEE vee 0 DC -12
+VIN in 0 DC 0
+R1 in nplus 10k
+RF out nplus 100k
+C1 nplus 0 10n
+X1 nplus 0 out vcc vee OPAMP
+RL out 0 10k
+.ic v(out)=11 v(nplus)=0
+.control
+tran 10u 20m
+setplot tran1
+wrdata l34_relax_tran.txt v(out) v(nplus)
+.endc
+.end

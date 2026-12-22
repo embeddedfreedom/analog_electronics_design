@@ -1,0 +1,21 @@
+* Lesson 19 output resistance: fix the collector and sweep it
+VCC vcc 0 DC 12
+VIN vin 0 DC 0 AC 0
+R1  vcc b1 100k
+R2  b1 0 6.2k
+Q1  c1 b1 0 QN3904
+Q2  c2 b2 c1 QN3904
+R3  vcc b2 68k
+R4  b2 0 47k
+C3  b2 0 10u
+VTEST c2 0 DC 6.78
+.model QN3904 NPN(Is=1e-14 Bf=100 Vaf=100 Rb=10 Rc=1
++ Cje=8p Mje=0 Cjc=4p Mjc=0 Tf=300p)
+.control
+op
+print all
+dc VTEST 6.6 7.0 0.002
+setplot dc1
+wrdata cascode_rout_dc.txt i(VTEST) v(c2)
+.endc
+.end

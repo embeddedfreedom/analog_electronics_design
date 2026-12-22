@@ -1,0 +1,22 @@
+* Lesson 29 input offset test, 1 mV injected
+VDD vdd 0 DC 12
+VIN in2 0 DC 5
+VOS in2 in2x DC 1m
+M1 d1 out s 0 MNMOS
+M2 d2 in2x s 0 MNMOS
+M3 d1 d1 vdd vdd MPPMOS
+M4 d2 d1 vdd vdd MPPMOS
+M5 out d2 vdd vdd MPPMOS
+M6 out nb 0 0 MNMOS
+VBIAS nb 0 DC 1.5628
+RTAIL s 0 1k
+RSTART out in2x 1meg
+RZ d2 nz 31
+CC nz out 1n
+CL out 0 10p
+* ... same models ...
+.control
+op
+print all
+.endc
+.end

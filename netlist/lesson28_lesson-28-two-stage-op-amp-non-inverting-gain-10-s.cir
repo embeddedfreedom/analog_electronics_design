@@ -1,0 +1,12 @@
+* Lesson 28 two-stage op-amp, non-inverting gain 10, step
+VDD vdd 0 DC 12
+VIN in2 0 PULSE(4 4.1 2u 1u 1u 10u 30u)
+VREF ref 0 DC 4
+* ... same devices, RF/RG, RZ, CC ...
+CL out 0 10p
+.control
+tran 5n 30u
+setplot tran1
+wrdata cl_step_slow_10p.txt v(out) v(in2)
+.endc
+.end

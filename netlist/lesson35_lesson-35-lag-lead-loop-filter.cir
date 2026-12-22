@@ -1,0 +1,16 @@
+* Lesson 35: Lag-lead loop filter
+VCC vcc 0 DC 12
+VUP up 0 PULSE(0 5 0 1u 1u 100u 200u)
+VDN dn 0 PULSE(0 5 10u 1u 1u 100u 200u)
+BCPUP cp 0 I = (v(up) > 2.5) ? 10u : 0
+BCPDN 0 cp I = (v(dn) > 2.5) ? 10u : 0
+R1 cp nfilt 10k
+R2 nfilt vctrl 2k
+C1 vctrl 0 100n
+RL vctrl 0 1Meg
+.control
+tran 10u 1m
+setplot tran1
+wrdata l35_lag_lead_tran.txt v(cp) v(vctrl) v(nfilt) v(up) v(dn)
+.endc
+.end

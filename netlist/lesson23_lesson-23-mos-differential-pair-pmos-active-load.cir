@@ -1,0 +1,20 @@
+* Lesson 23 MOS differential pair, PMOS active load
+VDD vdd 0 DC 12
+V1  in1 0 DC 4 AC 0.5
+V2  in2 0 DC 4 AC -0.5
+M1  d1 in1 s 0 MNMOS
+M2  d2 in2 s 0 MNMOS
+M3  d1 d1 vdd vdd MPPMOS
+M4  d2 d1 vdd vdd MPPMOS
+RTAIL s 0 1k
+RBIAS d2 0 1G
+.model MNMOS NMOS(Vto=1.5 Kp=0.5 Lambda=0.02 Gamma=0.5 Phi=0.7)
+.model MPPMOS PMOS(Vto=-1.5 Kp=0.5 Lambda=0.02 Gamma=0.5 Phi=0.7)
+.control
+op
+print all
+ac dec 100 10 10Meg
+setplot ac1
+wrdata mos_diffpair_al_ac.txt v(d2) v(d1) v(s)
+.endc
+.end

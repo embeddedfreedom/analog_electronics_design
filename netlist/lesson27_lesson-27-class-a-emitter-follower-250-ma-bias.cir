@@ -1,0 +1,19 @@
+* Lesson 27 class A emitter follower, 250 mA bias
+VCC vcc 0 DC 12
+VEE vee 0 DC -12
+VIN base 0 SIN(0 2 1k)
+Q1 vcc base out QN3904
+ISINK out vee DC 250m
+CCOUP out load 1000u
+RL load 0 8
+VSENSE load loadl DC 0
+.model QN3904 NPN(Is=1e-14 Bf=100 Vaf=100 Rb=10 Rc=1
++ Cje=8p Mje=0 Cjc=4p Mjc=0 Tf=300p)
+.control
+op
+print all
+tran 5u 20m 0 5u
+setplot tran1
+wrdata a_tran.txt v(out) v(base) v(load) i(VCC) i(VEE)
+.endc
+.end

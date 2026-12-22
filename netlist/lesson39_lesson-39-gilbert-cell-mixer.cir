@@ -1,0 +1,20 @@
+* Lesson 39: Gilbert cell mixer
+.model QN3904 NPN(Is=1e-14 Bf=100 Vaf=100 Rb=10 Rc=1 Cje=8p Mje=0 Cjc=4p Mjc=0 Tf=300p)
+VCC vcc 0 DC 5
+VRF rf_in 0 SIN(0 5m 10meg)
+VLOP lo_p 0 SIN(0 0.25 10.457meg)
+VLOM lo_m 0 SIN(0 -0.25 10.457meg)
+ITAIL tail 0 1m
+Q1 rf_in n1 0 QN3904
+Q2 n3 lo_in 0 QN3904
+Q3 n1 tail lo_p 0 QN3904
+Q4 tail n2 lo_m 0 QN3904
+R1 n1 vcc 1k
+R2 n2 vcc 1k
+RL1 if_out 0 1k
+.control
+tran 1n 200u
+setplot tran1
+wrdata l39_gilbert_tran.txt v(if_out) v(rf_in) v(lo_in)
+.endc
+.end

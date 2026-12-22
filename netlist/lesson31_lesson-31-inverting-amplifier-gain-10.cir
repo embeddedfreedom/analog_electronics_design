@@ -1,0 +1,17 @@
+* Lesson 31 inverting amplifier, gain -10
+.include opamp.sub
+VCC vcc 0 DC 12
+VEE vee 0 DC -12
+VIN src 0 DC 0 AC 1
+RG src inn 10k
+RF out inn 100k
+X1 0 inn out vcc vee OPAMP
+RL out 0 10k
+.control
+op
+print v(out) v(inn)
+ac dec 50 1 10Meg
+setplot ac1
+wrdata l31_inv_ac.txt v(out) i(VIN)
+.endc
+.end

@@ -1,0 +1,11 @@
+* Lesson 39: Ideal behavioral mixer (multiplier)
+VRF rf_in 0 SIN(0 10m 10meg)
+VLO lo_in 0 SIN(0 0.5 10.457meg)
+B1 out 0 V = 10 * v(rf_in) * v(lo_in)
+RL out 0 10k
+.control
+tran 1n 200u
+setplot tran1
+wrdata l39_ideal_tran.txt v(out) v(rf_in) v(lo_in)
+.endc
+.end

@@ -1,0 +1,9 @@
+* Lesson 26 output resistance
+* ... same devices and models ...
+VTEST z 0 DC 7
+.control
+dc VTEST 6.9 7.1 0.001
+setplot dc1
+wrdata fc_rout.txt i(VTEST)
+.endc
+.end

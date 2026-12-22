@@ -1,0 +1,21 @@
+* Lesson 31 difference amplifier, differential input V2 = 1, V1 = 0
+.include opamp.sub
+VCC vcc 0 DC 12
+VEE vee 0 DC -12
+V1 s1 0 DC 0 AC 0
+V2 s2 0 DC 0 AC 1
+R1 s1 inn 10k
+R2 s2 inp 10k
+RF out inn 100k
+R4 inp 0 100k
+X1 inp inn out vcc vee OPAMP
+RL out 0 10k
+* ... same OPAMP subcircuit as Lesson 30 ...
+.control
+op
+print v(out)
+ac dec 50 1 10Meg
+setplot ac1
+wrdata l31_diff_dm.txt v(out)
+.endc
+.end

@@ -1,0 +1,17 @@
+* Lesson 32 pure integrator: offset drifts output to the rail
+.include opamp.sub
+VCC vcc 0 DC 12
+VEE vee 0 DC -12
+VIN src 0 DC 0
+R1 src inn 10k
+C1 inn out 10n
+X1 0 inn out vcc vee OPAMP
+RL out 0 10k
+.ic v(out)=0 v(inn)=0
+* ... same OPAMP subcircuit as Lesson 30 ...
+.control
+tran 2m 1.5 0 2m uic
+setplot tran1
+wrdata l32_int_drift.txt v(out)
+.endc
+.end

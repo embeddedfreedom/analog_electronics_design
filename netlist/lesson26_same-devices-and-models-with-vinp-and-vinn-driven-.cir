@@ -1,0 +1,11 @@
+* ... same devices and models, with VINP and VINN driven by VCM ...
+VCM cm 0 DC 4
+VINP inp cm DC 0
+VINN inn cm DC 0
+* ... devices ...
+.control
+dc VCM 2 8 0.1
+setplot dc1
+wrdata fc_icmr.txt v(z) v(s) v(x)
+.endc
+.end

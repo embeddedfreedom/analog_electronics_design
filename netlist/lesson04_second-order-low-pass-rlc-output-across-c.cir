@@ -1,0 +1,12 @@
+* Second-order low-pass (RLC, output across C)
+V1  in  0  DC 0 AC 1 PULSE(0 1 0 100n 100n 20m 40m)
+R1  in  n1  100
+L1  n1  n2  100m
+C1  n2  0   10u
+* Output across C: v(n2)
+.tran 100n 50m
+.control
+run
+wrdata so_tran.txt v(n2) v(in)
+.endc
+.end

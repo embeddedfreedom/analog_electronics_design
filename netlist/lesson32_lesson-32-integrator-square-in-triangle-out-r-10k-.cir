@@ -1,0 +1,17 @@
+* Lesson 32 integrator: square in, triangle out (R = 10k, C = 10n, RC = 100 us)
+.include opamp.sub
+VCC vcc 0 DC 12
+VEE vee 0 DC -12
+VIN src 0 PULSE(-1 1 0 1u 1u 0.499m 1m)
+R1 src inn 10k
+C1 inn out 10n
+X1 0 inn out vcc vee OPAMP
+RL out 0 10k
+.ic v(out)=0 v(inn)=0
+* ... same OPAMP subcircuit as Lesson 30 ...
+.control
+tran 1u 5m 0 1u uic
+setplot tran1
+wrdata l32_int_square.txt v(out) v(src)
+.endc
+.end

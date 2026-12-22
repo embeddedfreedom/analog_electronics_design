@@ -1,0 +1,17 @@
+* Lesson 37: Non-inverting amplifier with feedback - loop gain measurement
+.include opamp.sub
+VCC vcc 0 DC 12
+VEE vee 0 DC -12
+VIN in 0 DC 0 AC 1
+RF out fb 90k
+RG fb 0 10k
+X1 in fb out vcc vee OPAMP
+RL out 0 10k
+.control
+op
+print v(out) v(fb) v(in)
+ac dec 50 1 10Meg
+setplot ac1
+wrdata l37_fb_ac.txt v(out) v(in) v(fb)
+.endc
+.end

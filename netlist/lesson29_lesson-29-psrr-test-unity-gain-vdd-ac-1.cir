@@ -1,0 +1,11 @@
+* Lesson 29 PSRR test, unity gain, VDD AC 1
+VDD vdd 0 DC 12 AC 1
+VIN in2 0 DC 5
+* ... same devices and compensation ...
+.control
+op
+ac dec 50 0.1 100Meg
+setplot ac1
+wrdata psrr_ac.txt v(out)
+.endc
+.end

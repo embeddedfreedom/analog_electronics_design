@@ -1,0 +1,22 @@
+* Lesson 19 BJT cascode
+VCC vcc 0 DC 12
+VIN vin 0 DC 0 AC 1
+C1  vin b1 10u
+R1  vcc b1 100k
+R2  b1 0 6.2k
+Q1  c1 b1 0 QN3904
+Q2  c2 b2 c1 QN3904
+R3  vcc b2 68k
+R4  b2 0 47k
+C3  b2 0 10u
+RC  vcc c2 6k
+.model QN3904 NPN(Is=1e-14 Bf=100 Vaf=100 Rb=10 Rc=1
++ Cje=8p Mje=0 Cjc=4p Mjc=0 Tf=300p)
+.control
+op
+print all
+ac dec 100 10 10Meg
+setplot ac1
+wrdata cascode_ac.txt v(c2) v(c1) v(b1)
+.endc
+.end

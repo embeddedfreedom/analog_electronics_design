@@ -1,0 +1,18 @@
+* Lesson 36: Colpitts oscillator / VCO core
+.model QN3904 NPN(Is=1e-14 Bf=100 Vaf=100 Rb=10 Rc=1
++ Cje=8p Mje=0 Cjc=4p Mjc=0 Tf=300p)
+VCC vcc 0 DC 12
+L1 vcc tank 100u
+C1 tank emitter 10n
+C2 emitter 0 10n
+Q1 tank base emitter QN3904
+RB1 vcc base 4.7k
+RB2 base 0 4.7k
+RE emitter 0 100
+RL tank 0 10k
+.control
+tran 100n 50m
+setplot tran1
+wrdata l36_colpitts_tran.txt v(tank) v(emitter)
+.endc
+.end

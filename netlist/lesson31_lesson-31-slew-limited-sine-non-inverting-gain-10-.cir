@@ -1,0 +1,16 @@
+* Lesson 31 slew-limited sine: non-inverting gain 10, 100 kHz, 3 Vpk input
+.include opamp.sub
+VCC vcc 0 DC 12
+VEE vee 0 DC -12
+VIN src 0 SIN(0 0.3 100k)
+RF out fb 90k
+RG fb 0 10k
+X1 src fb out vcc vee OPAMP
+RL out 0 10k
+* ... same OPAMP subcircuit as Lesson 30 ...
+.control
+tran 5n 120u
+setplot tran1
+wrdata l31_sine_100k_3v.txt v(out) v(src)
+.endc
+.end

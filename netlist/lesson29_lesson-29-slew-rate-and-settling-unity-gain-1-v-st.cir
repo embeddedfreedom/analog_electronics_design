@@ -1,0 +1,10 @@
+* Lesson 29 slew rate and settling, unity gain, 1 V step
+VDD vdd 0 DC 12
+VIN in2 0 PULSE(5 6 2u 10n 10n 10u 30u)
+* ... same devices and compensation ...
+.control
+tran 1n 12u
+setplot tran1
+wrdata step_tran.txt v(out) v(in2)
+.endc
+.end

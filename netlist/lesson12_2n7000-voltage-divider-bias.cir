@@ -1,0 +1,14 @@
+* 2N7000 voltage-divider bias
+VDD  vdd  0  DC 12
+R1   vdd  g  1meg
+R2   g    0  500k
+RD   vdd  d  1k
+RS   s    0  1k
+M1   d    g  s  s  M2N7000
+.model M2N7000 NMOS(Vto=2.1 Kp=0.1 Lambda=0.01)
+.op
+.control
+run
+print all
+.endc
+.end

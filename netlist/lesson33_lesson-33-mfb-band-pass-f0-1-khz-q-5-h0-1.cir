@@ -1,0 +1,21 @@
+* Lesson 33 MFB band-pass, f0 = 1 kHz, Q = 5, H0 = 1
+.include opamp.sub
+VCC vcc 0 DC 12
+VEE vee 0 DC -12
+VIN src 0 DC 0 AC 1
+R1A src n2 7.96k
+R1B n2 0 162
+C1 n2 n3 100n
+C2 n2 out 100n
+R2 n3 out 15.9k
+X1 0 n3 out vcc vee OPAMP
+RL out 0 10k
+* ... same OPAMP subcircuit as Lesson 30 ...
+.control
+op
+print v(out)
+ac dec 400 100 100k
+setplot ac1
+wrdata l33_mfb_1k_q5.txt v(out)
+.endc
+.end

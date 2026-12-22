@@ -1,0 +1,19 @@
+* Lesson 34 window comparator: two thresholds, +0.5 V and −0.5 V
+.include opamp.sub
+VCC vcc 0 DC 12
+VEE vee 0 DC -12
+VIN in 0 DC 0
+VREF1 ref1 0 DC 0.5
+VREF2 ref2 0 DC -0.5
+X1 ref1 in out1 vcc vee OPAMP
+X2 in ref2 out2 vcc vee OPAMP
+RL1 out1 0 10k
+RL2 out2 0 10k
+.control
+op
+print v(out1) v(out2) v(in)
+dc VIN -2 2 0.01
+setplot dc1
+wrdata l34_window_dc.txt v(out1) v(out2) v(in)
+.endc
+.end

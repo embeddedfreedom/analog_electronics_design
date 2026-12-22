@@ -1,0 +1,23 @@
+* Lesson 24 CMRR with a current-source tail
+VCC vcc 0 DC 12
+VEE vee 0 DC -12
+V1  in1 0 DC 0 AC 1
+V2  in2 0 DC 0 AC 0
+RC1 vcc c1 4.7k
+RC2 vcc c2 4.7k
+Q1  c1 in1 e QN3904
+Q2  c2 in2 e QN3904
+Q3  e b3 e3 QN3904
+R5  0 b3 68k
+R6  b3 vee 10k
+RE3 e3 vee 360
+.model QN3904 NPN(Is=1e-14 Bf=100 Vaf=100 Rb=10 Rc=1
++ Cje=8p Mje=0 Cjc=4p Mjc=0 Tf=300p)
+.control
+op
+print all
+ac dec 100 10 10Meg
+setplot ac1
+wrdata diff_cmrr_cs_ac.txt v(c1) v(c2) v(e)
+.endc
+.end

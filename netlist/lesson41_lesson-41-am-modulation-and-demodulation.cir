@@ -1,0 +1,15 @@
+* Lesson 41: AM modulation and demodulation
+VCAR carrier 0 SIN(0 1 1meg)
+VMOD mod_in 0 SIN(0 0.5 1k)
+B1 am_out 0 V = v(carrier) * (1 + v(mod_in))
+RL am_out 0 10k
+D1 am_out det_out DAB
+C1 det_out 0 100n
+RL2 det_out 0 10k
+.model DAB D(Is=1e-14 N=1)
+.control
+tran 100n 20m
+setplot tran1
+wrdata l41_am_tran.txt v(am_out) v(mod_in) v(det_out) v(carrier)
+.endc
+.end

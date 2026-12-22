@@ -1,0 +1,23 @@
+* Lesson 29 CMRR, unity gain, common-mode sweep
+VDD vdd 0 DC 12
+VCM cm 0 DC 5
+M1 d1 out s 0 MNMOS
+M2 d2 cm s 0 MNMOS
+M3 d1 d1 vdd vdd MPPMOS
+M4 d2 d1 vdd vdd MPPMOS
+M5 out d2 vdd vdd MPPMOS
+M6 out nb 0 0 MNMOS
+VBIAS nb 0 DC 1.5628
+RTAIL s 0 1k
+RSTART out cm 1meg
+RZ d2 nz 31
+CC nz out 1n
+CL out 0 10p
+* ... same models ...
+.control
+op
+dc VCM 4.5 5.5 0.001
+setplot dc1
+wrdata cmrr.txt v(out) v(cm)
+.endc
+.end

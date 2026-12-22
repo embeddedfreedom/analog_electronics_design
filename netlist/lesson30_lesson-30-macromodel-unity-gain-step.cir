@@ -1,0 +1,13 @@
+* Lesson 30 macromodel unity-gain step
+VCC vcc 0 DC 12
+VEE vee 0 DC -12
+VIN inp 0 PULSE(0 1 1u 100n 100n 5u 10u)
+X1 inp out out vcc vee OPAMP
+RL out 0 10k
+* ... same subcircuit ...
+.control
+tran 10n 8u
+setplot tran1
+wrdata mac_step.txt v(out) v(inp)
+.endc
+.end

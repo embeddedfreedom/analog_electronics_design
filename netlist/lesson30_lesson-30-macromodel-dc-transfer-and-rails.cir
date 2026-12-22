@@ -1,0 +1,13 @@
+* Lesson 30 macromodel DC transfer and rails
+VCC vcc 0 DC 12
+VEE vee 0 DC -12
+VIN inp 0 DC 0
+X1 inp out out vcc vee OPAMP
+RL out 0 10k
+* ... same subcircuit ...
+.control
+dc VIN -12 12 0.01
+setplot dc1
+wrdata mac_dc2.txt v(out)
+.endc
+.end

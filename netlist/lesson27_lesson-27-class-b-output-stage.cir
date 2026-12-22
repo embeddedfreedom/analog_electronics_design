@@ -1,0 +1,18 @@
+* Lesson 27 class B output stage
+VCC vcc 0 DC 12
+VEE vee 0 DC -12
+VIN mid 0 SIN(0 4 1k)
+Q1 vcc mid e1 QN3904
+Q2 vee mid e2 QP3906
+RE1 e1 out 0.22
+RE2 e2 out 0.22
+VSENSE out outl DC 0
+RL outl 0 8
+* ... same models ...
+.control
+op
+tran 1u 4m 0 1u
+setplot tran1
+wrdata b_tran.txt v(out) v(mid) i(VCC) i(VEE)
+.endc
+.end

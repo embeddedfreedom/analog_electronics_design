@@ -1,0 +1,17 @@
+* Lesson 34 basic comparator: open-loop op-amp comparing input to 0.5 V reference
+.include opamp.sub
+VCC vcc 0 DC 12
+VEE vee 0 DC -12
+VIN in 0 SIN(0 1 1k)
+VREF ref 0 DC 0.5
+RREF ref 0 10k
+X1 ref in out vcc vee OPAMP
+RL out 0 10k
+.control
+op
+print v(out)
+tran 1u 5m
+setplot tran1
+wrdata l34_comp_tran.txt v(out) v(in)
+.endc
+.end

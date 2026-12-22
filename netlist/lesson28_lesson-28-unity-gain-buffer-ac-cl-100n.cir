@@ -1,0 +1,25 @@
+* Lesson 28 unity-gain buffer, AC, CL=100n
+VDD vdd 0 DC 12
+VIN in2 0 DC 4 AC 1m
+VREF ref 0 DC 4
+M1 d1 out s 0 MNMOS
+M2 d2 in2 s 0 MNMOS
+M3 d1 d1 vdd vdd MPPMOS
+M4 d2 d1 vdd vdd MPPMOS
+M5 out d2 vdd vdd MPPMOS
+M6 out nb 0 0 MNMOS
+VBIAS nb 0 DC 1.5628
+RTAIL s 0 1k
+RSTART out ref 1meg
+RZ d2 nz 31
+CC nz out 1n
+CL out 0 100n
+.model MNMOS NMOS(Vto=1.5 Kp=0.5 Lambda=0.02 Gamma=0.5 Phi=0.7)
+.model MPPMOS PMOS(Vto=-1.5 Kp=0.5 Lambda=0.02 Gamma=0.5 Phi=0.7)
+.control
+op
+ac dec 50 0.1 100Meg
+setplot ac1
+wrdata buf100n_ac.txt v(out)
+.endc
+.end

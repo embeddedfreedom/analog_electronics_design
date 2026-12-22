@@ -1,0 +1,16 @@
+* Lesson 29 open-loop CMRR at 4 V CM
+VDD vdd 0 DC 12
+V1 in1 0 DC 4 AC 0.5
+V2 in2 0 DC 4 AC 0.5
+M1 d1 in1 s 0 MNMOS
+M2 d2 in2 s 0 MNMOS
+* ... mirror, output stage, bias ...
+RBIAS out 0 1G
+* ... compensation ...
+.control
+op
+ac dec 20 0.1 10k
+setplot ac1
+wrdata cmrr_open2_cm.txt v(out)
+.endc
+.end

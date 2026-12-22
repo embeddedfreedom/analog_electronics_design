@@ -1,0 +1,17 @@
+* Lesson 30 macromodel non-inverting gain 10
+VCC vcc 0 DC 12
+VEE vee 0 DC -12
+VIN inp 0 DC 0 AC 1m
+X1 inp fb out vcc vee OPAMP
+RF out fb 90k
+RG fb 0 10k
+RL out 0 10k
+* ... same subcircuit ...
+.control
+op
+print all
+ac dec 50 0.1 100Meg
+setplot ac1
+wrdata mac_g10_ac.txt v(out)
+.endc
+.end

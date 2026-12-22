@@ -1,0 +1,12 @@
+* Half-wave rectifier with filter
+V1  in  0  SIN(0 10 60)
+D1  in  out  D1N4148
+C1  out 0    1000u
+R1  out 0    1k
+.model D1N4148 D(Is=2.682n N=1.836 Rs=0.5664)
+.tran 100u 100m
+.control
+run
+wrdata hw.txt v(in) v(out)
+.endc
+.end

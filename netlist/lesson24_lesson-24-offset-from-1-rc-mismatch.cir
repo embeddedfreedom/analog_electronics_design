@@ -1,0 +1,20 @@
+* Lesson 24 offset from 1% RC mismatch
+VCC vcc 0 DC 12
+VEE vee 0 DC -12
+V1  in1 0 DC 0
+V2  in2 0 DC 0
+RC1 vcc c1 4.7k
+RC2 vcc c2 4.747k
+Q1  c1 in1 e QN3904
+Q2  c2 in2 e QN3904
+REE e vee 5.6k
+.model QN3904 NPN(Is=1e-14 Bf=100 Vaf=100 Rb=10 Rc=1
++ Cje=8p Mje=0 Cjc=4p Mjc=0 Tf=300p)
+.control
+op
+print all
+dc V1 -5m 5m 0.01m
+setplot dc1
+wrdata diff_offset_dc.txt v(c1) v(c2)
+.endc
+.end

@@ -1,0 +1,20 @@
+* Lesson 18 emitter follower
+VCC vcc 0 DC 12
+VIN vin 0 DC 0 AC 1
+C1  vin b 10u
+R1  vcc b 22k
+R2  b 0 27k
+Q1  vcc b e QN3904
+RE  e 0 2.2k
+C2  e out 10u
+RL  out 0 10k
+.model QN3904 NPN(Is=1e-14 Bf=100 Vaf=100 Rb=10 Rc=1
++ Cje=8p Mje=0 Cjc=4p Mjc=0 Tf=300p)
+.control
+op
+print all
+ac dec 100 10 10Meg
+setplot ac1
+wrdata ef_ac.txt v(out) v(b) v(e)
+.endc
+.end

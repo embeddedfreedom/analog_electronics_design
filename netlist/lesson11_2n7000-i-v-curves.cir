@@ -1,0 +1,11 @@
+* 2N7000 I-V curves
+VDS  d  0  DC 0
+VGS  g  0  DC 3
+M1   d  g  0  0  M2N7000
+.model M2N7000 NMOS(Vto=2.1 Kp=0.1 Lambda=0.01)
+.dc VDS 0 10 0.1 VGS 2 6 1
+.control
+run
+wrdata mosfet_iv.txt v(d) i(VDS)
+.endc
+.end

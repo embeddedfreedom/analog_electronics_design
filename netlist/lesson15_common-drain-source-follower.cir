@@ -1,0 +1,19 @@
+* Common-drain (source follower)
+VDD  vdd  0  DC 12
+VIN  vin  0  DC 0 AC 1
+R1   vdd  g  1meg
+R2   g    0  1meg
+RS   s    0  1k
+C1   vin  g  10u
+C2   s    out 10u
+M1   vdd  g  s  s  MBSS138
+.model MBSS138 NMOS(Vto=1.5 Kp=0.5 Lambda=0.02 Gamma=0.5 Phi=0.7)
+.op
+.ac dec 100 10 10Meg
+.control
+run
+print all
+setplot ac1
+wrdata cd_ac.txt v(out) v(g)
+.endc
+.end

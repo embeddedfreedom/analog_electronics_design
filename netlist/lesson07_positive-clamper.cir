@@ -1,0 +1,11 @@
+* Positive clamper
+V1  in  0  SIN(0 5 1k)
+C1  in  out 1u
+D1  out 0  D1N4148
+R1  out 0  100k
+.tran 1u 5m
+.control
+run
+wrdata clamper.txt v(in) v(out)
+.endc
+.end

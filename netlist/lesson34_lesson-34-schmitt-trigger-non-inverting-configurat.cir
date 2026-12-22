@@ -1,0 +1,17 @@
+* Lesson 34 Schmitt trigger: non-inverting configuration with hysteresis
+.include opamp.sub
+VCC vcc 0 DC 12
+VEE vee 0 DC -12
+VIN in 0 SIN(0 3 1k)
+R1 in nplus 10k
+RF out nplus 100k
+X1 nplus 0 out vcc vee OPAMP
+RL out 0 10k
+.control
+op
+print v(out) v(nplus)
+.tran 10u 20m
+setplot tran1
+wrdata l34_schmitt_tran.txt v(out) v(in) v(nplus)
+.endc
+.end

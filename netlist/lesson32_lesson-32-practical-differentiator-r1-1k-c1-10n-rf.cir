@@ -1,0 +1,20 @@
+* Lesson 32 practical differentiator: R1 = 1k, C1 = 10n, Rf = 10k, Cf = 100p
+.include opamp.sub
+VCC vcc 0 DC 12
+VEE vee 0 DC -12
+VIN src 0 DC 0 AC 1
+R1 src n1 1k
+C1 n1 inn 10n
+RF inn out 10k
+CF inn out 100p
+X1 0 inn out vcc vee OPAMP
+RL out 0 10k
+* ... same OPAMP subcircuit as Lesson 30 ...
+.control
+op
+print v(out)
+ac dec 100 1 10Meg
+setplot ac1
+wrdata l32_diff_ac.txt v(out)
+.endc
+.end

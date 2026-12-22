@@ -1,0 +1,17 @@
+* Lesson 35: Charge pump and loop filter
+VCC vcc 0 DC 12
+VUP up 0 PULSE(0 5 0 1u 1u 100u 200u)
+VDN dn 0 PULSE(0 5 10u 1u 1u 100u 200u)
+BCPUP cp 0 I = (v(up) > 2.5) ? 10u : 0
+BCPDN 0 cp I = (v(dn) > 2.5) ? 10u : 0
+R1 cp vctrl 10k
+C1 vctrl 0 100n
+RL vctrl 0 1Meg
+.control
+op
+print v(cp) v(vctrl) v(up) v(dn)
+tran 10u 1m
+setplot tran1
+wrdata l35_cp_lf_tran.txt v(cp) v(vctrl) v(up) v(dn)
+.endc
+.end

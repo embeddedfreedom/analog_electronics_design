@@ -1,0 +1,23 @@
+* Lesson 39: Diode ring mixer
+.model DAB D(Is=1e-14 N=1)
+VRF rf_in 0 SIN(0 10m 10meg)
+VLO lo_in 0 SIN(0 0.7 10.457meg)
+D1 n1 n3 DAB
+D2 n3 n2 DAB
+D3 n2 n4 DAB
+D4 n4 n1 DAB
+R1 rf_in n1 50
+R2 rf_in n2 50
+R3 lo_in n3 50
+R4 lo_in n4 50
+R5 n1 0 100
+R6 n2 0 100
+RL if_out 0 1k
+Ri1 n1 if_out 1k
+Ri2 n2 if_out 1k
+.control
+tran 1n 200u
+setplot tran1
+wrdata l39_ring_tran.txt v(if_out) v(rf_in) v(lo_in)
+.endc
+.end

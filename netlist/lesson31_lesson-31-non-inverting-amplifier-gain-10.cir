@@ -1,0 +1,18 @@
+* Lesson 31 non-inverting amplifier, gain +10
+.include opamp.sub
+VCC vcc 0 DC 12
+VEE vee 0 DC -12
+VIN src 0 DC 0 AC 1
+RF out fb 90k
+RG fb 0 10k
+X1 src fb out vcc vee OPAMP
+RL out 0 10k
+* ... same OPAMP subcircuit as Lesson 30 ...
+.control
+op
+print v(out) v(fb)
+ac dec 50 1 10Meg
+setplot ac1
+wrdata l31_noninv_ac.txt v(out) i(VIN)
+.endc
+.end

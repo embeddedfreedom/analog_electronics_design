@@ -1,0 +1,19 @@
+* Lesson 30 macromodel open-loop AC
+VCC vcc 0 DC 12
+VEE vee 0 DC -12
+VIN inp 0 DC 0 AC 1
+X1 inp 0 out vcc vee OPAMP
+RL out 0 10k
+RBIAS out 0 1G
+.subckt OPAMP inp inn out vcc vee
+Rin inp inn 1Meg
+Vos ip inp DC 0
+* ... same Bgm, R1, C1, E2, R2, C2, Bout, Rout ...
+.ends
+.control
+op
+ac dec 50 0.1 10Meg
+setplot ac1
+wrdata mac_ol2.txt v(out)
+.endc
+.end

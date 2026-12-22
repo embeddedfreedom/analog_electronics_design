@@ -1,0 +1,12 @@
+* Zener regulator
+V1  in  0  DC 12
+R1  in  z  470
+D1  z   0  D1N4733
+R2  z   0  1k
+.model D1N4733 D(Is=1e-14 N=1.5 Bv=5.1 Ibv=10m Rs=10)
+.dc V1 10 15 0.1
+.control
+run
+wrdata zener.txt v(z)
+.endc
+.end

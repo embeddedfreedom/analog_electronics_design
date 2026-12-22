@@ -1,0 +1,14 @@
+* Lesson 34 comparator DC sweep: vin swept, ref = 0.5 V
+.include opamp.sub
+VCC vcc 0 DC 12
+VEE vee 0 DC -12
+VIN in 0 DC 0
+VREF ref 0 DC 0.5
+X1 ref in out vcc vee OPAMP
+RL out 0 10k
+.control
+dc VIN -2 2 0.01
+setplot dc1
+wrdata l34_comp_dcsweep.txt v(out) v(in)
+.endc
+.end

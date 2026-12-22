@@ -1,0 +1,27 @@
+* Lesson 27 class AB output stage, 10 mA bias
+VCC vcc 0 DC 12
+VEE vee 0 DC -12
+VIN mid 0 SIN(0 4 1k)
+Q1 vcc b1 e1 QN3904
+Q2 vee b2 e2 QP3906
+RE1 e1 out 0.22
+RE2 e2 out 0.22
+VSENSE out outl DC 0
+RL outl 0 8
+D1 b1 mid DAB
+D2 mid b2 DAB
+R1 vcc b1 1.1k
+R2 b2 vee 1.1k
+.model QN3904 NPN(Is=1e-14 Bf=100 Vaf=100 Rb=10 Rc=1
++ Cje=8p Mje=0 Cjc=4p Mjc=0 Tf=300p)
+.model QP3906 PNP(Is=1e-14 Bf=100 Vaf=100 Rb=10 Rc=1
++ Cje=8p Mje=0 Cjc=4p Mjc=0 Tf=300p)
+.model DAB D(Is=1e-14 N=1)
+.control
+op
+print all
+tran 1u 4m 0 1u
+setplot tran1
+wrdata ab4_tran.txt v(out) v(mid) i(VCC) i(VEE)
+.endc
+.end

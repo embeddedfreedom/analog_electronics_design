@@ -1,0 +1,22 @@
+* RC low-pass: step response and frequency response
+* R = 1k, C = 1u, V = 1V step at t=0
+
+V1  in  0  DC 0 AC 1 PULSE(0 1 0 1u 1u 100m 200m)
+R1  in  out  1k
+C1  out 0    1u
+
+* Transient: 5 ms, 1 us step
+.tran 1u 5m
+
+* AC: 1 Hz to 1 MHz, 100 points per decade
+.ac dec 100 1 1Meg
+
+* Export data for plotting
+.control
+run
+wrdata rc_tran.txt v(out) v(in)
+setplot ac1
+wrdata rc_ac.txt v(out)
+.endc
+
+.end

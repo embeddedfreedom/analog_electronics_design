@@ -2,13 +2,13 @@
 
 ## Implementation Plan
 
-**Status:** Planning only — no code has been written yet.
+**Status:** Implementation complete — Lessons 26-42 written and verified with ngspice-36 at 27 °C.
 
 **Version:** 1.3
 
-**Revision:** 6 — real-time signal I/O contract: students feed live external signals (for example a song file) into netlist circuits, the simulator modulates/demodulates/processes them in real time, and the recovered signal is played out; visualisers display the live waveforms throughout. Reference models remain C; workbooks and instructor solutions added.
+**Revision:** 7 — Lessons 39-42 (mixers, LNAs, AM modulation, superheterodyne receiver) added and verified against ngspice-36; Lesson file renamed from `LESSON26-33.md` to `LESSON26-42.md`; all lesson indexes updated.
 
-**Date:** 1 December 2026
+**Date:** 22 December 2026
 
 **Working directory:** `/home/dipto/3.Technology/Electronics/MECS`
 

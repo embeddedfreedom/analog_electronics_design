@@ -148,6 +148,7 @@ The **only** tool used for netlist-to-diagram conversion was **aiSPICE**. Suppor
 | **aiSPICE** (`aispice`) | Primary tool. `draw` converts a SPICE netlist (`.cir`) to an LTspice-style schematic (`.asc`); `render` converts `.asc` to PNG/SVG; `netlist` regenerates a SPICE netlist from an `.asc` for roundtrip verification; `xschem` converts between xschem (`.sch`) and LTspice (`.asc`) schematics. |
 | **ngspice** | SPICE simulator — runs the original netlists and verifies roundtrip element-by-element matches after `aispice draw`. Not a diagram tool; used for validation only. |
 | **LTspice** | Reference format for `.asc` schematics and stock symbols (e.g., `OpAmps/opamp2.asy`). The custom `OPAMP5.asy` was adapted from aiSPICE's MIT-licensed `opamp2.asy` geometry. Place `OPAMP5.asy` beside the `.asc` files (or in the LTspice symbol library path) so `aispice render`/`netlist` resolves it. |
+| **BetterSPICE** | Mentioned as an alternative SPICE tool (AGPLv3 + Commons Clause, source-available, no resale). Not used in this conversion; aiSPICE was selected instead. |
 
 ### Why aiSPICE was used
 

@@ -19,11 +19,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 A complete, self-paced analog electronics course covering Lessons 1–42:
 
-- **LESSON1-17.md** — Lessons 1–17: Folded-cascode OTA, output stages, frequency response, stability, op-amp characterization, and behavioral macromodel
-- `LESSON18-25.md` — Lessons 18–25: Op-amp characterization, offset, CMRR, PSRR, swing, slew, settling
-- `LESSON26-42.md` — Lessons 26–42: Amplifier applications, integrators/differentiators, active filters, comparators, PLL, oscillators, mixers, LNA, AM modulation, superheterodyne receiver
+- **`LESSON1-17.md`** — Lessons 1–17: RC/RL/RLC circuits, diodes and rectifiers, BJT/MOSFET fundamentals, current mirrors, active loads, differential pairs
+- **`LESSON18-25.md`** — Lessons 18–25: Output stages, frequency response, stability, op-amp characterization, and the behavioral macromodel
+- **`LESSON26-42.md`** — Lessons 26–42: Amplifier applications, integrators/differentiators, active filters, comparators, PLL, oscillators, mixers, LNA, AM modulation, superheterodyne receiver
 
-**All reference values were verified with ngspice 36 at 27 °C.**
+**All 93 standalone netlists (Lessons 1–42) were validated with ngspice 36 at 27 °C** (`python3 scripts/validate_netlists.py --all`).
 
 ## About
 
@@ -58,8 +58,10 @@ This is a self-study electronics course designed for learning by doing. Each les
 | `LESSON18-25.md` | Lessons 18–25: Output stages, frequency response, stability, op-amp characterization |
 | `LESSON26-42.md` | Lessons 26–42: Comparators, PLL, oscillators, mixers, LNA, AM, superheterodyne receiver |
 | `STUDY_PLAN.md` | Study plan with lesson-by-lesson breakdown and time estimates |
-| `figures/` | Rendered schematic PNGs embedded beside the complete netlists (87 figures) |
+| `figures/` | Rendered schematic PNGs embedded beside the complete netlists (90 figures) |
 | `schematics/` | Editable `.asc` schematic sources and the custom `OPAMP5.asy` symbol (see `schematics/README.md`) |
+| `netlist/` | Standalone ngspice netlists (including shared `opamp.sub`) for Lessons 26–42 |
+| `scripts/` | Validation, Markdown/netlist sync, and aiSPICE diagram regeneration helpers |
 | `LICENSE` | GPLv3 license text |
 
 ## License

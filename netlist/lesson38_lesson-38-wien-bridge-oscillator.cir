@@ -2,16 +2,18 @@
 .include opamp.sub
 VCC vcc 0 DC 12
 VEE vee 0 DC -12
-R1 out nx 10k
-C1 nx inn 10n
-C2 nx 0 10n
-Rdiv1 out inp 20k
-Rdiv2 inp 0 10k
+R1 out n1 10k
+C1 n1 inp 10n
+R2 inp 0 10k
+C2 inp 0 10n
+RF out inn 22k
+RG inn 0 10k
 X1 inp inn out vcc vee OPAMP
 RL out 0 10k
+.ic v(out)=1 v(inp)=0.333 v(inn)=0.333
 .control
 tran 10u 20m
 setplot tran1
-wrdata l38_wien_tran.txt v(out) v(nx) v(inn) v(inp)
+wrdata l38_wien_tran.txt v(out) v(inp) v(inn)
 .endc
 .end

@@ -1,18 +1,20 @@
 * Lesson 41: AM modulator using transistor nonlinearity
 .model QN3904 NPN(Is=1e-14 Bf=100 Vaf=100 Rb=10 Rc=1 Cje=8p Mje=0 Cjc=4p Mjc=0 Tf=300p)
 VCC vcc 0 DC 5
-VCAR carrier 0 SIN(0 1 1meg)
-VMOD mod_in 0 SIN(0 0.5 1k)
+VCAR carrier 0 SIN(0 5m 1meg)
+VMOD mod_in 0 SIN(0 10m 1k)
 RB1 vcc base 100k
-RB2 base 0 100k
-C1 carrier base 100p
-C2 mod_in base 1n
-Q1 base out 0 QN3904
+RB2 base 0 15k
+C1 carrier base 100n
+C2 mod_in base 1u
+Q1 out base 0 QN3904
 RC out vcc 1k
 RL out 0 10k
 .control
-tran 100n 20m
+op
+print v(base) v(out)
+tran 100n 5m
 setplot tran1
-wrdata l41_am_tx_tran.txt v(out) v(carrier) v(mod_in)
+wrdata l41_am_tx_tran.txt v(out) v(mod_in) v(carrier)
 .endc
 .end

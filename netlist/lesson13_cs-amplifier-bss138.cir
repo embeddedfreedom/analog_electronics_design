@@ -7,6 +7,7 @@ RD   vdd  d  10k
 RS   s    0  100
 C1   vin  g  10u
 C2   d    out 10u
+RL   out  0  1meg
 M1   d    g  s  s  MBSS138
 .model MBSS138 NMOS(Vto=1.5 Kp=0.5 Lambda=0.02)
 .op

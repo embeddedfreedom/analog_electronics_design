@@ -10,7 +10,7 @@ RL out 0 10k
 .control
 op
 print v(out) v(nplus)
-.tran 10u 20m
+tran 10u 2m
 setplot tran1
 wrdata l34_schmitt_tran.txt v(out) v(in) v(nplus)
 .endc

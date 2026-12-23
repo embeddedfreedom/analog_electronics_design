@@ -10,7 +10,6 @@ C2 n2 out 100n
 R2 n3 out 15.9k
 X1 0 n3 out vcc vee OPAMP
 RL out 0 10k
-* ... same OPAMP subcircuit as Lesson 30 ...
 .control
 op
 print v(out)

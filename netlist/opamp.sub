@@ -1,0 +1,13 @@
+.subckt OPAMP inp inn out vcc vee
+Rin inp inn 1Meg
+Vos ip inp DC 1m
+Bgm 0 n1 I = min(max(1m*V(ip,inn), -159u), 159u)
+R1 n1 0 1G
+C1 n1 0 159.155p
+Bclamp n1 0 I = (V(n1)>11.5 ? (V(n1)-11.5)*1 : 0) + (V(n1)<-11.5 ? (V(n1)+11.5)*1 : 0)
+E2 n2 0 n1 0 1
+R2 n2 n3 1k
+C2 n3 0 79.577p
+Bout out_int 0 V = min(max(V(n3), -11.5), 11.5)
+Rout out_int out 75
+.ends

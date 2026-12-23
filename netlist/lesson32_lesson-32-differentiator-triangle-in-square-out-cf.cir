@@ -9,7 +9,6 @@ RF inn out 10k
 CF inn out 100p
 X1 0 inn out vcc vee OPAMP
 RL out 0 10k
-* ... same OPAMP subcircuit as Lesson 30 ...
 .control
 tran 0.2u 4m
 setplot tran1

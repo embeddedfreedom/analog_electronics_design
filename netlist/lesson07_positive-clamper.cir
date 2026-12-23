@@ -3,6 +3,7 @@ V1  in  0  SIN(0 5 1k)
 C1  in  out 1u
 D1  out 0  D1N4148
 R1  out 0  100k
+.model D1N4148 D(Is=2.682n N=1.836 Rs=0.5664)
 .tran 1u 5m
 .control
 run

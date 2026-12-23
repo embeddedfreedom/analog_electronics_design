@@ -10,7 +10,7 @@ Extracted ngspice netlists from the analog electronics lesson Markdown files.
 
 ## Contents
 
-90 complete, standalone ngspice netlists covering:
+93 standalone ngspice netlists (plus shared `opamp.sub`) covering:
 
 - **Lessons 1–17**: RC/RL/RLC, diodes, rectifiers, clippers, clampers, zeners, BJT switch, BJT bias, CE amplifier, MOSFET I–V, MOSFET bias, common-source, source follower, current mirrors, active-loaded CS
 - **Lessons 18–25**: Emitter follower, output resistance, BJT cascode, CE frequency response, MOS cascode, differential pairs (BJT and MOS), offset/CMRR, two-stage CMOS op-amp
@@ -32,22 +32,22 @@ cd netlist
 ngspice -b lesson01_rc-low-pass-step-response-and-frequency-response.cir
 ```
 
-Or run all netlists:
+Or validate all netlists from the repository root:
 
 ```bash
-for f in *.cir; do
-  echo "=== $f ==="
-  ngspice -b "$f" > "${f%.cir}.log" 2>&1
-  tail -5 "${f%.cir}.log"
-done
+python3 scripts/validate_netlists.py        # Lessons 26-42
+# python3 scripts/validate_netlists.py --all  # include legacy Lessons 1-25
 ```
 
 ## Notes
 
 - Lesson 14 does not have a complete standalone netlist in the source Markdown, so it is not included.
-- Lesson 26 includes two fragment circuits (`lesson-26-output-resistance` and `same-devices-and-models-with-vinp-and-vinn-driven-...`) that reference device models from the preceding block; they are included as-is but are not complete standalone circuits.
+- Lessons 26–33 fragment netlists were repaired into standalone circuits (device models included; `opamp.sub` included where needed). The shared `opamp.sub` file must stay beside the netlists when running them.
 - Lesson 36 includes the behavioral PLL lock-in demonstration (behavioral VCO, mathematical model — not discrete transistors).
-- All netlists were verified element-by-element against `aispice draw` → `aispice netlist` roundtrip before extraction.
+- Lesson 26 includes the device-current/small-signal bench (`lesson26_lesson-26-device-currents-and-small-signal-parameters.cir`), which is new in this repair batch.
+- All 93 standalone netlists (36 in Lessons 1–25, 57 in Lessons 26–42) pass `python3 scripts/validate_netlists.py --all` (ngspice 36, 27 °C). All 90 diagram-bearing circuits were checked element-by-element against `aispice draw` → `aispice netlist` roundtrip.
+- Legacy Lessons 1–25 repairs: `lesson07_positive-clamper.cir` now includes its `D1N4148` model card, and `lesson13_cs-amplifier-bss138.cir` / `lesson15_common-drain-source-follower.cir` include a 1 MΩ output load so the AC-coupled output node is not floating. Their Markdown fences and schematics/figures were updated to match.
+- Run netlists from a directory containing `opamp.sub` (or copy it beside them). The `scripts/validate_netlists.py` helper isolates runs in a temporary directory automatically.
 
 ## License
 

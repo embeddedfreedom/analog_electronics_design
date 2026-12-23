@@ -1114,6 +1114,7 @@ V1  in  0  SIN(0 5 1k)
 C1  in  out 1u
 D1  out 0  D1N4148
 R1  out 0  100k
+.model D1N4148 D(Is=2.682n N=1.836 Rs=0.5664)
 .tran 1u 5m
 .control
 run
@@ -1774,6 +1775,7 @@ RD   vdd  d  10k
 RS   s    0  100
 C1   vin  g  10u
 C2   d    out 10u
+RL   out  0  1meg
 M1   d    g  s  s  MBSS138
 .model MBSS138 NMOS(Vto=1.5 Kp=0.5 Lambda=0.02)
 .op
@@ -1940,6 +1942,7 @@ R2   g    0  1meg
 RS   s    0  1k
 C1   vin  g  10u
 C2   s    out 10u
+RL   out  0  1meg
 M1   vdd  g  s  s  MBSS138
 .model MBSS138 NMOS(Vto=1.5 Kp=0.5 Lambda=0.02 Gamma=0.5 Phi=0.7)
 .op

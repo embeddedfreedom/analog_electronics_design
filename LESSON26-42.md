@@ -318,8 +318,28 @@ The output-resistance bench replaces the AC source and the 10 MΩ bias resistor 
 
 ```ngspice
 * Lesson 26 output resistance
-* ... same devices and models ...
+VDD vdd 0 DC 12
+VINP inp 0 DC 4
+VINN inn 0 DC 4
+M0 s nb0 0 0 MNMOS
+VBN0 nb0 0 DC 1.589
+M1 x inp s 0 MNMOS
+M2 y inn s 0 MNMOS
+M3 x bp vdd vdd MPPMOS
+M4 y bp vdd vdd MPPMOS
+VBP bp 0 DC 10.411
+M5 z bpc x x MPPMOS
+M6 w bpc y y MPPMOS
+VBPC bpc 0 DC 6.0
+M7 p p 0 0 MNMOS
+M8 q p 0 0 MNMOS
+M9 w bnc p p MNMOS
+M10 z bnc q q MNMOS
+VBNC bnc 0 DC 3.13
+VREF ref 0 DC 7
 VTEST z 0 DC 7
+.model MNMOS NMOS(Vto=1.5 Kp=0.5 Lambda=0.02 Gamma=0.5 Phi=0.7)
+.model MPPMOS PMOS(Vto=-1.5 Kp=0.5 Lambda=0.02 Gamma=0.5 Phi=0.7)
 .control
 dc VTEST 6.9 7.1 0.001
 setplot dc1
@@ -331,7 +351,31 @@ wrdata fc_rout.txt i(VTEST)
 **Device-current and $g_m/r_o$ printout (`fc_op.cir`):**
 
 ```ngspice
-* ... same devices and models ...
+* Lesson 26 device currents and small-signal parameters
+VDD vdd 0 DC 12
+VINP inp 0 DC 4
+VINN inn 0 DC 4
+VDD vdd 0 DC 12
+M0 s nb0 0 0 MNMOS
+VBN0 nb0 0 DC 1.589
+M1 x inp s 0 MNMOS
+M2 y inn s 0 MNMOS
+M3 x bp vdd vdd MPPMOS
+M4 y bp vdd vdd MPPMOS
+VBP bp 0 DC 10.411
+M5 z bpc x x MPPMOS
+M6 w bpc y y MPPMOS
+VBPC bpc 0 DC 6.0
+M7 p p 0 0 MNMOS
+M8 q p 0 0 MNMOS
+M9 w bnc p p MNMOS
+M10 z bnc q q MNMOS
+VBNC bnc 0 DC 3.13
+VREF ref 0 DC 7
+RBIAS z ref 10Meg
+CL z 0 10p
+.model MNMOS NMOS(Vto=1.5 Kp=0.5 Lambda=0.02 Gamma=0.5 Phi=0.7)
+.model MPPMOS PMOS(Vto=-1.5 Kp=0.5 Lambda=0.02 Gamma=0.5 Phi=0.7)
 .control
 op
 print @m0[id] @m1[id] @m2[id] @m3[id] @m4[id]
@@ -345,11 +389,29 @@ print @m1[gds] @m3[gds] @m5[gds] @m7[gds] @m9[gds]
 **Input common-mode sweep (`fc_icmr.cir`):**
 
 ```ngspice
-* ... same devices and models, with VINP and VINN driven by VCM ...
+* Lesson 26 input common-mode sweep, VINP and VINN driven by VCM
+VDD vdd 0 DC 12
+M0 s nb0 0 0 MNMOS
+VBN0 nb0 0 DC 1.589
+M1 x inp s 0 MNMOS
+M2 y inn s 0 MNMOS
+M3 x bp vdd vdd MPPMOS
+M4 y bp vdd vdd MPPMOS
+VBP bp 0 DC 10.411
+M5 z bpc x x MPPMOS
+M6 w bpc y y MPPMOS
+VBPC bpc 0 DC 6.0
+M7 p p 0 0 MNMOS
+M8 q p 0 0 MNMOS
+M9 w bnc p p MNMOS
+M10 z bnc q q MNMOS
+VBNC bnc 0 DC 3.13
+VREF ref 0 DC 7
 VCM cm 0 DC 4
 VINP inp cm DC 0
 VINN inn cm DC 0
-* ... devices ...
+.model MNMOS NMOS(Vto=1.5 Kp=0.5 Lambda=0.02 Gamma=0.5 Phi=0.7)
+.model MPPMOS PMOS(Vto=-1.5 Kp=0.5 Lambda=0.02 Gamma=0.5 Phi=0.7)
 .control
 dc VCM 2 8 0.1
 setplot dc1
@@ -653,7 +715,11 @@ RE1 e1 out 0.22
 RE2 e2 out 0.22
 VSENSE out outl DC 0
 RL outl 0 8
-* ... same models ...
+.model QN3904 NPN(Is=1e-14 Bf=100 Vaf=100 Rb=10 Rc=1
++ Cje=8p Mje=0 Cjc=4p Mjc=0 Tf=300p)
+.model QP3906 PNP(Is=1e-14 Bf=100 Vaf=100 Rb=10 Rc=1
++ Cje=8p Mje=0 Cjc=4p Mjc=0 Tf=300p)
+.model DAB D(Is=1e-14 N=1)
 .control
 op
 tran 1u 4m 0 1u
@@ -716,8 +782,8 @@ import numpy as np
 D = np.loadtxt("ab4_tran.txt")
 t = D[:, 0]
 vout = D[:, 1]
-ivcc = D[:, 7]
-ivee = D[:, 9]
+ivcc = D[:, 5]
+ivee = D[:, 7]
 
 # last two cycles, 1 kHz
 m = (t >= 2e-3) & (t <= 4e-3)
@@ -852,9 +918,9 @@ $f_z=\frac{g_{m2}}{2\pi C_C}.$
 
 For $g_{m2}=32.38\,\text{mS}$ and $C_C=1\,\text{nF}$, $f_z=5.15\,\text{MHz}$, close to the UGF. Without a nulling resistor, this zero adds phase lag and reduces the margin. A resistor $R_Z$ in series with $C_C$ moves the zero to
 
-$f_z=\frac{1}{2\pi R_ZC_C}\quad\text{(left half-plane, if }R_Z\approx1/g_{m2}\text{)}.$
+$f_z=\frac{1}{2\pi C_C\left(R_Z-1/g_{m2}\right)}.$
 
-With $R_Z=31\,\Omega$ and $C_C=1\,\text{nF}$, $f_z=5.13\,\text{MHz}$, a left-half-plane zero that adds phase lead near the UGF. That is why the measured phase margin is as high as 94.5°.
+The series resistor cancels the feedforward path when $R_Z=1/g_{m2}\approx31\,\Omega$: the numerator $1-sC_C/g_{m2}$ cancels and the zero is pushed to infinity (it does not become a 5.13 MHz LHP zero). With the practical $R_Z=31\,\Omega$ the zero is nearly cancelled; any small residual is far above the UGF, leaving the measured 94.5° phase margin. Do not use $1/(2\pi R_ZC_C)$ here — that is the formula for a different (lead) network, not for a nulling resistor in series with a Miller capacitor.
 
 **Closed-loop bandwidth.** For a non-inverting gain $K=1+R_F/R_G$, the feedback factor is $\beta=1/K$, and the closed-loop −3 dB frequency is approximately
 
@@ -887,7 +953,7 @@ Use the Lesson 25 two-stage op-amp: $g_{m1}=34.46\,\text{mS}$, $R_1=26.9\,\text{
 - $\text{UGF}=34.46\,\text{m}/(2\pi\cdot1\,\text{n})=5.48\,\text{MHz}$; measured **5.49 MHz**.
 - Phase at the UGF: **94.5° absolute**. The loop phase is $-85.5°$, so the phase margin is **94.5°**; the phase lag is **85.5°**.
 - RHP zero without $R_Z$: $32.38\,\text{m}/(2\pi\cdot1\,\text{n})=5.15\,\text{MHz}$.
-- Nulling-resistor zero: $1/(2\pi\cdot31\cdot1\,\text{n})=5.13\,\text{MHz}$, left half-plane.
+- Nulling resistor $R_Z=31\,\Omega\approx1/g_{m2}$: zero pushed toward infinity (near-cancelled), not a 5.13 MHz LHP zero.
 
 **Gain-10 closed loop, $C_L=10\,\text{pF}$:**
 
@@ -1069,8 +1135,21 @@ wrdata buf100n_ac.txt v(out)
 VDD vdd 0 DC 12
 VIN in2 0 PULSE(4 4.1 2u 1u 1u 10u 30u)
 VREF ref 0 DC 4
-* ... same devices, RF/RG, RZ, CC ...
+M1 d1 in1 s 0 MNMOS
+M2 d2 in2 s 0 MNMOS
+M3 d1 d1 vdd vdd MPPMOS
+M4 d2 d1 vdd vdd MPPMOS
+M5 out d2 vdd vdd MPPMOS
+M6 out nb 0 0 MNMOS
+VBIAS nb 0 DC 1.5628
+RTAIL s 0 1k
+RF out in1 90k
+RG in1 ref 10k
+RZ d2 nz 31
+CC nz out 1n
 CL out 0 10p
+.model MNMOS NMOS(Vto=1.5 Kp=0.5 Lambda=0.02 Gamma=0.5 Phi=0.7)
+.model MPPMOS PMOS(Vto=-1.5 Kp=0.5 Lambda=0.02 Gamma=0.5 Phi=0.7)
 .control
 tran 5n 30u
 setplot tran1
@@ -1407,7 +1486,10 @@ RSTART out in2x 1meg
 RZ d2 nz 31
 CC nz out 1n
 CL out 0 10p
-* ... same models ...
+
+.model MNMOS NMOS(Vto=1.5 Kp=0.5 Lambda=0.02 Gamma=0.5 Phi=0.7)
+.model MPPMOS PMOS(Vto=-1.5 Kp=0.5 Lambda=0.02 Gamma=0.5 Phi=0.7)
+
 .control
 op
 print all
@@ -1437,7 +1519,10 @@ RSTART out cm 1meg
 RZ d2 nz 31
 CC nz out 1n
 CL out 0 10p
-* ... same models ...
+
+.model MNMOS NMOS(Vto=1.5 Kp=0.5 Lambda=0.02 Gamma=0.5 Phi=0.7)
+.model MPPMOS PMOS(Vto=-1.5 Kp=0.5 Lambda=0.02 Gamma=0.5 Phi=0.7)
+
 .control
 op
 dc VCM 4.5 5.5 0.001
@@ -1458,9 +1543,20 @@ V1 in1 0 DC 4 AC 0.5
 V2 in2 0 DC 4 AC 0.5
 M1 d1 in1 s 0 MNMOS
 M2 d2 in2 s 0 MNMOS
-* ... mirror, output stage, bias ...
+M3 d1 d1 vdd vdd MPPMOS
+M4 d2 d1 vdd vdd MPPMOS
+M5 out d2 vdd vdd MPPMOS
+M6 out nb 0 0 MNMOS
+VBIAS nb 0 DC 1.5628
+RTAIL s 0 1k
 RBIAS out 0 1G
-* ... compensation ...
+RZ d2 nz 31
+CC nz out 1n
+CL out 0 10p
+
+.model MNMOS NMOS(Vto=1.5 Kp=0.5 Lambda=0.02 Gamma=0.5 Phi=0.7)
+.model MPPMOS PMOS(Vto=-1.5 Kp=0.5 Lambda=0.02 Gamma=0.5 Phi=0.7)
+
 .control
 op
 ac dec 20 0.1 10k
@@ -1478,9 +1574,24 @@ The differential gain is measured with `V1` at `AC 0.5` and `V2` at `AC -0.5`; t
 
 ```ngspice
 * Lesson 29 2% input-pair width mismatch, common-mode sweep
+VDD vdd 0 DC 12
+VCM cm 0 DC 5
 M1 d1 out s 0 MNMOS W=100u L=100u
 M2 d2 cm s 0 MNMOS W=102u L=100u
-* ... same mirror, output stage, bias ...
+M3 d1 d1 vdd vdd MPPMOS
+M4 d2 d1 vdd vdd MPPMOS
+M5 out d2 vdd vdd MPPMOS
+M6 out nb 0 0 MNMOS
+VBIAS nb 0 DC 1.5628
+RTAIL s 0 1k
+RSTART out cm 1meg
+RZ d2 nz 31
+CC nz out 1n
+CL out 0 10p
+
+.model MNMOS NMOS(Vto=1.5 Kp=0.5 Lambda=0.02 Gamma=0.5 Phi=0.7)
+.model MPPMOS PMOS(Vto=-1.5 Kp=0.5 Lambda=0.02 Gamma=0.5 Phi=0.7)
+
 .control
 op
 dc VCM 3.5 4.5 0.001
@@ -1500,7 +1611,22 @@ For the threshold-mismatch run, use two model cards with `Vto=1.5` and `Vto=1.56
 * Lesson 29 PSRR test, unity gain, VDD AC 1
 VDD vdd 0 DC 12 AC 1
 VIN in2 0 DC 5
-* ... same devices and compensation ...
+M1 d1 out s 0 MNMOS
+M2 d2 in2 s 0 MNMOS
+M3 d1 d1 vdd vdd MPPMOS
+M4 d2 d1 vdd vdd MPPMOS
+M5 out d2 vdd vdd MPPMOS
+M6 out nb 0 0 MNMOS
+VBIAS nb 0 DC 1.5628
+RTAIL s 0 1k
+RSTART out in2 1meg
+RZ d2 nz 31
+CC nz out 1n
+CL out 0 10p
+
+.model MNMOS NMOS(Vto=1.5 Kp=0.5 Lambda=0.02 Gamma=0.5 Phi=0.7)
+.model MPPMOS PMOS(Vto=-1.5 Kp=0.5 Lambda=0.02 Gamma=0.5 Phi=0.7)
+
 .control
 op
 ac dec 50 0.1 100Meg
@@ -1520,7 +1646,22 @@ The AC source is in series with the DC supply. The output magnitude divided by 1
 * Lesson 29 slew rate and settling, unity gain, 1 V step
 VDD vdd 0 DC 12
 VIN in2 0 PULSE(5 6 2u 10n 10n 10u 30u)
-* ... same devices and compensation ...
+M1 d1 out s 0 MNMOS
+M2 d2 in2 s 0 MNMOS
+M3 d1 d1 vdd vdd MPPMOS
+M4 d2 d1 vdd vdd MPPMOS
+M5 out d2 vdd vdd MPPMOS
+M6 out nb 0 0 MNMOS
+VBIAS nb 0 DC 1.5628
+RTAIL s 0 1k
+RSTART out in2 1meg
+RZ d2 nz 31
+CC nz out 1n
+CL out 0 10p
+
+.model MNMOS NMOS(Vto=1.5 Kp=0.5 Lambda=0.02 Gamma=0.5 Phi=0.7)
+.model MPPMOS PMOS(Vto=-1.5 Kp=0.5 Lambda=0.02 Gamma=0.5 Phi=0.7)
+
 .control
 tran 1n 12u
 setplot tran1
@@ -1806,6 +1947,7 @@ Vos ip inp DC 1m
 Bgm 0 n1 I = min(max(1m*V(ip,inn), -159u), 159u)
 R1 n1 0 1G
 C1 n1 0 159.155p
+Bclamp n1 0 I = (V(n1)>11.5 ? (V(n1)-11.5)*1 : 0) + (V(n1)<-11.5 ? (V(n1)+11.5)*1 : 0)
 E2 n2 0 n1 0 1
 R2 n2 n3 1k
 C2 n3 0 79.577p
@@ -1818,23 +1960,12 @@ Rout out_int out 75
 
 ```ngspice
 * Lesson 30 behavioral op-amp macromodel test
+.include opamp.sub
 VCC vcc 0 DC 12
 VEE vee 0 DC -12
 VIN inp 0 DC 0 AC 1m
 X1 inp out out vcc vee OPAMP
 RL out 0 10k
-.subckt OPAMP inp inn out vcc vee
-Rin inp inn 1Meg
-Vos ip inp DC 1m
-Bgm 0 n1 I = min(max(1m*V(ip,inn), -159u), 159u)
-R1 n1 0 1G
-C1 n1 0 159.155p
-E2 n2 0 n1 0 1
-R2 n2 n3 1k
-C2 n3 0 79.577p
-Bout out_int 0 V = min(max(V(n3), -11.5), 11.5)
-Rout out_int out 75
-.ends
 .control
 op
 print all
@@ -1851,6 +1982,7 @@ wrdata mac_ac.txt v(out)
 
 ```ngspice
 * Lesson 30 macromodel non-inverting gain 10
+.include opamp.sub
 VCC vcc 0 DC 12
 VEE vee 0 DC -12
 VIN inp 0 DC 0 AC 1m
@@ -1858,7 +1990,6 @@ X1 inp fb out vcc vee OPAMP
 RF out fb 90k
 RG fb 0 10k
 RL out 0 10k
-* ... same subcircuit ...
 .control
 op
 print all
@@ -1875,12 +2006,12 @@ wrdata mac_g10_ac.txt v(out)
 
 ```ngspice
 * Lesson 30 macromodel unity-gain step
+.include opamp.sub
 VCC vcc 0 DC 12
 VEE vee 0 DC -12
 VIN inp 0 PULSE(0 1 1u 100n 100n 5u 10u)
 X1 inp out out vcc vee OPAMP
 RL out 0 10k
-* ... same subcircuit ...
 .control
 tran 10n 8u
 setplot tran1
@@ -1897,12 +2028,12 @@ For the small-signal step, change the pulse to `PULSE(0 0.1 1u 100n 100n 5u 10u)
 
 ```ngspice
 * Lesson 30 macromodel DC transfer and rails
+.include opamp.sub
 VCC vcc 0 DC 12
 VEE vee 0 DC -12
 VIN inp 0 DC 0
 X1 inp out out vcc vee OPAMP
 RL out 0 10k
-* ... same subcircuit ...
 .control
 dc VIN -12 12 0.01
 setplot dc1
@@ -1917,17 +2048,13 @@ wrdata mac_dc2.txt v(out)
 
 ```ngspice
 * Lesson 30 macromodel open-loop AC
+.include opamp.sub
 VCC vcc 0 DC 12
 VEE vee 0 DC -12
 VIN inp 0 DC 0 AC 1
 X1 inp 0 out vcc vee OPAMP
 RL out 0 10k
 RBIAS out 0 1G
-.subckt OPAMP inp inn out vcc vee
-Rin inp inn 1Meg
-Vos ip inp DC 0
-* ... same Bgm, R1, C1, E2, R2, C2, Bout, Rout ...
-.ends
 .control
 op
 ac dec 50 0.1 10Meg
@@ -2155,6 +2282,7 @@ Vos ip inp DC 1m
 Bgm 0 n1 I = min(max(1m*V(ip,inn), -159u), 159u)
 R1 n1 0 1G
 C1 n1 0 159.155p
+Bclamp n1 0 I = (V(n1)>11.5 ? (V(n1)-11.5)*1 : 0) + (V(n1)<-11.5 ? (V(n1)+11.5)*1 : 0)
 E2 n2 0 n1 0 1
 R2 n2 n3 1k
 C2 n3 0 79.577p
@@ -2199,7 +2327,6 @@ RF out fb 90k
 RG fb 0 10k
 X1 src fb out vcc vee OPAMP
 RL out 0 10k
-* ... same OPAMP subcircuit as Lesson 30 ...
 .control
 op
 print v(out) v(fb)
@@ -2227,7 +2354,6 @@ RF out inn 100k
 R4 inp 0 100k
 X1 inp inn out vcc vee OPAMP
 RL out 0 10k
-* ... same OPAMP subcircuit as Lesson 30 ...
 .control
 op
 print v(out)
@@ -2254,7 +2380,6 @@ RF out fb 90k
 RG fb 0 10k
 X1 src fb out vcc vee OPAMP
 RL out 0 10k
-* ... same OPAMP subcircuit as Lesson 30 ...
 .control
 tran 5n 120u
 setplot tran1
@@ -2419,6 +2544,7 @@ Vos ip inp DC 1m
 Bgm 0 n1 I = min(max(1m*V(ip,inn), -159u), 159u)
 R1 n1 0 1G
 C1 n1 0 159.155p
+Bclamp n1 0 I = (V(n1)>11.5 ? (V(n1)-11.5)*1 : 0) + (V(n1)<-11.5 ? (V(n1)+11.5)*1 : 0)
 E2 n2 0 n1 0 1
 R2 n2 n3 1k
 C2 n3 0 79.577p
@@ -2440,7 +2566,6 @@ C1 inn out 10n
 X1 0 inn out vcc vee OPAMP
 RL out 0 10k
 .ic v(out)=0 v(inn)=0
-* ... same OPAMP subcircuit as Lesson 30 ...
 .control
 tran 2m 1.5 0 2m uic
 setplot tran1
@@ -2464,7 +2589,6 @@ C1 inn out 10n
 X1 0 inn out vcc vee OPAMP
 RL out 0 10k
 .ic v(out)=0 v(inn)=0
-* ... same OPAMP subcircuit as Lesson 30 ...
 .control
 tran 1u 5m 0 1u uic
 setplot tran1
@@ -2488,7 +2612,6 @@ C1 inn out 10n
 RF inn out 1Meg
 X1 0 inn out vcc vee OPAMP
 RL out 0 10k
-* ... same OPAMP subcircuit as Lesson 30 ...
 .control
 op
 print v(out)
@@ -2517,7 +2640,6 @@ RF inn out 10k
 CF inn out 100p
 X1 0 inn out vcc vee OPAMP
 RL out 0 10k
-* ... same OPAMP subcircuit as Lesson 30 ...
 .control
 op
 print v(out)
@@ -2544,7 +2666,6 @@ RF inn out 10k
 CF inn out 100p
 X1 0 inn out vcc vee OPAMP
 RL out 0 10k
-* ... same OPAMP subcircuit as Lesson 30 ...
 .control
 tran 0.2u 4m
 setplot tran1
@@ -2734,6 +2855,7 @@ Vos ip inp DC 1m
 Bgm 0 n1 I = min(max(1m*V(ip,inn), -159u), 159u)
 R1 n1 0 1G
 C1 n1 0 159.155p
+Bclamp n1 0 I = (V(n1)>11.5 ? (V(n1)-11.5)*1 : 0) + (V(n1)<-11.5 ? (V(n1)+11.5)*1 : 0)
 E2 n2 0 n1 0 1
 R2 n2 n3 1k
 C2 n3 0 79.577p
@@ -2758,7 +2880,6 @@ RF out fb 5.86k
 RG fb 0 10k
 X1 nb fb out vcc vee OPAMP
 RL out 0 10k
-* ... same OPAMP subcircuit as Lesson 30 ...
 .control
 op
 print v(out)
@@ -2790,7 +2911,6 @@ RF out fb 27.17k
 RG fb 0 10k
 X1 nb fb out vcc vee OPAMP
 RL out 0 10k
-* ... same OPAMP subcircuit as Lesson 30 ...
 .control
 op
 print v(out)
@@ -2820,7 +2940,6 @@ C2 n2 out 100n
 R2 n3 out 15.9k
 X1 0 n3 out vcc vee OPAMP
 RL out 0 10k
-* ... same OPAMP subcircuit as Lesson 30 ...
 .control
 op
 print v(out)
@@ -2926,15 +3045,19 @@ A **relaxation oscillator** combines a Schmitt trigger with an RC integrator: th
 
 **Schmitt trigger.** With positive feedback through a resistor divider from output to non-inverting input, the threshold depends on output state:
 
-When $V_{out} = +V_{sat}$: $V_+ = V_{in}\frac{R_1}{R_1+R_f} + V_{sat}\frac{R_f}{R_1+R_f}$
+With $R_1$ from $V_{in}$ to $V_+$ and $R_f$ from $V_{out}$ to $V_+$, KCL at the non-inverting node gives
 
-When $V_{out} = -V_{sat}$: $V_+ = V_{in}\frac{R_1}{R_1+R_f} - V_{sat}\frac{R_f}{R_1+R_f}$
+$V_+ = V_{in}\frac{R_f}{R_1+R_f} + V_{out}\frac{R_1}{R_1+R_f}$.
 
-The upper and lower thresholds are separated by:
+Switching occurs when $V_+=0$ (the inverting input is grounded), so
 
-$V_{hyst} = 2 V_{sat}\frac{R_f}{R_1+R_f}$
+$V_{th} = -V_{out}\frac{R_1}{R_f} = \mp V_{sat}\frac{R_1}{R_f}$
 
-With $V_{sat} = 11.4$ V, $R_1 = 10$ kΩ, $R_f = 100$ kΩ: $V_{hyst} = 2 \cdot 11.4 \cdot \frac{100}{110} \approx 20.7$ V... but the actual measured hysteresis was ~2.24 V because the op-amp output resistance (75 Ω) and input resistance (1 MΩ) form a divider that reduces the feedback factor.
+for $V_{out}=\pm V_{sat}$. The upper and lower thresholds are separated by
+
+$V_{hyst} = 2 V_{sat}\frac{R_1}{R_f}$.
+
+With $V_{sat} = 11.4$ V, $R_1 = 10$ kΩ, $R_f = 100$ kΩ, the non-inverting node is $V_+ = V_{in}R_f/(R_1+R_f) + V_{out}R_1/(R_1+R_f)$ (the input and output resistors swap roles in the divider). Setting $V_+=0$ gives $V_{th}=\mp V_{sat}R_1/R_f=\mp 11.4\cdot10/100=\mp1.14$ V, so the hysteresis width is $2.28$ V. The measured values are +1.139 V and −1.141 V. The 75 Ω output resistance and 1 MΩ input resistance change this by well under 0.1%, not by a factor of ten.
 
 **Propagation delay.** The comparator's propagation delay is set by slew rate and overdrive: for a small input step (small overdrive), the op-amp's internal nodes must slew before the output can switch. For a large overdrive, the delay approaches the slew-rate-limited transition time: $t_{pd} \approx \frac{2 V_{sat}}{SR} \approx \frac{22.8\text{ V}}{0.976\text{ V}/\mu\text{s}} \approx 23\,\mu\text{s}$ for a full rail-to-rail transition.
 
@@ -2951,28 +3074,27 @@ $f_{osc} = \frac{1}{2 R C \ln\left(\frac{V_{sat} + V_{th}}{V_{sat} - V_{th}}\rig
 ### 3. Worked numerical example
 
 **Basic comparator** (`l34_comp`): $V_{ref} = 0.5$ V, `OPAMP` open-loop.
-- Switching threshold: **~0.51 V** (close to 0.5 V reference, shifted by ~1 mV offset)
+- Switching threshold: **0.501 V** (close to 0.5 V reference, shifted by ~1 mV offset)
 - Output high: **+11.414 V** (positive rail with 10 kΩ load)
 - Output low: **−11.414 V** (negative rail with 10 kΩ load)
 
 **Schmitt trigger** (`l34_schmitt`): $R_1 = 10$ kΩ, $R_f = 100$ kΩ, output swings ±11.4 V.
 - Upper threshold (LOW→HIGH): **≈ +1.14 V**
 - Lower threshold (HIGH→LOW): **≈ −1.14 V**
-- Hysteresis width: **≈ 2.24 V**
-- Hand estimate without output resistance: $2 \cdot 11.4 \cdot \frac{100\text{k}}{10\text{k}+100\text{k}} \approx 20.7$ V — the measured 2.24 V is much smaller because the op-amp's 75 Ω output resistance and 1 MΩ input resistance attenuate the feedback signal.
+- Hysteresis width: **≈ 2.28 V** (measured upper +1.139 V, lower −1.141 V)
+- Hand estimate: $V_{th}=\pm V_{sat}R_1/R_f=\pm11.4\cdot10/100=\pm1.14$ V (the earlier 20.7 V figure used the wrong resistor ratio; the 75 Ω/1 MΩ values are negligible here).
 
 **Offset voltage effect.** The `OPAMP` macromodel has 1 mV built-in offset. With $V_{ref} = 0$ V, the comparator switches at **≈ +0.5 mV to +1 mV** input, not exactly at 0 V. This is the offset voltage in action.
 
 **Window comparator** (`l34_window`): $V_{ref1} = +0.5$ V, $V_{ref2} = -0.5$ V.
-- Comparator 1 switches at **~+0.51 V** (input rising above upper threshold)
-- Comparator 2 switches at **~−0.51 V** (input falling below lower threshold)
-- Window: output high when −0.51 V < $V_{in}$ < +0.51 V
+- Comparator 1 switches at **≈+0.501 V** (input rising above upper threshold)
+- Comparator 2 switches at **≈−0.501 V** (input falling below lower threshold)
+- Window: output high when −0.501 V < $V_{in}$ < +0.501 V
 
-**Relaxation oscillator** (`l34_relax`): Schmitt trigger ($R_1 = 10$ kΩ, $R_f = 100$ kΩ) + RC ($R = 10$ kΩ, $C = 10$ nF).
-- The `OPAMP` macromodel latches with positive feedback in transient — it does not oscillate as a relaxation oscillator.
-- This is a known limitation of the behavioral model: the op-amp's internal nodes don't have the dynamics needed for astable operation.
-- A real op-amp or discrete transistor circuit would oscillate at approximately:
-  $f_{osc} \approx \frac{1}{2 \cdot 10\text{k} \cdot 10\text{n} \cdot \ln\left(\frac{11.4 + 1.14}{11.4 - 1.14}\right)} \approx \frac{1}{200\text{n} \cdot 0.203} \approx 24.6$ kHz
+**Relaxation oscillator** (`l34_relax`): Schmitt trigger ($R_1 = 10$ kΩ, $R_f = 100$ kΩ) + RC ($R_2 = 10$ kΩ, $C = 10$ nF), with the RC integrator driving the inverting input and positive feedback to the non-inverting input.
+- The corrected circuit oscillates at **≈ 12.82 kHz** with output ±11.33 V, `inn` ±1.59 V, and `nplus` ±1.03 V.
+- The hand estimate uses the actual hysteresis thresholds $V_{th}\approx\pm1.14$ V:
+  $f_{osc} \approx \frac{1}{2 \cdot 10\text{k} \cdot 10\text{n} \cdot \ln\left(\frac{11.4 + 1.14}{11.4 - 1.14}\right)} \approx \frac{1}{200\text{n} \cdot 0.203} \approx 24.6$ kHz. The simulated 12.8 kHz is lower because the op-amp slew limit and finite gain slow the transitions; it is not a model latch.
 
 ---
 
@@ -2987,6 +3109,7 @@ Vos ip inp DC 1m
 Bgm 0 n1 I = min(max(1m*V(ip,inn), -159u), 159u)
 R1 n1 0 1G
 C1 n1 0 159.155p
+Bclamp n1 0 I = (V(n1)>11.5 ? (V(n1)-11.5)*1 : 0) + (V(n1)<-11.5 ? (V(n1)+11.5)*1 : 0)
 E2 n2 0 n1 0 1
 R2 n2 n3 1k
 C2 n3 0 79.577p
@@ -3031,7 +3154,7 @@ VREF ref 0 DC 0.5
 X1 ref in out vcc vee OPAMP
 RL out 0 10k
 .control
-dc VIN -2 2 0.01
+dc VIN -2 2 0.001
 setplot dc1
 wrdata l34_comp_dcsweep.txt v(out) v(in)
 .endc
@@ -3055,7 +3178,7 @@ RL out 0 10k
 .control
 op
 print v(out) v(nplus)
-.tran 10u 20m
+tran 10u 2m
 setplot tran1
 wrdata l34_schmitt_tran.txt v(out) v(in) v(nplus)
 .endc
@@ -3067,7 +3190,7 @@ wrdata l34_schmitt_tran.txt v(out) v(in) v(nplus)
 **Window comparator (`l34_window_comp.cir`):**
 
 ```ngspice
-* Lesson 34 window comparator: two thresholds, +0.5 V and −0.5 V
+* Lesson 34 window comparator: two thresholds, +0.5 V and -0.5 V
 .include opamp.sub
 VCC vcc 0 DC 12
 VEE vee 0 DC -12
@@ -3081,7 +3204,7 @@ RL2 out2 0 10k
 .control
 op
 print v(out1) v(out2) v(in)
-dc VIN -2 2 0.01
+dc VIN -2 2 0.001
 setplot dc1
 wrdata l34_window_dc.txt v(out1) v(out2) v(in)
 .endc
@@ -3099,24 +3222,24 @@ wrdata l34_window_dc.txt v(out1) v(out2) v(in)
 .include opamp.sub
 VCC vcc 0 DC 12
 VEE vee 0 DC -12
-VIN in 0 DC 0
-R1 in nplus 10k
+R1 nplus 0 10k
 RF out nplus 100k
-C1 nplus 0 10n
-X1 nplus 0 out vcc vee OPAMP
+R2 out inn 10k
+C1 inn 0 10n
+X1 nplus inn out vcc vee OPAMP
 RL out 0 10k
-.ic v(out)=11 v(nplus)=0
+.ic v(inn)=0 v(out)=11
 .control
-tran 10u 20m
+tran 1u 5m
 setplot tran1
-wrdata l34_relax_tran.txt v(out) v(nplus)
+wrdata l34_relax_tran.txt v(out) v(inn) v(nplus)
 .endc
 .end
 ```
 
 ![Schematic — Lesson 34: relaxation oscillator: Schmitt trigger + RC integrator](figures/lesson34-relaxation-oscillator-schmitt-trigger-rc-integrator.png)
 
-Note: The `OPAMP` macromodel latches with positive feedback in transient — it does not oscillate as a relaxation oscillator. This is a model limitation, not a circuit error.
+Note: the op-amp macromodel now includes an internal-node clamp (`Bclamp`) so positive feedback cannot latch the internal high-impedance node. With the corrected RC-integrator topology the circuit oscillates at ≈12.82 kHz.
 
 ---
 
@@ -3130,7 +3253,7 @@ ngspice -b l34_window_comp.cir > l34_window_comp.log 2>&1
 ngspice -b l34_relax_osc.cir > l34_relax_osc.log 2>&1
 ```
 
-The DC sweep shows the switching threshold where v(out) flips from +rail to −rail. The offset test (reference = 0 V) shows the threshold shift from the 1 mV built-in offset. The Schmitt trigger transient shows two distinct switching thresholds separated by the hysteresis width. The window comparator DC sweep shows two switching points (upper and lower thresholds). The relaxation oscillator will latch at a rail — this is expected with the behavioral model.
+The DC sweep shows the switching threshold where v(out) flips from +rail to −rail. The offset test (reference = 0 V) shows the threshold shift from the 1 mV built-in offset. The Schmitt trigger transient shows two distinct switching thresholds separated by the hysteresis width. The window comparator DC sweep shows two switching points (upper and lower thresholds). The relaxation oscillator produces a square wave at `out` and a triangular-ish capacitor waveform at `inn` at ≈12.82 kHz.
 
 ---
 
@@ -3138,32 +3261,32 @@ The DC sweep shows the switching threshold where v(out) flips from +rail to −r
 
 | Quantity | Hand | Reference sim | Your sim |
 |---|---|---|---|
-| Comparator switching threshold (ref = 0.5 V) | 0.5 V | ~0.51 V | |
+| Comparator switching threshold (ref = 0.5 V) | 0.5 V | 0.501 V | |
 | Comparator output high (10 kΩ load) | +11.5 V | +11.414 V | |
 | Comparator output low (10 kΩ load) | −11.5 V | −11.414 V | |
-| Schmitt trigger upper threshold | $V_{sat}\cdot\frac{R_f}{R_1+R_f}$ | +1.14 V | |
-| Schmitt trigger lower threshold | $-V_{sat}\cdot\frac{R_f}{R_1+R_f}$ | −1.14 V | |
-| Schmitt trigger hysteresis width | $2V_{sat}\frac{R_f}{R_1+R_f}$ | ~2.24 V | |
+| Schmitt trigger upper threshold | $+V_{sat}\frac{R_1}{R_f}$ | +1.139 V | |
+| Schmitt trigger lower threshold | $-V_{sat}\frac{R_1}{R_f}$ | −1.141 V | |
+| Schmitt trigger hysteresis width | $2V_{sat}\frac{R_1}{R_f}$ | ~2.28 V | |
 | Offset-induced threshold shift (ref = 0) | 0 V | ~+1 mV | |
-| Window comparator upper threshold | +0.5 V | ~+0.51 V | |
-| Window comparator lower threshold | −0.5 V | ~−0.51 V | |
-| Relaxation oscillator frequency ($R=10\text{k},C=10\text{n}$) | ~24.6 kHz | Does not oscillate (model limit) | |
+| Window comparator upper threshold | +0.5 V | ≈+0.501 V | |
+| Window comparator lower threshold | −0.5 V | ≈−0.501 V | |
+| Relaxation oscillator frequency ($R=10\text{k},C=10\text{n}$) | ~24.6 kHz (ideal) | ~12.82 kHz | |
 
-**What the table says.** The comparator switches close to the reference voltage (offset-shifted by ~1 mV). The Schmitt trigger's measured hysteresis (2.24 V) is much smaller than the ideal calculation (20.7 V) because the op-amp's output resistance and finite input resistance attenuate the positive feedback signal. The relaxation oscillator does not work with the behavioral macromodel — this is an important limitation to understand before building one with a real op-amp.
+**What the table says.** The comparator switches close to the reference voltage (offset-shifted by ~1 mV). The Schmitt trigger's measured hysteresis (2.28 V) matches the divider calculation ±1.14 V; the earlier 20.7 V figure came from using the wrong resistor ratio. The relaxation oscillator works with the corrected topology and oscillates at ≈12.82 kHz.
 
 ---
 
 ### 7. Numericals
 
-**Problem 1.** Design a Schmitt trigger with upper threshold +2 V and lower threshold −2 V using the `OPAMP` macromodel. Choose $R_1$ and $R_f$. Verify the thresholds in ngspice. *Check:* $V_{hyst} = 4$ V total, so each threshold is 2 V from center. With $V_{sat} = 11.4$ V: $\frac{R_f}{R_1+R_f} = \frac{2}{11.4} \approx 0.175$. Pick $R_1 = 47$ kΩ, $R_f = 10$ kΩ.
+**Problem 1.** Design a Schmitt trigger with upper threshold +2 V and lower threshold −2 V using the `OPAMP` macromodel. Choose $R_1$ and $R_f$. Verify the thresholds in ngspice. *Check:* $V_{th}=\pm V_{sat}R_1/R_f$, so $R_f/R_1=11.4/2=5.7$. Pick $R_1=10$ kΩ and $R_f=57$ kΩ (or 56 kΩ; the 47 kΩ/10 kΩ pair from the old note gives ±53.6 V and cannot work from ±12 V rails).
 
 **Problem 2.** A comparator has 1 mV input offset and a 10 mV input step. What is the propagation delay? *Check:* The output must slew from −rail to +rail (22.8 V) at 0.976 V/µs, but only after the internal nodes respond to the 10 mV overdrive. Estimate the delay as the sum of the internal response time and the slew time.
 
-**Problem 3.** Explain why the Schmitt trigger hysteresis measured (2.24 V) is much smaller than the hand calculation (20.7 V). *Check:* The op-amp's 75 Ω output resistance forms a divider with the 1 MΩ input resistance and the feedback network, reducing the feedback factor from $\frac{100\text{k}}{110\text{k}} = 0.91$ to approximately $\frac{100\text{k}}{110\text{k} + 75\Omega \cdot \text{gain factor}} \approx 0.1$.
+**Problem 3.** Derive the Schmitt trigger thresholds and explain why an earlier note's 20.7 V estimate was wrong. *Check:* The divider gives $V_+=V_{in}R_f/(R_1+R_f)+V_{out}R_1/(R_1+R_f)$; setting $V_+=0$ yields $V_{th}=\mp V_{sat}R_1/R_f=\mp1.14$ V, width 2.28 V. The 20.7 V result came from using the wrong resistor ratio, not from output-resistance loading (75 Ω and 1 MΩ are negligible).
 
 **Problem 4.** Design a window comparator that detects when an input is between −1 V and +1 V. Choose the two reference voltages and resistor ratios. Verify both switching thresholds in ngspice.
 
-**Problem 5.** Calculate the relaxation oscillator frequency for $R = 10$ kΩ, $C = 10$ nF, $V_{sat} = 11.4$ V, $V_{th} = 1.14$ V. Then explain why the `OPAMP` macromodel cannot produce this oscillation in transient simulation.
+**Problem 5.** Calculate the relaxation oscillator frequency for $R = 10$ kΩ, $C = 10$ nF, $V_{sat} = 11.4$ V, $V_{th} = 1.14$ V, then compare with the simulated ≈12.82 kHz. *Check:* The ideal formula gives ≈24.6 kHz; slew limiting and finite op-amp gain reduce the simulated frequency.
 
 > **Trap to avoid:** a comparator is an op-amp used open-loop. Do not add a feedback resistor from output to inverting input and expect it to still compare — that's an amplifier, not a comparator.
 
@@ -3171,12 +3294,12 @@ The DC sweep shows the switching threshold where v(out) flips from +rail to −r
 
 > **Trap to avoid:** input offset voltage shifts the comparator threshold. With 1 mV offset and a 0 V reference, the comparator switches at ≈1 mV, not 0 V. This matters for precision threshold detection.
 
-> **Trap to avoid:** the `OPAMP` macromodel does not oscillate as a relaxation oscillator. Its internal behavioral sources latch with positive feedback. Use a real op-amp or discrete transistors for relaxation oscillator experiments.
+> **Trap to avoid:** a relaxation oscillator needs the RC integrator on the inverting input and positive feedback on the non-inverting input. Putting both feedback paths on the same input creates a latch, not an oscillator.
 
 ### Errata for Lesson 34
 
-- **The Schmitt trigger hysteresis measured (2.24 V) is far below the ideal calculation (20.7 V).** This is not an error — it's caused by the op-amp's 75 Ω output resistance loading the feedback network. The effective feedback factor is much lower than $R_f/(R_1+R_f)$ would suggest.
-- **The relaxation oscillator does not work with the `OPAMP` macromodel.** The behavioral model latches with positive feedback in transient. Do not attempt to build a relaxation oscillator with this model — use discrete transistors or a real op-amp instead.
+- **Schmitt trigger hysteresis:** the correct divider formula is $V_{th}=\pm V_{sat}R_1/R_f$; with $R_1=10$ kΩ and $R_f=100$ kΩ the thresholds are ±1.14 V (width 2.28 V), not the earlier 20.7 V / 2.24 V explanation. The 75 Ω output resistance and 1 MΩ input resistance are negligible.
+- **Relaxation oscillator:** the original netlist had a wiring error (both feedback paths on the same input). The corrected topology oscillates at ≈12.82 kHz. The `OPAMP` subcircuit also includes a clamp on its internal high-impedance node to prevent latch-up; the earlier “model limitation” claim was wrong.
 
 ---
 
@@ -3185,20 +3308,6 @@ The DC sweep shows the switching threshold where v(out) flips from +rail to −r
 **Razavi *Fundamentals* §14; S&S §17.4.** A **phase-locked loop (PLL)** is a negative-feedback system that locks the phase and frequency of a local oscillator to an input reference signal. The PLL consists of four blocks: a phase detector (PD), a loop filter, a voltage-controlled oscillator (VCO), and a feedback path. When locked, the VCO frequency equals the reference frequency and the phase difference is constant.
 
 This lesson builds and verifies each PLL block individually using the `OPAMP` macromodel and discrete transistor models. Lesson 36 integrates them into a complete PLL with an LC Vco.
-
----
-
-### 1. Concept
-
-**Phase detector (PD).** Compares the phase of the reference signal and the VCO (feedback) signal. Outputs a voltage proportional to the phase error. Types: XOR gate (simple, but frequency-dependent), edge-triggered PFD (phase-frequency detector, captures frequency differences too).
-
-**Charge pump.** Converts the PD's digital up/down signals into current pulses that charge or discharge the loop filter capacitor. Current $I_{cp}$ flows into the filter when UP is active, out when DN is active.
-
-**Loop filter.** Integrates the charge pump current into a control voltage. A simple passive RC filter ($R$ in series, $C$ to ground) provides one pole at the origin (integration) and one finite pole (loop stability). A lag-lead filter adds a series resistor with the capacitor for better damping.
-
-**VCO (voltage-controlled oscillator).** Produces an output frequency proportional to the control voltage: $f_{out} = f_0 + K_{vco} \cdot V_{ctrl}$. The Colpitts oscillator from Lesson 36 can be made voltage-controlled with a varactor diode.
-
-**Lock.** When the PLL is locked, the VCO frequency equals the reference frequency, the phase error is constant, and the charge pump outputs zero average current (UP and DN pulses balance).
 
 ---
 
@@ -3253,9 +3362,10 @@ where $N$ is the feedback divider ratio (1 for no divider).
 
 **PLL loop parameters** ($I_{cp} = 10\,\mu\text{A}$, $R = 10\,\text{k}$, $C = 100\,\text{nF}$, $K_{vco} = 10^4$ Hz/V, $N = 1$):
 - $K_{pd} = I_{cp}/2\pi = 1.59\,\mu\text{A/rad}$
-- $\omega_n = \sqrt{K_{pd} K_{vco}/(RC)} = \sqrt{1.59\mu \cdot 10^4/(10\text{k}\cdot 100\text{n})} \approx 126$ rad/s → $f_n \approx 20$ Hz
-- $\zeta = 0.5\sqrt{RC \cdot K_{pd} K_{vco}} \approx 0.5\sqrt{1\text{ms} \cdot 1.59\mu \cdot 10^4} \approx 0.63$ (good damping)
+- Using the formulas above with $RC=1$ ms: $\omega_n = \sqrt{K_{pd} K_{vco}/(RC)} = \sqrt{1.59\times10^{-6}\cdot10^4/10^{-3}} \approx 4.0$ rad/s → $f_n \approx 0.64$ Hz
+- $\zeta = 0.5\sqrt{RC \cdot K_{pd} K_{vco}} \approx 0.5\sqrt{10^{-3}\cdot1.59\times10^{-6}\cdot10^4} \approx 0.002$ (very underdamped with these component values)
 - Lock range: $\Delta f_{lock} = \frac{K_{pd} K_{vco}}{2\pi C} = \frac{1.59\mu \cdot 10^4}{2\pi \cdot 100\text{n}} \approx 25.3$ kHz
+- With these values the linear second-order model predicts a very slow, underdamped loop; a practical charge-pump PLL usually chooses a smaller $C$ or larger $I_{cp}$ to place $\omega_n$ and $\zeta$ near the desired values.
 
 **XOR phase detector:** $V_{dd} = 5$ V, phase error $\phi_e = \pi/2$ (90°):
 - Average output: $V_{pd} = 5 \cdot \frac{\pi/2}{\pi} = 2.5$ V
@@ -3348,11 +3458,11 @@ The charge pump test shows cp node jumping during UP/DN pulses and vctrl ramping
 | VCO frequency, C = 5 nF | $1/(2\pi\sqrt{LC_{eq}})$ | ~352 kHz | |
 | VCO frequency, C = 10 nF | $1/(2\pi\sqrt{LC_{eq}})$ | ~240 kHz | |
 | VCO frequency, C = 25 nF | $1/(2\pi\sqrt{LC_{eq}})$ | ~147 kHz | |
-| PLL natural frequency | ~20 Hz | — | |
-| PLL damping factor | ~0.63 | — | |
+| PLL natural frequency | ~0.64 Hz (given values) | — | |
+| PLL damping factor | ~0.002 (given values) | — | |
 | PLL lock range | ~25.3 kHz | — | |
 
-**What the table says.** The charge pump injects predictable charge packets into the loop filter. The lag-lead filter provides better damping than a simple RC. The VCO frequency is set by the LC tank and can be tuned by changing capacitance (varactor principle). The PLL loop parameters ($f_n \approx 20$ Hz, $\zeta \approx 0.63$) give a well-damped second-order response.
+**What the table says.** The charge pump injects predictable charge packets into the loop filter. The lag-lead filter provides better damping than a simple RC. The VCO frequency is set by the LC tank and can be tuned by changing capacitance (varactor principle). With the tabulated $I_{cp},R,C,K_{vco}$, the formulas give $f_n\approx0.64$ Hz and $\zeta\approx0.002$; the earlier 20 Hz/0.63 values were arithmetic errors.
 
 ---
 
@@ -3420,7 +3530,7 @@ $f_0 = \frac{1}{2\pi\sqrt{L C_{eq}}}, \quad C_{eq} = \frac{C_1 C_2}{C_1 + C_2}$
 
 With $L = 100\,\mu\text{H}$, $C_1 = C_2 = 10\,\text{nF}$: $C_{eq} = 5\,\text{nF}$, $f_0 = 1/(2\pi\sqrt{100\mu \cdot 5\text{n}}) \approx 225$ kHz.
 
-Measured: ~240 kHz (about 6% higher due to transistor parasitic capacitances $C_{je}$ and $C_{jc}$ adding to the tank).
+Measured: ~240 kHz (about 6% higher than the ideal 225 kHz). The junction capacitances are only a few pF against a 5 nF equivalent tank capacitance, so they cannot explain a 6% shift; the upward shift comes from active-device loading and the transistor's feedback phase shifting the effective resonance. Removing the parasitic capacitors in a test still gives ≈244 kHz.
 
 **VCO tuning sensitivity.** Changing $C$ from 5 nF to 25 nF changes frequency from ~352 kHz to ~147 kHz. The tuning sensitivity $K_{vco}$ near the center frequency (240 kHz) can be estimated from two points:
 
@@ -3438,31 +3548,29 @@ where $K_{vco}$ is the VCO gain in Hz/V. If $|V_{ctrl}|$ exceeds the available c
 
 $t_{capture} \approx \frac{2\Delta\omega}{\omega_n^2 \zeta}$
 
-For $\omega_n = 126$ rad/s, $\zeta = 0.63$, and $\Delta\omega = 2\pi \cdot 10$ kHz:
-
-$t_{capture} \approx \frac{2 \cdot 2\pi \cdot 10^4}{126^2 \cdot 0.63} \approx 4$ ms
+Using the corrected Lesson 35 values ($\omega_n \approx 4$ rad/s, $\zeta \approx 0.002$) and $\Delta\omega = 2\pi \cdot 10$ kHz gives an enormous capture time; even with the earlier inconsistent 126 rad/s and 0.63 the formula gives ≈12.6 s, not 4 ms. The behavioral PLL demo below is a different loop with much faster dynamics and locks in ≈3–5 ms.
 
 ---
 
 ### 3. Worked numerical example
 
 **Colpitts VCO** (`l36_colpitts`): $L = 100\,\mu\text{H}$, $C_1 = C_2 = 10\,\text{nF}$.
-- Measured oscillation frequency: **~240 kHz** (theory: 225 kHz)
+- Measured oscillation frequency: **~240 kHz** (theory: 225 kHz; no-parasitic test ~244 kHz)
 - Output swing: tank node swings approximately ±8 V around the bias point
-- Frequency tuning (simulated varactor): C = 5 nF → ~352 kHz; C = 25 nF → ~147 kHz
+- Frequency tuning (simulated varactor): C = 5 nF → ~352 kHz; C = 10 nF → ~240 kHz; C = 25 nF → ~147 kHz
 - Tuning ratio: 352/147 ≈ 2.4:1 frequency ratio for 5:1 capacitance ratio
 
 **PLL lock range** ($K_{vco} \approx 8\,\text{kHz/V}$, control range 0–5 V):
 - Frequency tuning range: $8\,\text{kHz/V} \cdot 5\text{ V} = 40$ kHz
-- If $f_0 = 240$ kHz, the PLL can lock to references from ~220 kHz to ~280 kHz
+- If $f_0 = 240$ kHz and the control range is 0–5 V, the tuning range is ±20 kHz, so the PLL can lock to references from ~220 kHz to ~260 kHz
 
-**Capture time.** The time to acquire lock depends on the loop filter time constant and the initial frequency error. With $\tau = RC = 1$ ms and $f_n \approx 20$ Hz, capture takes on the order of $1/(2\zeta\omega_n) \approx 1/(2 \cdot 0.63 \cdot 126) \approx 6$ ms for small frequency errors.
+**Capture time.** The time to acquire lock depends on the loop filter time constant and the initial frequency error. With the tabulated Lesson 35 component values ($f_n\approx0.64$ Hz, $\zeta\approx0.002$), the linear capture estimate is very long; the earlier 20 Hz/0.63 numbers were arithmetic errors. The separate behavioral lock-in demo below has a much faster loop and locks in ≈3–5 ms.
 
 **Complete PLL design example:** Reference $f_{ref} = 250$ kHz, VCO $f_0 = 240$ kHz, $K_{vco} = 40$ kHz/V.
 - Required control voltage: $V_{ctrl} = (250 - 240)\text{ kHz} / 40\text{ kHz/V} = 0.25$ V
 - This is well within the 0–5 V control range, so the PLL can lock.
-- Loop filter: $I_{cp} = 10\,\mu\text{A}$, $R = 10\,\text{k}$, $C = 100\,\text{nF}$ gives $f_n \approx 20$ Hz, $\zeta \approx 0.63$.
-- Capture time for 10 kHz initial error: ~4 ms.
+- Loop filter: $I_{cp} = 10\,\mu\text{A}$, $R = 10\,\text{k}$, $C = 100\,\text{nF}$ gives $f_n \approx 0.64$ Hz, $\zeta \approx 0.002$ with the Lesson 35 formulas; a faster behavioral loop is used for the lock-in demo.
+- Capture time for 10 kHz initial error: not ~4 ms; the linear formula with the tabulated loop values is much longer (≈12.6 s even with the inconsistent 126 rad/s/0.63 pair). The behavioral demo below locks in ≈3–5 ms.
 
 ---
 
@@ -3605,9 +3713,9 @@ wrdata pll_data.dat v(ctrl) v(freq) v(ref) v(vco)
 | Frequency tuning ratio | 25/5 = 5:1 (C), √5:1 (f) | ~2.4:1 | |
 | PLL lock range ($K_{vco} \approx 8$ kHz/V, 5 V range) | ±40 kHz | — | |
 | Required $V_{ctrl}$ for $f_{ref}=250$ kHz, $f_0=240$ kHz, $K_{vco}=40$ kHz/V | 0.25 V | — | |
-| Capture time for 10 kHz error ($f_n=20$ Hz, $\zeta=0.63$) | ~4 ms | — | |
+| Capture time for 10 kHz error ($f_n=20$ Hz, $\zeta=0.63$) | ~12.6 s (formula); demo ~3–5 ms | — | |
 
-**What the table says.** The Colpitts oscillator provides a stable VCO frequency that can be tuned by changing capacitance. The measured frequency (~240 kHz) is close to theory (225 kHz), with the difference due to transistor parasitic capacitances. The PLL can lock to references within the VCO's tuning range.
+**What the table says.** The Colpitts oscillator provides a stable VCO frequency that can be tuned by changing capacitance. The measured frequency (~240 kHz) is close to theory (225 kHz); the small upward shift is due to active-device loading/feedback phase, not the pF-level junction capacitances. The PLL can lock to references within the VCO's tuning range (≈220–260 kHz for ±20 kHz tuning).
 
 ---
 
@@ -3617,9 +3725,9 @@ wrdata pll_data.dat v(ctrl) v(freq) v(ref) v(vco)
 
 **Problem 2.** A PLL has reference = 1 MHz, VCO free-running frequency = 950 kHz, $K_{vco} = 20\,\text{kHz/V}$, and control voltage range 0–3 V. Can the PLL lock? *Check:* required $V_{ctrl} = (1\text{M} - 950\text{k})/20\text{k} = 2.5$ V, which is within the 0–3 V range. Yes, it can lock.
 
-**Problem 3.** Explain why the measured Colpitts frequency (~240 kHz) is higher than the theoretical value (225 kHz). *Check:* transistor parasitic capacitances ($C_{je} = 8$ pF, $C_{jc} = 4$ pF) add to the tank capacitance, reducing the effective $C_{eq}$ and raising the frequency. Also, the transistor's finite gain affects the phase condition.
+**Problem 3.** Explain why the measured Colpitts frequency (~240 kHz) is higher than the theoretical value (225 kHz). *Check:* the junction capacitances are only pF against 5 nF and would lower, not raise, the frequency if simply added in parallel. The upward shift is caused by active-device loading and feedback phase shifting the effective resonance; a no-parasitic-cap test still gives ≈244 kHz.
 
-**Problem 4.** Calculate the capture time for a PLL with $f_n = 20$ Hz, $\zeta = 0.63$, and an initial frequency error of 10 kHz. *Check:* $t_{capture} \approx \frac{2\Delta\omega}{\omega_n^2 \zeta} = \frac{2 \cdot 2\pi \cdot 10^4}{126^2 \cdot 0.63} \approx 4$ ms.
+**Problem 4.** Calculate the capture time for a PLL with $f_n = 20$ Hz, $\zeta = 0.63$, and an initial frequency error of 10 kHz. *Check:* $t_{capture} \approx \frac{2\Delta\omega}{\omega_n^2 \zeta} = \frac{2 \cdot 2\pi \cdot 10^4}{126^2 \cdot 0.63} \approx 12.6$ s (not 4 ms). Note that the tabulated Lesson 35 component values do not actually give $f_n=20$ Hz/$\zeta=0.63$; they give ≈0.64 Hz and ≈0.002.
 
 **Problem 5.** A PLL has reference = 100 kHz, VCO $f_0 = 90$ kHz, $K_{vco} = 10$ kHz/V. What control voltage is needed to lock? What happens if the control voltage range is only 0–0.5 V? *Check:* $V_{ctrl} = (100 - 90)\text{ kHz} / 10\text{ kHz/V} = 1$ V. With only 0–0.5 V range, the PLL cannot lock — the VCO cannot be pulled high enough.
 
@@ -3633,9 +3741,9 @@ wrdata pll_data.dat v(ctrl) v(freq) v(ref) v(vco)
 
 ### Errata for Lesson 36
 
-- **The Colpitts oscillator frequency measurement (~240 kHz) differs from theory (225 kHz) by ~6%.** This is due to transistor parasitic capacitances ($C_{je}$, $C_{jc}$) and the transistor's finite gain, not a simulation error.
-- **A complete transient PLL simulation requires a varactor diode model** (not in the lesson library) and a working PFD. The lesson uses parameter sweep (changing C) to demonstrate VCO tuning instead.
-- **The capture time estimate (~4 ms) assumes a second-order PLL with linear loop dynamics.** Real PLLs with charge pumps have dead zones and nonlinearities that can increase capture time significantly.
+- **The Colpitts oscillator frequency measurement (~240 kHz) differs from theory (225 kHz) by ~6%.** This is due to active-device loading and feedback phase, not the pF-level junction capacitances (which would lower the frequency if simply added).
+- **A complete discrete-transistor transient PLL simulation requires a varactor diode model** (not in the lesson library) and a working PFD. The lesson uses parameter sweep (changing C) for the Colpitts VCO and a separate behavioral PLL demo for lock-in.
+- **The capture time estimate:** the formula gives ≈12.6 s for the quoted $f_n=20$ Hz/$\zeta=0.63$, not 4 ms; and the tabulated Lesson 35 values actually give ≈0.64 Hz/0.002. The behavioral lock-in demo is a separate fast loop and locks in ≈3–5 ms.
 
 ---
 
@@ -3679,13 +3787,13 @@ With $R_f = 90$ kΩ, $R_g = 10$ kΩ: $\beta = 10/100 = 0.1$, $A_v = 10$.
 
 $f_{cl} \approx \text{UGF} \cdot \beta = 910\text{ kHz} \cdot 0.1 = 91$ kHz
 
-The measured value (~55 kHz) is lower due to the second pole adding phase lag, reducing the effective bandwidth.
+The measured value is 103.3 kHz; the simple estimate is close, with slight peaking from the second pole.
 
 **Loop gain measurement.** Break the feedback loop and inject a test signal. Loop gain $L = V_{test}/V_{out}$ around the loop. At DC: $L = A_{ol}\beta = 10^6 \cdot 0.1 = 10^5$ (100 dB).
 
 **Inverting amplifier.** Signal gain: $A_v = -R_f/R_g$. The noise gain (from offset to output) is $1 + R_f/R_g = 11$. The $-3$ dB bandwidth follows the noise gain:
 
-$f_{-3dB} \approx \text{UGF}/A_n = 910\text{ kHz}/11 \approx 82.7$ kHz
+$f_{-3dB} \approx \text{UGF}/A_n = 910\text{ kHz}/11 \approx 82.7$ kHz (measured 93.5 kHz; the second pole and closed-loop peaking extend it slightly)
 
 ---
 
@@ -3693,21 +3801,21 @@ $f_{-3dB} \approx \text{UGF}/A_n = 910\text{ kHz}/11 \approx 82.7$ kHz
 
 **Non-inverting amplifier, gain 10** (`l37_fb`): $R_f = 90$ kΩ, $R_g = 10$ kΩ, `OPAMP` macromodel.
 - Closed-loop DC gain: **9.9998** (≈10, error 0.002%)
-- Closed-loop $-3$ dB bandwidth: **~55 kHz** (interpolated)
+- Closed-loop $-3$ dB bandwidth: **103.3 kHz** (interpolated)
 - Noise gain: $1/\beta = 10$
-- Expected bandwidth from UGF/noise gain: 910 kHz/10 = 91 kHz (simple estimate); measured 55 kHz due to second pole
+- Expected bandwidth from UGF/noise gain: 910 kHz/10 = 91 kHz (simple estimate); measured 103.3 kHz, with slight peaking from the second pole
 
 **Inverting amplifier, gain −10** (`l37_inv`): $R_g = 10$ kΩ, $R_f = 100$ kΩ, `OPAMP` macromodel.
 - Closed-loop DC gain: **−9.9999** (magnitude 9.9999, phase 180°)
-- Closed-loop $-3$ dB bandwidth: **~95.5 kHz** (interpolated)
+- Closed-loop $-3$ dB bandwidth: **93.5 kHz** (interpolated)
 - Noise gain: 11
-- Expected bandwidth: 910 kHz/11 ≈ 82.7 kHz; measured 95.5 kHz (second pole adds slight peaking)
+- Expected bandwidth: 910 kHz/11 ≈ 82.7 kHz; measured 93.5 kHz (second pole/closed-loop peaking extends it slightly)
 
 **Loop gain measurement** (`l37_loopgain`): break the feedback loop at the fb node.
 - Loop gain at DC: **~100 dB** ($10^5$)
 - Loop gain at 1 kHz: **~39 dB** (~91)
-- Loop gain unity frequency: **~910 kHz** (= UGF)
-- Phase margin at UGF: **~65.5°**
+- Loop gain unity frequency (gain-10 loop): **≈99 kHz**
+- Phase margin at the gain-10 loop crossover: **≈87.7°** (the op-amp's open-loop UGF is 910 kHz with 65.5° PM)
 
 **Gain sensitivity.** With loop gain $10^5$ at DC, a 10% change in $A_{ol}$ causes only a 0.0001% change in $A_{cl}$. At 1 kHz where loop gain is ~91 (39 dB), a 10% change in $A_{ol}$ causes about 0.1% change in $A_{cl}$.
 
@@ -3772,19 +3880,18 @@ wrdata l37_inv_ac.txt v(out) v(in) v(inn)
 .include opamp.sub
 VCC vcc 0 DC 12
 VEE vee 0 DC -12
-VIN in 0 DC 0 AC 1
+VIN in 0 DC 0
 RF out fb 90k
 RG fb 0 10k
-RTEST fb test 1k
 X1 in test out vcc vee OPAMP
+VTEST fb test DC 0 AC 1
 RL out 0 10k
-VTEST test 0 DC 0 AC 1
 .control
 op
 print v(out) v(fb) v(test) v(in)
-ac dec 50 1 10Meg
+ac dec 50 0.01 10Meg
 setplot ac1
-wrdata l37_loopgain.txt v(out) v(test) v(fb) v(in)
+wrdata l37_loopgain.txt v(out) v(fb) v(test) v(in)
 .endc
 .end
 ```
@@ -3815,17 +3922,18 @@ Measure closed-loop gain from the AC sweep (v(out)/v(in) at low frequency). Find
 | Inverting closed-loop DC gain (gain −10) | −10.0 | −9.9999 | |
 | Feedback factor $\beta$ | 0.1 | 0.1 | |
 | Noise gain $1/\beta$ | 10 | 10 | |
-| Non-inverting −3 dB bandwidth | ~91 kHz (est.) | ~55 kHz (interp.) | |
-| Inverting −3 dB bandwidth | ~82.7 kHz (est.) | ~95.5 kHz (interp.) | |
+| Non-inverting −3 dB bandwidth | ~103 kHz | 103.3 kHz (interp.) | |
+| Inverting −3 dB bandwidth | ~93.5 kHz | 93.5 kHz (interp.) | |
 | Open-loop DC gain | 10⁶ (120 dB) | 10⁶ | |
 | Open-loop UGF | 910 kHz | 910 kHz | |
 | Loop gain at DC | 10⁵ (100 dB) | ~100 dB | |
-| Loop gain unity frequency | 910 kHz | ~910 kHz | |
-| Phase margin | ~65.5° | ~65.5° | |
-| Gain-bandwidth product (non-inverting, gain 10) | ~1 MHz | ~550 kHz | |
-| Gain-bandwidth product (inverting, gain −10) | ~1 MHz | ~955 kHz | |
+| Loop gain unity frequency (gain-10 loop) | ~91 kHz | ~99 kHz | |
+| Phase margin (gain-10 loop) | ~88° | 87.7° | |
+| Open-loop UGF / PM (unity-gain test) | 910 kHz / 65.5° | 910 kHz / 65.5° | |
+| Gain-bandwidth product (non-inverting, gain 10) | ~1.03 MHz | 1.033 MHz | |
+| Gain-bandwidth product (inverting, gain −10) | ~0.94 MHz | 0.935 MHz | |
 
-**What the table says.** Negative feedback gives precise gain (set by resistor ratio, not op-amp gain) at the cost of bandwidth. The measured bandwidth (55 kHz non-inverting, 95.5 kHz inverting) differs from the simple estimate because the op-amp's second pole reduces the effective loop gain at high frequency and adds slight peaking. The gain-bandwidth product (~550 kHz non-inverting, ~955 kHz inverting) is less than UGF (910 kHz) for the same reason.
+**What the table says.** Negative feedback gives precise gain (set by resistor ratio, not op-amp gain) at the cost of bandwidth. The measured −3 dB bandwidths are 103.3 kHz (non-inverting) and 93.5 kHz (inverting), giving gain-bandwidth products of about 1.03 MHz and 0.94 MHz. The open-loop UGF is 910 kHz with 65.5° phase margin; the gain-10 loop itself crosses unity near 99 kHz with ≈87.7° phase margin because the feedback factor is 0.1.
 
 ---
 
@@ -3851,9 +3959,8 @@ Measure closed-loop gain from the AC sweep (v(out)/v(in) at low frequency). Find
 
 ### Errata for Lesson 37
 
-- **The measured closed-loop bandwidth (55 kHz) is below the simple UGF/noise-gain estimate (91 kHz).** This is caused by the op-amp's second pole, which reduces loop gain at high frequency and moves the -3 dB point lower.
-- **The inverting amplifier's −3 dB bandwidth (95.5 kHz) is higher than the simple estimate (82.7 kHz).** The second pole adds slight peaking near the crossover, extending the bandwidth slightly beyond the noise-gain estimate.
-- **Loop gain measurement requires breaking the feedback loop carefully.** Injecting a test signal at the wrong point or without proper isolation can give incorrect loop gain values. Use a small resistor (1 kΩ) in the feedback path and inject the test signal across it.
+- **Closed-loop bandwidth:** the corrected measurements are 103.3 kHz (non-inverting gain 10) and 93.5 kHz (inverting gain −10), not 55 kHz/95.5 kHz. Their GBWs are 1.033 MHz and 0.935 MHz.
+- **Loop gain:** the gain-10 loop crosses unity near 99 kHz with 87.7° phase margin; 910 kHz/65.5° is the op-amp's open-loop unity-gain UGF/PM, not the gain-10 loop crossover. The earlier netlist drove `VIN` and `VTEST` simultaneously; the corrected netlist grounds `VIN` and injects only `VTEST` at the broken feedback node.
 
 ---
 
@@ -3909,25 +4016,24 @@ $f_{osc} = \frac{1}{2 R C \ln\left(\frac{V_{sat} + V_{th}}{V_{sat} - V_{th}}\rig
 
 ### 3. Worked numerical example
 
-**Wien bridge oscillator** (`l38_wien`): $R = 10$ kΩ, $C = 10$ nF, gain = 3 ($R_f = 20$ kΩ, $R_g = 10$ kΩ).
+**Wien bridge oscillator** (`l38_wien`): $R = 10$ kΩ, $C = 10$ nF, gain = 3.2 ($R_f = 22$ kΩ, $R_g = 10$ kΩ).
 - Theoretical $f_0 = 1/(2\pi \cdot 10\text{k} \cdot 10\text{n}) = 1591.5$ Hz
-- Measured oscillation frequency: **~2632 Hz** (about 65% higher due to op-amp finite GBW and output resistance)
-- Output swings nearly rail-to-rail (±11.4 V) because gain = 3 is right at the oscillation boundary; any gain > 3 causes clipping
+- Measured oscillation frequency: **≈1551 Hz** (about 2.5% below theory; the finite GBW adds a small phase shift, and the 22 kΩ/10 kΩ gain is above 3 so the output clips at ±11.38 V)
 - Gain = 2.5 ($R_f = 15$ kΩ): oscillation decays (verified in simulation)
-- Gain = 3.5 ($R_f = 25$ kΩ): oscillation grows until clipping at rails
+- Gain exactly 3 ($R_f = 20$ kΩ) with the ideal lossless RC network sits at the oscillation boundary and settles near zero in simulation; practical Wien bridges use gain slightly above 3 plus AGC to stabilize amplitude
 
-**Phase-shift oscillator** (three RC stages, inverting op-amp):
-- Theoretical $f_0 = \sqrt{3}/(2\pi RC)$
-- Required op-amp gain: ≥ 8 (to overcome 1/8 attenuation)
+**Phase-shift oscillator** (three buffered RC stages, inverting op-amp):
+- Theoretical $f_0 = \sqrt{3}/(2\pi RC)$ for three isolated RC sections
+- Required op-amp gain: ≥ 8 (to overcome the 1/8 attenuation)
 - With $R = 10$ kΩ, $C = 10$ nF: $f_0 \approx 2757$ Hz theory
-- Measured: **~1163 Hz** — the op-amp's finite GBW adds phase lag, shifting the oscillation point lower
-- With `OPAMP` macromodel (gain 10⁶), gain is not a limiting factor; the phase-shift network determines $f_0$
+- Measured: **≈2676 Hz** (about 3% below theory, consistent with finite op-amp GBW and the buffered stage loading)
+- The unbuffered three-RC ladder has a different transfer function and oscillates lower (~1.16 kHz); the buffered topology is used here so the textbook $f_0$ and gain-8 derivation apply
 
 **Relaxation oscillator** (Schmitt trigger + RC from Lesson 34):
 - Frequency set by RC time constant and hysteresis thresholds
 - Output: square wave at op-amp output, triangle wave across capacitor
-- The `OPAMP` macromodel latches with positive feedback — does not oscillate as a relaxation oscillator (model limitation)
-- With a real op-amp: $R = 10$ kΩ, $C = 10$ nF, $V_{sat} = 11.4$ V, $V_{th} = 1.14$ V:
+- Corrected circuit oscillates at **≈12.82 kHz** (ideal formula ≈24.6 kHz; slew limiting reduces the actual frequency)
+- With $R = 10$ kΩ, $C = 10$ nF, $V_{sat} = 11.4$ V, $V_{th} = 1.14$ V:
   $f_{osc} \approx \frac{1}{2 \cdot 10\text{k} \cdot 10\text{n} \cdot \ln((11.4+1.14)/(11.4-1.14))} \approx 24.6$ kHz
 
 **Colpitts oscillator** (from Lesson 36):
@@ -3946,59 +4052,61 @@ $f_{osc} = \frac{1}{2 R C \ln\left(\frac{V_{sat} + V_{th}}{V_{sat} - V_{th}}\rig
 .include opamp.sub
 VCC vcc 0 DC 12
 VEE vee 0 DC -12
-R1 out nx 10k
-C1 nx inn 10n
-C2 nx 0 10n
-Rdiv1 out inp 20k
-Rdiv2 inp 0 10k
+R1 out n1 10k
+C1 n1 inp 10n
+R2 inp 0 10k
+C2 inp 0 10n
+RF out inn 22k
+RG inn 0 10k
 X1 inp inn out vcc vee OPAMP
 RL out 0 10k
+.ic v(out)=1 v(inp)=0.333 v(inn)=0.333
 .control
 tran 10u 20m
 setplot tran1
-wrdata l38_wien_tran.txt v(out) v(nx) v(inn) v(inp)
+wrdata l38_wien_tran.txt v(out) v(inp) v(inn)
 .endc
 .end
 ```
 
 ![Schematic — Lesson 38: Wien bridge oscillator](figures/lesson38-wien-bridge-oscillator.png)
 
-**Gain-setting for Wien bridge.** The divider $R_{div1}/R_{div2}$ sets the non-inverting input to $V_{out}/3$. For oscillation, the op-amp's closed-loop gain through the Wien network must be exactly 3. With $R_{div1} = 20$ kΩ, $R_{div2} = 10$ kΩ: $V_{inp} = V_{out} \cdot 10\text{k}/(20\text{k}+10\text{k}) = V_{out}/3$.
-
-Change $R_{div1}$ to 15 kΩ (gain = 2.5, oscillation dies) or 25 kΩ (gain = 3.5, oscillation grows until clipping) to demonstrate the Barkhausen criterion.
+**Gain-setting for Wien bridge.** The non-inverting gain is $1+R_f/R_g$; with $R_f=22$ kΩ and $R_g=10$ kΩ it is 3.2, slightly above the required 3. The RC network from `out` to `inp` is the Wien lead-lag network; the gain divider is in the inverting path. Change $R_f$ to 15 kΩ (gain 2.5, oscillation dies) or 25 kΩ (gain 3.5, grows until clipping) to demonstrate the Barkhausen criterion. The exact gain-3 case ($R_f=20$ kΩ) is marginal and settles to zero with an ideal lossless network; real oscillators add AGC.
 
 **Phase-shift oscillator (`l38_phase_shift.cir`):**
 
 ```ngspice
-* Lesson 38: Phase-shift oscillator - three RC stages + inverting op-amp
+* Lesson 38: Phase-shift oscillator - three buffered RC stages + inverting op-amp
 .include opamp.sub
 VCC vcc 0 DC 12
 VEE vee 0 DC -12
-* Three RC phase shift stages from output to inverting input
+* Three isolated RC phase-shift stages from output to inverting input
 R1 out n1 10k
 C1 n1 0 10n
-R2 n1 n2 10k
+E1 n1b 0 n1 0 1
+R2 n1b n2 10k
 C2 n2 0 10n
-R3 n2 inn 10k
-C3 inn 0 10n
-* Non-inverting input grounded
-Rg inp 0 1k
-* Feedback resistor sets gain
-Rf out inn 80k
-X1 inp inn out vcc vee OPAMP
+E2 n2b 0 n2 0 1
+R3 n2b n3 10k
+C3 n3 0 10n
+E3 n3b 0 n3 0 1
+* Inverting amplifier: gain = -RF/RIN = -10 (minimum needed is 8)
+RIN n3b inn 10k
+RF out inn 100k
+X1 0 inn out vcc vee OPAMP
 RL out 0 10k
-.ic v(out)=1 v(inn)=0
+.ic v(out)=1
 .control
 tran 10u 20m
 setplot tran1
-wrdata l38_phase_shift_tran.txt v(out) v(inn) v(n1) v(n2)
+wrdata l38_phase_shift_tran.txt v(out) v(inn) v(n1) v(n2) v(n3)
 .endc
 .end
 ```
 
 ![Schematic — Lesson 38: Phase-shift oscillator - three RC stages + inverting op-amp](figures/lesson38-phase-shift-oscillator-three-rc-stages-inverting-op-amp.png)
 
-**Relaxation oscillator attempt (`l34_relax_osc.cir`)** — see Lesson 34 circuit. The `OPAMP` macromodel latches with positive feedback; does not oscillate. This is a model limitation.
+**Relaxation oscillator (`l34_relax_osc.cir`)** — see Lesson 34 corrected circuit; it oscillates at ≈12.82 kHz.
 
 ---
 
@@ -4017,15 +4125,15 @@ Measure the oscillation frequency from the output waveform. Compare to theory ($
 
 | Quantity | Hand | Reference sim | Your sim |
 |---|---|---|---|
-| Wien bridge $f_0$ ($R=10\,\text{k}$, $C=10\,\text{n}$) | 1591.5 Hz | ~2632 Hz | |
-| Wien bridge gain for oscillation | 3.0 | 3.0 ($R_f=2R_g$) | |
-| Wien bridge output swing | ±11.5 V (rails) | ±11.4 V (with 10 kΩ load) | |
-| Phase-shift $f_0$ ($R=10\,\text{k}$, $C=10\,\text{n}$) | $\sqrt{3}/(2\pi RC) \approx 2757$ Hz | ~1163 Hz | |
+| Wien bridge $f_0$ ($R=10\,\text{k}$, $C=10\,\text{n}$) | 1591.5 Hz | ≈1551 Hz | |
+| Wien bridge gain for oscillation | 3.0 | 3.2 ($R_f=22$ kΩ, $R_g=10$ kΩ) | |
+| Wien bridge output swing | ±11.5 V (rails) | ±11.38 V (clipped) | |
+| Phase-shift $f_0$ ($R=10\,\text{k}$, $C=10\,\text{n}$) | $\sqrt{3}/(2\pi RC) \approx 2757$ Hz | ≈2676 Hz | |
 | Phase-shift required gain | ≥ 8 | — | |
 | Colpitts $f_0$ ($L=100\,\mu\text{H}$, $C=10\,\text{n}$) | 225.1 kHz | ~240 kHz | |
-| Relaxation oscillator ($R=10\,\text{k}$, $C=10\,\text{n}$, $V_{th}=1.14$ V) | ~24.6 kHz | Does not oscillate (model limit) | |
+| Relaxation oscillator ($R=10\,\text{k}$, $C=10\,\text{n}$, $V_{th}=1.14$ V) | ~24.6 kHz (ideal) | ≈12.82 kHz | |
 
-**What the table says.** Oscillators operate at the boundary of stability (loop gain = 1, phase = 0). The Wien bridge measured frequency (2632 Hz) differs from theory (1591.5 Hz) because the op-amp's finite bandwidth adds phase lag, moving the zero-phase-shift point to a higher frequency. The phase shift oscillator measured frequency (1163 Hz) is much lower than theory (2757 Hz) for the same reason. This is a key lesson: real oscillators rarely match ideal formulas exactly.
+**What the table says.** Oscillators operate at the boundary of stability (loop gain = 1, phase = 0). The Wien bridge oscillates at ≈1551 Hz vs theory 1591.5 Hz, and the buffered phase-shift oscillator at ≈2676 Hz vs 2757 Hz; both are within a few percent. The earlier 2632 Hz/1163 Hz values came from the miswired Wien bridge and the unbuffered ladder topology, not from a fundamental op-amp limitation.
 
 ---
 
@@ -4037,7 +4145,7 @@ Measure the oscillation frequency from the output waveform. Compare to theory ($
 
 **Problem 3.** A phase-shift oscillator uses three RC stages with $R = 10$ kΩ, $C = 10$ nF. What is the oscillation frequency? *Check:* $f_0 = \sqrt{3}/(2\pi \cdot 10\text{k} \cdot 10\text{n}) \approx 2757$ Hz. Required op-amp gain ≥ 8.
 
-**Problem 4.** Calculate the relaxation oscillator frequency for $R = 10$ kΩ, $C = 10$ nF, $V_{sat} = 11.4$ V, $V_{th} = 1.14$ V. *Check:* $f_{osc} \approx \frac{1}{2 \cdot 10\text{k} \cdot 10\text{n} \cdot \ln((11.4+1.14)/(11.4-1.14))} \approx 24.6$ kHz. Explain why the `OPAMP` macromodel cannot produce this oscillation.
+**Problem 4.** Calculate the relaxation oscillator frequency for $R = 10$ kΩ, $C = 10$ nF, $V_{sat} = 11.4$ V, $V_{th} = 1.14$ V. *Check:* $f_{osc} \approx \frac{1}{2 \cdot 10\text{k} \cdot 10\text{n} \cdot \ln((11.4+1.14)/(11.4-1.14))} \approx 24.6$ kHz. The corrected ngspice circuit gives ≈12.82 kHz because slew limiting slows the transitions.
 
 **Problem 5.** A Wien bridge oscillator with $R = 10$ kΩ, $C = 10$ nF has $R_f = 15$ kΩ, $R_g = 10$ kΩ (gain = 2.5 < 3). What happens? *Check:* loop gain $|A\beta| = 2.5 \cdot (1/3) = 0.833 < 1$, so oscillation decays to zero.
 
@@ -4051,10 +4159,9 @@ Measure the oscillation frequency from the output waveform. Compare to theory ($
 
 ### Errata for Lesson 38
 
-- **The Wien bridge measured frequency (~2632 Hz) is ~65% above theory (1591.5 Hz).** This is caused by the op-amp's finite gain-bandwidth adding phase lag, which moves the zero-phase-shift point to a higher frequency. This is a real effect, not a simulation error.
-- **The phase-shift oscillator measured frequency (~1163 Hz) is ~58% below theory (2757 Hz).** Same cause: op-amp finite GBW adds phase lag, moving the zero-phase-shift point lower.
-- **Without AGC, the Wien bridge output hits the rails.** With gain set exactly to 3, any noise or component tolerance causes amplitude growth (clipping) or decay. A real Wien bridge needs automatic gain control (e.g., a lamp or JFET in the feedback path) to stabilize amplitude.
-- **The `OPAMP` macromodel does not oscillate as a relaxation oscillator.** Its internal behavioral sources latch with positive feedback. Use a real op-amp or discrete transistors for relaxation oscillator experiments.
+- **Wien bridge wiring and frequency:** the earlier netlist swapped the RC network and gain divider (RC on the inverting input). The corrected standard topology uses the RC network to the non-inverting input and the gain divider in the inverting path; with 22 kΩ/10 kΩ it oscillates at ≈1551 Hz (theory 1591.5 Hz), and with exact gain 3 (20 kΩ/10 kΩ) it settles near zero.
+- **Phase-shift topology and frequency:** the buffered three-RC topology gives ≈2676 Hz vs theory 2757 Hz. The earlier ~1163 Hz figure came from an unbuffered loaded ladder whose transfer function does not match the three-isolated-section derivation.
+- **Relaxation oscillator:** the corrected Lesson 34 topology oscillates at ≈12.82 kHz; the op-amp macromodel does not latch with the internal-node clamp.
 
 ---
 
@@ -4115,15 +4222,15 @@ The main checks:
 | 33 | SK BP $Q=5$ peak | 13.097 (22.34 dB) @ 2.21 kHz, $Q=5.00$ |
 | 33 | MFB $f_0=1\,\text{kHz}, Q=5$ peak | 1.001 (0.008 dB) @ 996.7 Hz, $Q=5.04$ |
 | 33 | MFB $f_0=100\,\text{kHz}$ (finite GBW) | 70.5 kHz, $Q=6.98$ |
-| 34 | Comparator switching threshold (ref = 0.5 V) | ~0.51 V |
+| 34 | Comparator switching threshold (ref = 0.5 V) | 0.501 V |
 | 34 | Comparator output high / low (10 kΩ load) | +11.414 V / −11.414 V |
 | 34 | Schmitt trigger upper threshold | ~+1.14 V |
 | 34 | Schmitt trigger lower threshold | ~−1.14 V |
-| 34 | Schmitt trigger hysteresis width | ~2.24 V |
+| 34 | Schmitt trigger hysteresis width | ~2.28 V (+1.139 / −1.141 V) |
 | 34 | Offset-induced threshold shift (ref = 0) | ~+1 mV |
-| 34 | Window comparator upper threshold | ~+0.51 V |
-| 34 | Window comparator lower threshold | ~−0.51 V |
-| 34 | Relaxation oscillator frequency | Does not oscillate (model limit) |
+| 34 | Window comparator upper threshold | ~+0.501 V |
+| 34 | Window comparator lower threshold | ~−0.501 V |
+| 34 | Relaxation oscillator frequency | ≈12.82 kHz |
 | 35 | Charge pump current | 10 µA |
 | 35 | Loop filter time constant ($R=10\,\text{k}$, $C=100\,\text{n}$) | 1 ms |
 | 35 | VCO frequency, C = 5 nF | ~352 kHz |
@@ -4131,14 +4238,14 @@ The main checks:
 | 35 | VCO frequency, C = 25 nF | ~147 kHz |
 | 36 | Colpitts $f_0$ ($L=100\,\mu\text{H}$, $C=10\,\text{n}$) | ~240 kHz (theory 225 kHz) |
 | 37 | Non-inverting amp gain 10 DC | 9.9998 |
-| 37 | Non-inverting amp −3 dB bandwidth | ~55 kHz (interp.) |
+| 37 | Non-inverting amp −3 dB bandwidth | 103.3 kHz (interp.) |
 | 37 | Inverting amp gain −10 DC | −9.9999 |
-| 37 | Inverting amp −3 dB bandwidth | ~95.5 kHz (interp.) |
+| 37 | Inverting amp −3 dB bandwidth | 93.5 kHz (interp.) |
 | 37 | Loop gain at DC | ~10⁵ (100 dB) |
-| 37 | Loop gain unity frequency | ~910 kHz |
-| 37 | Phase margin | ~65.5° |
-| 38 | Wien bridge $f_0$ ($R=10\,\text{k}$, $C=10\,\text{n}$) | ~2632 Hz (theory 1591.5 Hz) |
-| 38 | Phase-shift $f_0$ ($R=10\,\text{k}$, $C=10\,\text{n}$) | ~1163 Hz (theory 2757 Hz) |
+| 37 | Loop gain unity frequency (gain-10 loop) | ≈99 kHz |
+| 37 | Phase margin (gain-10 loop) | ≈87.7° |
+| 38 | Wien bridge $f_0$ ($R=10\,\text{k}$, $C=10\,\text{n}$) | ≈1551 Hz (theory 1591.5 Hz) |
+| 38 | Phase-shift $f_0$ ($R=10\,\text{k}$, $C=10\,\text{n}$) | ≈2676 Hz (theory 2757 Hz) |
 
 ---
 
@@ -4177,13 +4284,18 @@ This is the complete 26–38 batch. The errata list is deliberately kept with th
 - **Lesson 31 — difference-amplifier CMRR.** With perfectly matched resistors the measured 179.33 dB is a macromodel artifact (the model has infinite CMRR); a real difference amplifier is capped by the op-amp's own CMRR (~96 dB). Resistor mismatch is what sets real-world CMRR: 1% in one resistor → ~60.8 dB; worst-case four-resistor mismatch → 48.63 dB.
 - **Lesson 32 — pure integrator AC is not a valid closed-loop measurement.** With no DC feedback the op-amp sits at a rail (it reaches +11.414 V in 1.14 s with the 1 mV offset), so use the transient for the integrator and the lossy integrator's AC for a valid frequency response.
 - **Lesson 33 — finite gain-bandwidth.** The hand filter formulas assume infinite op-amp gain at $f_0$; with UGF = 910 kHz, keep $f_0 \lesssim 90\,\text{kHz}$. At $f_0=100\,\text{kHz}$ the MFB peak moves to 70.5 kHz and $Q$ rises to 6.98 — this is the finite gain-bandwidth requirement, not a simulation error.
-- **Lesson 34 — Schmitt trigger hysteresis.** The measured hysteresis (2.24 V) is far below the ideal calculation (20.7 V) because the op-amp's 75 Ω output resistance loads the feedback network. The effective feedback factor is much lower than $R_f/(R_1+R_f)$.
-- **Lesson 34 — relaxation oscillator.** The `OPAMP` macromodel does not oscillate as a relaxation oscillator. The behavioral model latches with positive feedback in transient. Do not attempt to build a relaxation oscillator with this model — use a real op-amp instead.
-- **Lesson 35 — VCO tuning.** The Colpitts oscillator demonstrates VCO tuning by changing capacitance (5 nF → 352 kHz, 25 nF → 147 kHz). A real VCO uses a varactor diode for continuous voltage control; the lesson model library does not include a varactor model.
-- **Lesson 36 — Colpitts frequency discrepancy.** Measured (~240 kHz) is ~6% above theory (225 kHz) due to transistor parasitic capacitances ($C_{je}$, $C_{jc}$) and finite transistor gain.
-- **Lesson 37 — bandwidth estimate.** Simple UGF/noise-gain estimate (91 kHz) overestimates measured bandwidth (55 kHz) because the op-amp's second pole reduces loop gain at high frequency.
-- **Lesson 38 — Wien bridge frequency.** Measured (~2632 Hz) is ~65% above theory (1591.5 Hz) because the op-amp's finite GBW adds phase lag, moving the zero-phase-shift point higher.
-- **Lesson 38 — phase-shift frequency.** Measured (~1163 Hz) is ~58% below theory (2757 Hz) for the same reason: op-amp finite GBW shifts the oscillation point lower.
+- **Lesson 34 — Schmitt trigger hysteresis.** Correct thresholds are ±1.14 V (width 2.28 V) from $V_{th}=\pm V_{sat}R_1/R_f$; the earlier 20.7 V/2.24 V output-resistance explanation was wrong.
+- **Lesson 34 — relaxation oscillator.** The original netlist was miswired; the corrected topology oscillates at ≈12.82 kHz, and the OPAMP model includes an internal-node clamp to prevent latch-up.
+- **Lesson 35 — PLL loop parameters.** With the tabulated values, the printed formulas give $f_n\approx0.64$ Hz and $\zeta\approx0.002$, not 20 Hz/0.63; the capture-time expression gives ≈12.6 s even with the inconsistent 126 rad/s/0.63 pair, not 4 ms.
+- **Lesson 35 — VCO tuning.** The Colpitts oscillator demonstrates VCO tuning by changing capacitance (5 nF → 352 kHz, 10 nF → 240 kHz, 25 nF → 147 kHz). A real VCO uses a varactor diode for continuous voltage control; the lesson model library does not include a varactor model.
+- **Lesson 36 — Colpitts frequency discrepancy.** Measured (~240 kHz) is ~6% above theory (225 kHz) due to active-device loading and feedback phase, not pF-level junction capacitance (no-parasitic test ≈244 kHz).
+- **Lesson 37 — bandwidth and loop gain.** Correct closed-loop −3 dB bandwidths are 103.3 kHz (non-inverting) and 93.5 kHz (inverting); the gain-10 loop crosses unity near 99 kHz with ≈87.7° PM. The earlier 55 kHz/95.5 kHz and 910 kHz/65.5° values confused the closed-loop response with the open-loop UGF.
+- **Lesson 38 — Wien bridge.** The corrected standard topology with 22 kΩ/10 kΩ oscillates at ≈1551 Hz (theory 1591.5 Hz); exact gain 3 settles near zero.
+- **Lesson 38 — phase-shift oscillator.** The buffered three-RC topology gives ≈2676 Hz (theory 2757 Hz); the earlier ~1163 Hz figure was the unbuffered ladder topology.
+- **Lesson 39 — mixer arithmetic.** Diode current at 0.5 V is ≈2.5 µA (not 4.8 µA); RF current 10 mV/50 Ω = 200 µA (not 10 µA); Gilbert differential current is 96.5 µA at 1 mA tail (or 965 µA if 193 mS is used, not 0.965 µA). The diode-ring and Gilbert netlists were repaired with ideal baluns/balanced drive.
+- **Lesson 40 — LNA numbers.** 100 MHz gain is 8.47 (18.56 dB); 7.67 is the 1 MHz gain. Bias current is ≈3.3 mA; CE bypasses RE at RF. Rc=1 kΩ gives 12.82 (22.2 dB) at 100 MHz and peak 18.05 (25.1 dB); bandwidth is 251 MHz relative to 1 MHz or 173.8 MHz relative to peak.
+- **Lesson 41 — AM modulator/detector.** The transistor modulator base wiring was repaired; the envelope detector uses 10 nF/10 kΩ (RC=100 µs), giving 0–0.827 V output with 0.409 V at 1 kHz and 0.039 V ripple at 2 kHz. Raw control characters in the math text were also restored.
+- **Lesson 42 — superhet chain.** The chain now includes the LC IF filter, two 20 dB IF stages, and an envelope detector; IF is ≈27.9 mV peak, IF2 ≈2.78 V, detector 0–2.09 V with 0.895 V at 1 kHz. The 51.7 dB/3.6 dB NF figures are hand estimates; Problem 2 Friis gives ≈3.40 dB, not 3.2 dB.
 
 ---
 
@@ -4258,14 +4370,14 @@ With $K = 10$ and $V_{LO,pk} = 0.5$ V: $G_c = \frac{10 \cdot 0.5}{2} = 2.5$ (7.9
 - Sum frequency: 20.457 MHz
 
 **Diode ring mixer** (`l39_diode_ring`): Four 1N4148 diodes in a ring, RF at 10 MHz, LO at 10.457 MHz with 0.7 V peak drive.
-- LO swing of 0.5 V peak across each diode pair provides approximately $I_{LO} \approx I_S e^{V_{LO}/V_T} = 10^{-14} e^{0.5/0.02585} \approx 10^{-14} \cdot 4.8 \times 10^8 \approx 4.8\,\mu$A per diode pair.
-- RF current of 10 mV peak across 50 Ω is 0.2 mA peak. Since $I_{LO} \approx I_{RF}$, switching is marginal — increase LO drive for cleaner switching.
+- With 0.5 V peak across a diode, $I_D \approx I_S e^{V_D/V_T} = 10^{-14} e^{0.5/0.02585} \approx 10^{-14}\cdot2.5\times10^8 \approx 2.5\,\mu$A (not 4.8 µA).
+- RF current of 10 mV peak across 50 Ω is $10\text{mV}/50\Omega=200\,\mu$A peak (not 10 µA). With only ~2.5 µA of diode bias, the ring is not fully switched; the corrected netlist uses ideal baluns and a 0.7 V LO to demonstrate the switching action, giving an IF component of ≈4 mV from a 10 mV RF input.
 - LO leakage at IF port due to imbalance; practical circuits use baluns for balance
 - IF output present but LO/RF feedthrough significant without perfect balance
 
 **Gilbert cell** (`l39_gilbert.cir`): R1 = R2 = 1 kΩ, RF = 5 mV peak at 10 MHz, LO = 0.25 V peak per side at 10.457 MHz, tail current 1 mA.
-- Tail current of 1 mA splits between Q1/Q2 and Q3/Q4. With 5 mV RF input, the differential current is approximately $g_m V_{RF} = 193\text{m} \cdot 5\text{m} = 0.965\,\mu$A, which is much less than the 1 mA tail current — the transistors never saturate, so operation is in the linear region, not switching.
-- For switching operation, increase RF amplitude or reduce tail current so that $g_m V_{RF} \approx I_{tail}/2$.
+- Tail current of 1 mA splits between Q1/Q2 (0.5 mA each), so $g_m\approx I_C/V_T=0.5\text{m}/25.85\text{m}\approx19.3$ mS per device. With a 5 mV differential RF input, the differential current is approximately $g_m V_{RF}=19.3\text{m}\cdot5\text{m}=96.5\,\mu$A (if one mistakenly used 193 mS, $193\text{m}\cdot5\text{m}=965\,\mu$A, not 0.965 µA). This is much less than the 1 mA tail current — the RF pair is in its linear region, while the LO pair switches the tail current.
+- For full current switching, increase RF amplitude or reduce tail current so that $g_m V_{RF}\approx I_{tail}/2$.
 
 ---
 
@@ -4299,27 +4411,25 @@ wrdata l39_ideal_tran.txt v(out) v(rf_in) v(lo_in)
 **Diode ring mixer** (`l39_diode_ring.cir`):
 
 ```ngspice
-* Lesson 39: Diode ring mixer
+* Lesson 39: Diode ring mixer with ideal baluns
 .model DAB D(Is=1e-14 N=1)
 VRF rf_in 0 SIN(0 10m 10meg)
 VLO lo_in 0 SIN(0 0.7 10.457meg)
-D1 n1 n3 DAB
-D2 n3 n2 DAB
-D3 n2 n4 DAB
+* LO balun: differential drive n2 - n4 = 2*lo_in, center tap ground
+Elo1 n2 0 lo_in 0 1
+Elo2 n4 0 lo_in 0 -1
+* RF balun: differential drive n1 - n3 = 2*rf_in, center tap ct_rf = IF output
+Erf1 n1 ct_rf rf_in 0 1
+Erf2 n3 ct_rf rf_in 0 -1
+D1 n1 n2 DAB
+D2 n2 n3 DAB
+D3 n3 n4 DAB
 D4 n4 n1 DAB
-R1 rf_in n1 50
-R2 rf_in n2 50
-R3 lo_in n3 50
-R4 lo_in n4 50
-R5 n1 0 100
-R6 n2 0 100
-RL if_out 0 1k
-Ri1 n1 if_out 1k
-Ri2 n2 if_out 1k
+RL ct_rf 0 1k
 .control
-tran 1n 200u
+tran 10n 1m
 setplot tran1
-wrdata l39_ring_tran.txt v(if_out) v(rf_in) v(lo_in)
+wrdata l39_ring_tran.txt v(ct_rf) v(rf_in) v(lo_in)
 .endc
 .end
 ```
@@ -4332,21 +4442,27 @@ wrdata l39_ring_tran.txt v(if_out) v(rf_in) v(lo_in)
 * Lesson 39: Gilbert cell mixer
 .model QN3904 NPN(Is=1e-14 Bf=100 Vaf=100 Rb=10 Rc=1 Cje=8p Mje=0 Cjc=4p Mjc=0 Tf=300p)
 VCC vcc 0 DC 5
-VRF rf_in 0 SIN(0 5m 10meg)
-VLOP lo_p 0 SIN(0 0.25 10.457meg)
-VLOM lo_m 0 SIN(0 -0.25 10.457meg)
-ITAIL tail 0 1m
-Q1 rf_in n1 0 QN3904
-Q2 n3 lo_in 0 QN3904
-Q3 n1 tail lo_p 0 QN3904
-Q4 tail n2 lo_m 0 QN3904
-R1 n1 vcc 1k
-R2 n2 vcc 1k
-RL1 if_out 0 1k
+VRF1 rf_p 0 SIN(1.5 2.5m 10meg)
+VRF2 rf_n 0 SIN(1.5 2.5m 10meg 0 0 180)
+VLO1 lo_p 0 SIN(3.0 0.25 10.457meg)
+VLO2 lo_n 0 SIN(3.0 0.25 10.457meg 0 0 180)
+ITAIL tail 0 DC 1m
+Q1 c1 rf_p tail QN3904
+Q2 c2 rf_n tail QN3904
+Q3 out_p lo_p c1 QN3904
+Q4 out_n lo_n c1 QN3904
+Q5 out_n lo_p c2 QN3904
+Q6 out_p lo_n c2 QN3904
+RL1 vcc out_p 1k
+RL2 vcc out_n 1k
+BIF if_out 0 V = v(out_p)-v(out_n)
+RIF if_out 0 1Meg
 .control
-tran 1n 200u
+op
+print v(c1) v(c2) v(out_p) v(out_n) v(tail) v(rf_p) v(lo_p)
+tran 10n 1m
 setplot tran1
-wrdata l39_gilbert_tran.txt v(if_out) v(rf_in) v(lo_in)
+wrdata l39_gilbert_tran.txt v(if_out) v(rf_p) v(rf_n) v(lo_p)
 .endc
 .end
 ```
@@ -4374,10 +4490,10 @@ Export `v(out)` or `v(if_out)` and compute the FFT. Identify peaks at $f_{RF}$, 
 | Ideal mixer IF frequency | $10.457 - 10 = 457$ kHz | 457 kHz | |
 | Ideal mixer IF amplitude | 25 mV peak | ~25 mV | |
 | Ideal mixer conversion gain | 2.5 (7.96 dB) | 2.5 | |
-| Diode ring IF output | LO/RF suppressed | LO/RF leak (balance dependent) | |
-| Gilbert cell conversion gain | ~2–4 (6–12 dB) | topology dependent | |
-| Diode ring LO leakage | Should be < IF amplitude | LO feedthrough visible | |
-| Gilbert cell LO/RF isolation | Better than diode ring | Depends on layout matching | |
+| Diode ring IF output | LO/RF suppressed | ≈4 mV IF from 10 mV RF (ideal baluns) | |
+| Gilbert cell conversion gain | ~2–4 (6–12 dB) | IF ≈59 mV peak at 457 kHz | |
+| Diode ring LO leakage | Should be < IF amplitude | reduced by ideal balanced drive | |
+| Gilbert cell LO/RF isolation | Better than diode ring | balanced output, LO/RF feedthrough reduced | |
 
 **What the table says.** The ideal multiplier produces clean sum and difference frequencies with predictable conversion gain. Real mixers (diode ring, Gilbert cell) have LO/RF leakage and lower conversion gain due to non-idealities. Balance is critical for good LO/RF rejection.
 
@@ -4393,9 +4509,9 @@ Export `v(out)` or `v(if_out)` and compute the FFT. Identify peaks at $f_{RF}$, 
 
 **Problem 4.** A Gilbert cell mixer has $K = 20$ (V/V²), LO drive of 0.4 V peak. What is the conversion gain? *Check:* $G_c = \frac{20 \cdot 0.4}{2} = 4$ (12 dB).
 
-**Problem 5.** A diode ring mixer has LO drive of 1 V pk-pk and RF input of 10 mV pk. If each diode has $I_S = 10^{-14}$ A and $n = 1$, estimate the commutating current $I_{LO}$ through each diode during switching and whether the diodes are fully switched. *Check:* With $V_{LO} = 0.5$ V peak across each diode pair, the diode current during switching is approximately $I_{LO} \approx I_S e^{V_{LO}/V_T} = 10^{-14} e^{0.5/0.02585} \approx 10^{-14} \cdot 4.8 \times 10^8 \approx 4.8\,\mu$A per diode pair. For full switching, $I_{LO} \gg I_{RF}$, which is satisfied ($4.8\,\mu$A vs $10\,\mu$A peak RF — marginal but functional).
+**Problem 5.** A diode ring mixer has LO drive of 1 V pk-pk and RF input of 10 mV pk. If each diode has $I_S = 10^{-14}$ A and $n = 1$, estimate the commutating current $I_{LO}$ through each diode during switching and whether the diodes are fully switched. *Check:* With $V_{LO} = 0.5$ V peak across a diode, $I_D \approx I_S e^{V_{LO}/V_T}=10^{-14}e^{0.5/0.02585}\approx2.5\,\mu$A. The RF current is $10\text{mV}/50\Omega=200\,\mu$A, so $I_{LO}\ll I_{RF}$ — this simplified calculation says the diodes are not fully switched at 0.5 V peak; increase LO drive or use a lower-drop/biased ring.
 
-**Problem 6.** A Gilbert cell mixer has tail current $I_{tail} = 1$ mA and RF input of 5 mV peak. What is the peak differential output current? *Check:* $g_m = I_C/V_T = 0.5\text{m}/25.85\text{m} = 19.3$ mS per transistor. Differential output current = $g_m V_{RF} = 19.3\text{m} \cdot 5\text{m} = 96.5\,\mu$A peak. Since $I_{tail}/2 = 500\,\mu$A, the transistors never saturate, so operation is in the linear region, not switching.
+**Problem 6.** A Gilbert cell mixer has tail current $I_{tail} = 1$ mA and RF input of 5 mV peak. What is the peak differential output current? *Check:* $g_m = I_C/V_T = 0.5\text{m}/25.85\text{m} = 19.3$ mS per transistor. Differential output current = $g_m V_{RF} = 19.3\text{m} \cdot 5\text{m} = 96.5\,\mu$A peak. Since $I_{tail}/2 = 500\,\mu$A, the RF pair stays in its linear region while the LO pair switches.
 
 > **Trap to avoid:** A single-ended mixer has poor LO-to-RF and LO-to-IF isolation. The LO can leak through to the RF port (antenna) or IF port, causing interference. Use double-balanced mixers (diode ring or Gilbert cell) for good port isolation.
 
@@ -4448,13 +4564,15 @@ Key specifications:
 
 **Noise figure:** For a common-emitter LNA with source degeneration resistor $R_E$:
 
-$NF pprox 1 + rac{R_E + r_e}{R_S} + rac{\gamma}{g_m R_S}$
+$NF \approx 1 + 
+rac{R_E + r_e}{R_S} + 
+rac{\gamma}{g_m R_S}$
 
-where $R_S = 50\,\Omega$ (source resistance), $r_e = V_T/I_C$ (emitter intrinsic resistance), $g_m = I_C/V_T$ (transconductance), and $\gamma pprox 1$–2 (excess noise factor).
+where $R_S = 50\,\Omega$ (source resistance), $r_e = V_T/I_C$ (emitter intrinsic resistance), $g_m = I_C/V_T$ (transconductance), and $\gamma \approx 1$–2 (excess noise factor).
 
 The first term ($1$) is the ideal noiseless amplifier. The second term is the noise added by $R_E$ and $r_e$ referred to the source. The third term is the excess noise of the transistor itself.
 
-**Trade-off:** Increasing $R_E$ improves input matching ($R_{in} pprox R_E + 1/g_m$) but increases noise figure. Increasing $I_C$ (increasing $g_m$) reduces $1/g_m$ and thus reduces the noise contribution from $r_e$, but increases power consumption.
+**Trade-off:** Increasing $R_E$ improves input matching ($R_{in} \approx R_E + 1/g_m$) but increases noise figure. Increasing $I_C$ (increasing $g_m$) reduces $1/g_m$ and thus reduces the noise contribution from $r_e$, but increases power consumption.
 
 ---
 
@@ -4466,11 +4584,11 @@ $A_v = -g_m (R_C \parallel R_L)$
 
 With $I_C = 5$ mA, $V_T = 25.85$ mV:
 
-$g_m = I_C/V_T = 5	ext{m}/25.85	ext{m} = 193\,	ext{mS}$
+$g_m = I_C/V_T = 5\text{m}/25.85\text{m} = 193\,\text{mS}$
 
-$R_C = 220\,\Omega$, $R_L = 10\,	ext{k}\Omega$:
+$R_C = 220\,\Omega$, $R_L = 10\,\text{k}\Omega$:
 
-$A_v = -193	ext{m} \cdot (220 \parallel 10	ext{k}) = -193	ext{m} \cdot 215.4 = -41.6$
+$A_v = -193\text{m} \cdot (220 \parallel 10\text{k}) = -193\text{m} \cdot 215.4 = -41.6$
 
 $|A_v| = 41.6$ (32.4 dB)
 
@@ -4478,11 +4596,14 @@ This is too much gain for a single stage with a 220 Ω collector resistor. In pr
 
 **Common-emitter gain with source degeneration:**
 
-$A_v = -rac{R_C \parallel R_L}{R_E + 1/g_m}$
+$A_v = -
+rac{R_C \parallel R_L}{R_E + 1/g_m}$
 
 With $R_E = 200\,\Omega$ and $1/g_m = 5.18\,\Omega$:
 
-$A_v = -rac{215.4}{200 + 5.18} = -rac{215.4}{205.18} = -1.05$
+$A_v = -
+rac{215.4}{200 + 5.18} = -
+rac{215.4}{205.18} = -1.05$
 
 That's only 0.4 dB, which seems too low. The issue is that with $R_E = 200\,\Omega$ and $1/g_m = 5.18\,\Omega$, most of the gain is lost across $R_E$.
 
@@ -4490,31 +4611,40 @@ For an LNA, we typically use an **inductor** for source degeneration (provides A
 
 Let me recalculate with $R_E = 50\,\Omega$:
 
-$A_v = -rac{215.4}{50 + 5.18} = -rac{215.4}{55.18} = -3.9$ (11.8 dB)
+$A_v = -
+rac{215.4}{50 + 5.18} = -
+rac{215.4}{55.18} = -3.9$ (11.8 dB)
 
-Or with inductive degeneration where $R_E pprox 0$ at RF:
+Or with inductive degeneration where $R_E \approx 0$ at RF:
 
-$A_v = -g_m (R_C \parallel R_L) = -193	ext{m} \cdot 215.4 = -41.6$ (32.4 dB)
+$A_v = -g_m (R_C \parallel R_L) = -193\text{m} \cdot 215.4 = -41.6$ (32.4 dB)
 
 But this doesn't provide input matching. For input matching with source degeneration:
 
-$Z_{in} = R_E + rac{1}{g_m} + j\omega L_E$
+$Z_{in} = R_E + 
+rac{1}{g_m} + j\omega L_E$
 
 For $Z_{in} = 50\,\Omega$:
 
-$R_E + rac{1}{g_m} = 50\,\Omega$
+$R_E + 
+rac{1}{g_m} = 50\,\Omega$
 
-With $1/g_m = 5.18\,\Omega$: $R_E = 44.8\,\Omega pprox 47\,\Omega$
+With $1/g_m = 5.18\,\Omega$: $R_E = 44.8\,\Omega \approx 47\,\Omega$
 
 Then:
 
-$A_v = -rac{R_C \parallel R_L}{R_E + 1/g_m} = -rac{215.4}{47 + 5.18} = -rac{215.4}{52.18} = -4.13$ (12.3 dB)
+$A_v = -
+rac{R_C \parallel R_L}{R_E + 1/g_m} = -
+rac{215.4}{47 + 5.18} = -
+rac{215.4}{52.18} = -4.13$ (12.3 dB)
 
 This is more realistic for an LNA with input matching.
 
 **Noise figure:**
 
-$NF pprox 1 + rac{R_E + r_e}{R_S} = 1 + rac{47 + 5.18}{50} = 1 + 1.04 = 2.04$ (3.1 dB)
+$NF \approx 1 + 
+rac{R_E + r_e}{R_S} = 1 + 
+rac{47 + 5.18}{50} = 1 + 1.04 = 2.04$ (3.1 dB)
 
 This is reasonable for a discrete transistor LNA.
 
@@ -4522,11 +4652,11 @@ This is reasonable for a discrete transistor LNA.
 
 ### 3. Worked numerical example
 
-**Common-emitter LNA** (`l40_lna`): $R_C = 220\,\Omega$, $R_E = 200\,\Omega$, $I_C pprox 5$ mA.
-- Measured gain at 100 MHz: **7.67 (17.7 dB)**
+**Common-emitter LNA** (`l40_lna`): $R_C = 220\,\Omega$, $R_E = 200\,\Omega$ (bypassed by $C_E=100$ nF at RF), $I_C \approx 3.3$ mA from the supply-current printout.
+- Measured gain at 1 MHz: **7.67 (17.7 dB)**; at 100 MHz: **8.47 (18.56 dB)**
 - Measured gain at 200 MHz: **6.30 (16.0 dB)**
 - Measured gain at 500 MHz: **3.01 (9.6 dB)**
-- −3 dB bandwidth: **251 MHz**
+- −3 dB bandwidth: **251 MHz** relative to the 1 MHz value, or **173.8 MHz** relative to the peak (≈9.8 at 11.5 MHz)
 - DC bias: $V_{out} = 4.27$ V, $V_B = 1.26$ V, $V_E = 0.58$ V
 
 **Designing for gain = 15 dB at 100 MHz:**
@@ -4537,11 +4667,11 @@ $A_v = R_C / (R_E + 1/g_m)$
 
 With $I_C = 5$ mA, $1/g_m = 5.18\,\Omega$, $R_E = 47\,\Omega$:
 
-$R_C = 5.62 \cdot 52.18 = 293\,\Omega pprox 330\,\Omega$
+$R_C = 5.62 \cdot 52.18 = 293\,\Omega \approx 330\,\Omega$
 
 Then $A_v = -330/52.18 = -6.33$ (16.0 dB)
 
-Noise figure: $NF = 1 + (47 + 5.18)/50 = 2.04$ (3.1 dB)
+Noise figure: the simple hand estimate $NF \approx 1 + (47 + 5.18)/50 = 2.04$ (3.1 dB) omits the collector shot-noise term $\gamma/(g_m R_S)$; including a typical $\gamma\approx1$ adds about 0.04 to F. The simulation uses noiseless device models, so treat ~3 dB as an estimate, not a simulated result.
 
 ---
 
@@ -4580,7 +4710,7 @@ wrdata l40_lna_ac.txt v(out) v(rf_in)
 
 ![Schematic — Lesson 40: LNA - common-emitter amplifier](figures/lesson40-lna-common-emitter-amplifier.png)
 
-**LNA with smaller feedback resistor** (`l40_lna_gain.cir`): Higher gain with $R_C = 1\,	ext{k}\Omega$
+**LNA with smaller feedback resistor** (`l40_lna_gain.cir`): Higher gain with $R_C = 1\,\text{k}\Omega$
 
 ```ngspice
 * Lesson 40: LNA - higher gain
@@ -4624,26 +4754,27 @@ Measure gain from the AC sweep ($v(out)/v(rf\_in)$ at low frequency). Find the �
 
 | Quantity | Hand | Reference sim | Your sim |
 |---|---|---|---|
-| LNA gain at 100 MHz | ~4–8 (12–18 dB) | 7.67 (17.7 dB) | |
+| LNA gain at 100 MHz | ~4–8 (12–18 dB) | 8.47 (18.56 dB) | |
+| LNA gain at 1 MHz | — | 7.67 (17.7 dB) | |
 | LNA gain at 200 MHz | lower | 6.30 (16.0 dB) | |
 | LNA gain at 500 MHz | lower | 3.01 (9.6 dB) | |
-| −3 dB bandwidth | ~200–300 MHz | 251 MHz | |
-| Noise figure | ~2–4 dB | ~3 dB (estimated) | |
-| LNA gain with $R_C = 1\,	ext{k}\Omega$ | higher | ~12–14 dB | |
+| −3 dB bandwidth | ~200–300 MHz | 251 MHz (rel. 1 MHz), 173.8 MHz (rel. peak) | |
+| Noise figure | ~2–4 dB | ~3 dB (hand estimate; models noiseless) | |
+| LNA gain with $R_C = 1\,\text{k}\Omega$ | higher | 12.82 (22.2 dB) at 100 MHz; peak 18.05 (25.1 dB) at 6 MHz | |
 
-**What the table says.** The common-emitter LNA with source degeneration provides moderate gain (10–18 dB) with good bandwidth. The gain rolls off at high frequency due to transistor capacitances ($C_\pi$, $C_\mu$). Source degeneration provides input matching and stability at the cost of some gain.
+**What the table says.** The common-emitter LNA provides about 18.6 dB at 100 MHz; the 7.67 (17.7 dB) value is the 1 MHz gain. The emitter resistor is bypassed by $C_E=100$ nF, so it sets DC bias but does not degenerate the RF signal; at 100 MHz the transistor's internal $r_e$ and high-frequency parasitics set the gain. With $R_C=1$ kΩ the 100 MHz gain is 12.82 (22.2 dB) and the peak is 18.05 (25.1 dB) near 6 MHz. The noise figure is only a hand estimate because the ngspice BJT model is noiseless.
 
 ---
 
 ### 7. Numericals
 
-**Problem 1.** Design an LNA for 100 MHz with gain ≥ 15 dB and input matched to 50 Ω. Choose $R_C$, $R_E$, bias current. *Check:* With $I_C = 5$ mA, $g_m = 193$ mS, $1/g_m = 5.18\,\Omega$. For $R_{in} = 50\,\Omega$: $R_E = 50 - 5.18 = 44.8\,\Omega pprox 47\,\Omega$. Gain: $A_v = -R_C/(R_E + 1/g_m) = -R_C/52.18$. For gain of 6 (15.6 dB): $R_C = 313\,\Omega$. Use 330 Ω.
+**Problem 1.** Design an LNA for 100 MHz with gain ≥ 15 dB and input matched to 50 Ω. Choose $R_C$, $R_E$, bias current. *Check:* With $I_C = 5$ mA, $g_m = 193$ mS, $1/g_m = 5.18\,\Omega$. For $R_{in} = 50\,\Omega$: $R_E = 50 - 5.18 = 44.8\,\Omega \approx 47\,\Omega$. Gain: $A_v = -R_C/(R_E + 1/g_m) = -R_C/52.18$. For gain of 6 (15.6 dB): $R_C = 313\,\Omega$. Use 330 Ω.
 
-**Problem 2.** Calculate the noise figure of an LNA with $R_E = 47\,\Omega$, $I_C = 5$ mA, $R_S = 50\,\Omega$. *Check:* $NF pprox 1 + (47 + 5.18)/50 = 2.04$ (3.1 dB). Adding source resistance noise: $NF_{total} pprox NF_{amp} + (R_S - 50)/50$ for mismatched source.
+**Problem 2.** Calculate the noise figure of an LNA with $R_E = 47\,\Omega$, $I_C = 5$ mA, $R_S = 50\,\Omega$. *Check:* $NF \approx 1 + (47 + 5.18)/50 = 2.04$ (3.1 dB). Adding source resistance noise: $NF_{total} \approx NF_{amp} + (R_S - 50)/50$ for mismatched source.
 
 **Problem 3.** An LNA has gain 20 dB and NF 2 dB. It's followed by a mixer with gain −6 dB and NF 8 dB. What is the cascade noise figure? *Check:* Using Friis: $F_{total} = F_1 + (F_2 - 1)/G_1 = 10^{0.2} + (10^{0.8} - 1)/10^{2} = 1.58 + (6.31 - 1)/100 = 1.58 + 0.053 = 1.63$ (2.1 dB). The LNA's low NF dominates because its high gain suppresses the mixer's noise contribution.
 
-**Problem 4.** An LNA has $I_C = 5$ mA, $R_E = 100\,\Omega$, $R_C = 1\,	ext{k}\Omega$. What is the voltage gain at 100 MHz? What is the input impedance? *Check:* $g_m = 193$ mS, $1/g_m = 5.18\,\Omega$. $Z_{in} = R_E + 1/g_m = 100 + 5.18 = 105.18\,\Omega$. $A_v = -1	ext{k}/105.18 = -9.51$ (19.6 dB). But $Z_{in} = 105\,\Omega$ is not 50 Ω — need better matching.
+**Problem 4.** An LNA has $I_C = 5$ mA, $R_E = 100\,\Omega$, $R_C = 1\,\text{k}\Omega$. What is the voltage gain at 100 MHz? What is the input impedance? *Check:* $g_m = 193$ mS, $1/g_m = 5.18\,\Omega$. $Z_{in} = R_E + 1/g_m = 100 + 5.18 = 105.18\,\Omega$. $A_v = -1\text{k}/105.18 = -9.51$ (19.6 dB). But $Z_{in} = 105\,\Omega$ is not 50 Ω — need better matching.
 
 **Problem 5.** An LNA has $R_C = 220\,\Omega$, $R_E = 100\,\Omega$, $I_C = 5$ mA. What is the voltage gain? *Check:* $g_m = 193$ mS, $1/g_m = 5.18\,\Omega$. $Z_{in} = 100 + 5.18 = 105.18\,\Omega$. $A_v = -220/105.18 = -2.09$ (6.4 dB).
 
@@ -4677,7 +4808,9 @@ where $m$ is the modulation index ($0 \le m \le 1$ for no overmodulation).
 
 Expanding:
 
-$s_{AM}(t) = A_c \cos(\omega_c t) + rac{m A_c}{2} \cos((\omega_c + \omega_m) t) + rac{m A_c}{2} \cos((\omega_c - \omega_m) t)$
+$s_{AM}(t) = A_c \cos(\omega_c t) + 
+rac{m A_c}{2} \cos((\omega_c + \omega_m) t) + 
+rac{m A_c}{2} \cos((\omega_c - \omega_m) t)$
 
 The AM signal has:
 - **Carrier** at $\omega_c$ with amplitude $A_c$
@@ -4708,13 +4841,16 @@ Total power: $P_{total} = P_c (1 + m^2/2)$. For $m = 1$ (100% modulation), sideb
 
 **AM modulation index:**
 
-$m = rac{A_m}{A_c}$ where $A_m$ is modulating amplitude and $A_c$ is carrier amplitude.
+$m = 
+rac{A_m}{A_c}$ where $A_m$ is modulating amplitude and $A_c$ is carrier amplitude.
 
 For no distortion: $m \le 1$. If $m > 1$, the envelope crosses zero and the detector output becomes distorted (phase reversal).
 
 **Sideband power fraction:**
 
-$rac{P_{sidebands}}{P_{carrier}} = rac{m^2}{2}$
+$
+rac{P_{sidebands}}{P_{carrier}} = 
+rac{m^2}{2}$
 
 For $m = 0.5$: sideband power is 12.5% of carrier.
 For $m = 1.0$: sideband power is 50% of carrier.
@@ -4729,9 +4865,9 @@ Most transmitted power is wasted in the carrier — this is why AM is being repl
 
 For $f_c = 1$ MHz, $f_m = 1$ kHz:
 
-$1\,\mu	ext{s} \ll RC \ll 1\,	ext{ms}$
+$1\,\mu\text{s} \ll RC \ll 1\,\text{ms}$
 
-Typical choice: $RC pprox 10\,\mu	ext{s}$ to $100\,\mu	ext{s}$.
+Typical choice: $RC \approx 10\,\mu\text{s}$ to $100\,\mu\text{s}$.
 
 If RC is too large: diagonal clipping (can't follow fast down-slopes).
 If RC is too small: carrier ripple on output.
@@ -4748,12 +4884,12 @@ If RC is too small: carrier ripple on output.
 - Carrier amplitude: 1 V peak
 - AM output swings: −1.48 V to +1.48 V (measured)
 
-**Envelope detector:** Diode + RC ($R = 10\,	ext{k}\Omega$, $C = 100\,	ext{nF}$, $RC = 1\,	ext{ms}$).
-- $1/f_c = 1\,\mu	ext{s} \ll 1\,	ext{ms} \ll 1\,	ext{ms} = 1/f_m$ — borderline, works but with some ripple
-- Detector output follows the envelope approximately
+**Envelope detector:** Diode + RC ($R = 10\,\text{k}\Omega$, $C = 10\,\text{nF}$, $RC = 100\,\mu\text{s}$).
+- $1/f_c = 1\,\mu\text{s} \ll 100\,\mu\text{s} \ll 1/f_m = 1\,\text{ms}$ — comfortably in the usual design window
+- Detector output follows the envelope: 0 to 0.827 V, with a 1 kHz fundamental of 0.409 V and about 0.039 V of 2 kHz ripple
 - Diode forward drop (~0.7 V) causes distortion for small signals
 
-**AM modulator using transistor nonlinearity** (`l41_am_transistor`): Transistor biased nonlinearly, RF carrier at base, modulating signal also at base. Output is nonlinear function of input, producing sum and difference frequencies.
+**AM modulator using transistor nonlinearity** (`l41_am_transistor`): The corrected netlist biases Q1 as a common-emitter stage with the carrier (5 mV, 1 MHz) and modulating signal (10 mV, 1 kHz) coupled into the base. The exponential base-emitter characteristic generates sum and difference sidebands; the simulated output is 4.21–4.38 V with a 4.08 mV carrier component at 1 MHz and ≈0.7 mV sidebands at 999/1001 kHz.
 
 ---
 
@@ -4774,7 +4910,7 @@ VMOD mod_in 0 SIN(0 0.5 1k)
 B1 am_out 0 V = v(carrier) * (1 + v(mod_in))
 RL am_out 0 10k
 D1 am_out det_out DAB
-C1 det_out 0 100n
+C1 det_out 0 10n
 RL2 det_out 0 10k
 .model DAB D(Is=1e-14 N=1)
 .control
@@ -4793,19 +4929,21 @@ wrdata l41_am_tran.txt v(am_out) v(mod_in) v(det_out) v(carrier)
 * Lesson 41: AM modulator using transistor nonlinearity
 .model QN3904 NPN(Is=1e-14 Bf=100 Vaf=100 Rb=10 Rc=1 Cje=8p Mje=0 Cjc=4p Mjc=0 Tf=300p)
 VCC vcc 0 DC 5
-VCAR carrier 0 SIN(0 1 1meg)
-VMOD mod_in 0 SIN(0 0.5 1k)
+VCAR carrier 0 SIN(0 5m 1meg)
+VMOD mod_in 0 SIN(0 10m 1k)
 RB1 vcc base 100k
-RB2 base 0 100k
-C1 carrier base 100p
-C2 mod_in base 1n
-Q1 base out 0 QN3904
+RB2 base 0 15k
+C1 carrier base 100n
+C2 mod_in base 1u
+Q1 out base 0 QN3904
 RC out vcc 1k
 RL out 0 10k
 .control
-tran 100n 20m
+op
+print v(base) v(out)
+tran 100n 5m
 setplot tran1
-wrdata l41_am_tx_tran.txt v(out) v(carrier) v(mod_in)
+wrdata l41_am_tx_tran.txt v(out) v(mod_in) v(carrier)
 .endc
 .end
 ```
@@ -4816,7 +4954,7 @@ wrdata l41_am_tx_tran.txt v(out) v(carrier) v(mod_in)
 
 ```ngspice
 D1 am_out det_out DAB
-C1 det_out 0 100n
+C1 det_out 0 10n
 RL2 det_out 0 10k
 ```
 
@@ -4845,7 +4983,7 @@ Export `v(am_out)` and `v(det_out)`. Compute FFT of `v(am_out)` to identify carr
 | Envelope detector output | follows mod_in | ~0.6–0.8 V DC + modulation | |
 | Envelope detector ripple | small ripple at 1 MHz | visible ripple | |
 
-**What the table says.** The AM modulator produces carrier and two sidebands with correct amplitudes. The envelope detector recovers the modulating signal but with DC offset and some ripple due to the diode drop and RC time constant.
+**What the table says.** The behavioral AM modulator produces a 1 V carrier and 0.25 V sidebands at 999/1001 kHz. The diode envelope detector recovers the 1 kHz modulation (0.409 V fundamental, 0.039 V 2 kHz ripple) on a DC level set by the diode drop; the transistor modulator produces much smaller sidebands because it is operated in a weakly nonlinear regime.
 
 ---
 
@@ -4853,7 +4991,7 @@ Export `v(am_out)` and `v(det_out)`. Compute FFT of `v(am_out)` to identify carr
 
 **Problem 1.** An AM transmitter has carrier 1 MHz, 10 V peak, and modulation index 0.7. What are the sideband frequencies and amplitudes? What is the total power relative to carrier power? *Check:* USB = 1.007 MHz, LSB = 0.993 MHz, sideband amplitude = $0.7 \cdot 10/2 = 3.5$ V each. Total power = $P_c(1 + 0.7^2/2) = P_c(1.245)$, sideband power is 24.5% of carrier.
 
-**Problem 2.** An envelope detector has $RC = 100\,\mu	ext{s}$, carrier = 1 MHz, modulation = 5 kHz. Is the time constant appropriate? *Check:* $1/f_c = 1\,\mu	ext{s} \ll 100\,\mu	ext{s} \ll 1/f_m = 200\,\mu	ext{s}$. Yes, appropriate.
+**Problem 2.** An envelope detector has $RC = 100\,\mu\text{s}$, carrier = 1 MHz, modulation = 5 kHz. Is the time constant appropriate? *Check:* $1/f_c = 1\,\mu\text{s} \ll 100\,\mu\text{s} \ll 1/f_m = 200\,\mu\text{s}$. Yes, appropriate.
 
 **Problem 3.** An AM signal has $m = 1.2$ (overmodulated). What happens to the envelope detector output? *Check:* The envelope crosses zero, causing phase reversal (distortion). The detector output follows $|1 + 1.2\cos(\omega_m t)|$, which has a different waveform than the original modulating signal.
 
@@ -4968,7 +5106,7 @@ $F_{total} = 10^{0.3} + \frac{10^{0.8} - 1}{58.9} + \frac{10^{0.6} - 1}{58.9 \cd
 $F_{total} = 1.995 + \frac{6.31 - 1}{58.9} + \frac{3.98 - 1}{14.7}$
 $F_{total} = 1.995 + 0.090 + 0.203 = 2.288$ (3.6 dB)
 
-The LNA's low NF dominates; subsequent stages contribute little because of the LNA's gain.
+This is a hand block-level estimate assuming the stated stage gains/NFs; the ngspice netlist uses ideal noiseless behavioral blocks, so it verifies frequency conversion and detection, not noise figure. The mixer conversion loss makes the IF-stage contribution non-negligible (0.203), so the earlier statement that later stages contribute “little” should be qualified.
 
 ---
 
@@ -4978,34 +5116,31 @@ The LNA's low NF dominates; subsequent stages contribute little because of the L
 
 ```ngspice
 * Lesson 42: Superheterodyne receiver - complete chain
-* Behavioral blocks for mixer and IF amp
-.model QN3904 NPN(Is=1e-14 Bf=100 Vaf=100 Rb=10 Rc=1 Cje=8p Mje=0 Cjc=4p Mjc=0 Tf=300p)
 .model DAB D(Is=1e-14 N=1)
-* Power supply
 VCC vcc 0 DC 5
-* RF input: 100 MHz, 1 mV (weak signal from antenna)
-VRF rf_in 0 SIN(0 1m 100meg)
-* Local oscillator: 110.7 MHz, 0.5 V
+* AM RF input: 100 MHz carrier, 1 kHz modulation, m=0.5, 5 mV peak
+B_RF rf_in 0 V = 5m*(1+0.5*sin(2*pi*1k*time))*sin(2*pi*100meg*time)
+* LO 110.7 MHz, 0.5 V peak
 VLO lo_in 0 SIN(0 0.5 110.7meg)
-* Mixer: behavioral multiplier
-* RF * LO = IF at 10.7 MHz + sum at 210.7 MHz
-B1 if_in 0 V = 5 * v(rf_in) * v(lo_in)
-* IF bandpass filter (approximated with RC network)
-Rif1 if_in if1 100
-Cif1 if1 0 1n
-Rif2 if1 if2 100
-Cif2 if2 0 1n
-* IF amplifier: common-emperor at 10.7 MHz
-Q1 if2 if_out 0 QN3904
-Ric if_out vcc 1k
+* LNA gain 17.7 dB (7.7 V/V)
+B_LNA lna_out 0 V = 7.7*v(rf_in)
+* Behavioral mixer: conversion gain 0.5 (-6 dB) with 0.5 V LO
+B_MIX if_mix 0 V = 1*v(lna_out)*v(lo_in)
+* IF bandpass filter tuned to 10.7 MHz (series LC, 1 k load)
+Lif if_mix if_l 10u
+Cif if_l if_filt 22.13p
+Rif if_filt 0 1k
+* Two IF amplifier stages, 20 dB each
+B_IF1 if1 0 V = 10*v(if_filt)
+B_IF2 if2 0 V = 10*v(if1)
 * Envelope detector
-D1 if_out det_out DAB
-C2 det_out 0 10n
-Rl det_out 0 10k
+D1 if2 det_out DAB
+Cdet det_out 0 10n
+Rdet det_out 0 10k
 .control
-tran 1n 200u
+tran 10n 2m
 setplot tran1
-wrdata l42_superhet_tran.txt v(if_out) v(det_out) v(rf_in) v(lo_in)
+wrdata l42_superhet_tran.txt v(if_filt) v(if2) v(det_out) v(rf_in)
 .endc
 .end
 ```
@@ -5030,11 +5165,12 @@ Export `v(if_out)` and `v(det_out)`. Compute FFT of `v(if_out)` to verify IF at 
 |---|---|---|---|
 | IF frequency | $110.7 - 100 = 10.7$ MHz | 10.7 MHz | |
 | Image frequency | $100 + 2 \cdot 10.7 = 121.4$ MHz | — | |
-| Total receiver gain | 51.7 dB | topology dependent | |
-| Receiver noise figure | ~3.6 dB | topology dependent | |
-| IF amp gain | 20 dB per stage | topology dependent | |
+| Total receiver gain | 51.7 dB block budget | ≈55 dB including resonant LC filter (RF 5 mV to IF2 2.78 V) | |
+| Receiver noise figure | ~3.6 dB (hand Friis) | not modeled (ideal blocks) | |
+| IF amp gain | 20 dB per stage | 20 dB per stage (10× each) | |
+| IF filter output / detector | 10.7 MHz, envelope recovered | IF 27.9 mV peak, IF2 2.78 V, detector 0–2.09 V, 1 kHz component 0.895 V | |
 
-**What the table says.** The superhet converts any RF frequency to a fixed IF (10.7 MHz), enabling standardized IF filters and amplifiers. The image frequency must be rejected by the preselector. Total gain is distributed across LNA, mixer, and IF stages.
+**What the table says.** The superhet converts the 100 MHz RF to a fixed 10.7 MHz IF, filters it with the LC network, amplifies it by two 20 dB stages, and recovers the 1 kHz envelope. The ideal behavioral chain gives IF ≈27.9 mV peak and detector output 0–2.09 V with a 0.895 V 1 kHz component; the 51.7 dB block budget and 3.6 dB NF are hand estimates, not simulated noise results.
 
 ---
 
@@ -5042,7 +5178,7 @@ Export `v(if_out)` and `v(det_out)`. Compute FFT of `v(if_out)` to verify IF at 
 
 **Problem 1.** A superhet receiver has RF at 98.1 MHz (FM broadcast) and IF at 10.7 MHz. What LO frequency is needed (high-side injection)? What is the image frequency? *Check:* LO = 108.8 MHz. Image = 119.5 MHz.
 
-**Problem 2.** A receiver has LNA (gain 20 dB, NF 3 dB), mixer (gain −7 dB, NF 7 dB), and two IF amps (gain 20 dB each, NF 6 dB each). Calculate total noise figure. *Check:* Using Friis: dominant term is LNA NF = 3 dB. Mixer contributes $(10^{0.7} - 1)/100 = 0.04$. IF amps contribute $(10^{0.6} - 1)/100 = 0.03$ each. Total NF ≈ 3 dB + 0.2 dB = 3.2 dB.
+**Problem 2.** A receiver has LNA (gain 20 dB, NF 3 dB), mixer (gain −7 dB, NF 7 dB), and two IF amps (gain 20 dB each, NF 6 dB each). Calculate total noise figure. *Check:* $F_{LNA}=1.995$, $F_{mix}=5.012$, $G_{LNA}=100$, $G_{mix}=0.1995$, $F_{IF}=3.981$. $F_{total}=1.995+(5.012-1)/100+(3.981-1)/(100\cdot0.1995)+(3.981-1)/(100\cdot0.1995\cdot100)=1.995+0.040+0.149+0.0015=2.186$, so NF = 10 log10(2.186) ≈ **3.40 dB** (not 3.2 dB).
 
 **Problem 3.** A superhet has RF at 500 kHz (AM broadcast) and IF at 455 kHz. What LO frequencies are possible? What are the image frequencies? *Check:* High-side LO: 955 kHz, image = 1.41 MHz. Low-side LO: 45 kHz, image = −410 kHz (not physical for this case, so low-side LO not practical here).
 
@@ -5057,7 +5193,7 @@ Export `v(if_out)` and `v(det_out)`. Compute FFT of `v(if_out)` to verify IF at 
 ### Errata for Lesson 42
 
 - **The behavioral mixer in the superhet netlist does not provide LO-to-IF isolation.** A real diode ring or Gilbert cell mixer would have better port isolation.
-- **The IF filter in the netlist is a simple RC network.** A real superhet uses crystal, ceramic, or SAW filters for sharp selectivity.
+- **The IF filter in the netlist is a simple series-LC resonant network, not a real crystal/ceramic/SAW filter.** A real superhet uses a high-Q IF filter for sharp selectivity.
 
 ---
 
@@ -5071,38 +5207,41 @@ The main checks:
 |---|---|---|
 | 39 | Mixer IF frequency (RF=10 MHz, LO=10.457 MHz) | 457 kHz |
 | 39 | Ideal mixer conversion gain | 2.5 (7.96 dB) |
-| 39 | Diode ring mixer IF output | LO/RF leak (balance dependent) |
-| 40 | LNA gain at 100 MHz | 7.67 (17.7 dB) |
+| 39 | Diode ring mixer IF output | ≈4 mV peak at 457 kHz (ideal baluns) |
+| 39 | Gilbert cell IF output | ≈59 mV peak at 457 kHz |
+| 40 | LNA gain at 100 MHz | 8.47 (18.56 dB) |
+| 40 | LNA gain at 1 MHz | 7.67 (17.7 dB) |
 | 40 | LNA gain at 200 MHz | 6.30 (16.0 dB) |
 | 40 | LNA gain at 500 MHz | 3.01 (9.6 dB) |
-| 40 | LNA −3 dB bandwidth | 251 MHz |
+| 40 | LNA −3 dB bandwidth | 251 MHz (rel. 1 MHz); 173.8 MHz (rel. peak) |
+| 40 | LNA gain, $R_C=1$ kΩ | 12.82 (22.2 dB) at 100 MHz; peak 18.05 (25.1 dB) |
 | 41 | AM modulation index | 0.5 (50%) |
 | 41 | AM sideband frequencies | 999 kHz, 1001 kHz |
 | 41 | AM sideband amplitude | 0.25 V peak (for 1 V carrier, m=0.5) |
+| 41 | Envelope detector output | 0–0.827 V; 1 kHz component 0.409 V, 2 kHz ripple 0.039 V |
 | 42 | Superhet IF frequency | 10.7 MHz |
 | 42 | Superhet image frequency | 121.4 MHz (for RF=100 MHz, IF=10.7 MHz) |
-| 42 | Superhet total gain | 51.7 dB |
-| 42 | Superhet noise figure | ~3.6 dB |
+| 42 | Superhet total gain | 51.7 dB block budget; ≈55 dB simulated including LC filter |
+| 42 | Superhet noise figure | ~3.6 dB (hand Friis; ideal blocks do not model noise) |
 
 ---
 
-## Errata and open questions for Lessons 26–42
+## Errata and open questions for Lessons 39–42
 
-This is the complete 26–42 batch. The errata list is deliberately kept with the lessons rather than edited away. Add to it when you find a real fault; do not silently edit a netlist and leave the old expected value in place.
+The Lessons 26–38 errata and reference table appear before Lesson 39. This section covers Lessons 39–42 only.
 
 ### Open
 
-- **Lesson 26 —** the folded-cascode output bias is a simulation helper.
-- **Lesson 34 —** the `OPAMP` macromodel does not oscillate as a relaxation oscillator.
-- **Lesson 39 —** the diode ring mixer requires proper baluns for balance. Without them, LO/RF leak to the IF port.
-- **Lesson 41 —** the envelope detector output has DC offset and ripple due to the diode drop and RC time constant.
+- **Lesson 39 —** the diode-ring mixer uses ideal baluns; a real implementation needs transformers or a balun with good balance.
+- **Lesson 41 —** the envelope detector output has a diode-drop DC offset and some 2 kHz ripple; AC-couple if a zero-centered audio signal is needed.
+- **Lesson 42 —** the behavioral chain uses noiseless blocks and a simple series-LC IF filter; it verifies conversion/detection, not noise figure or real IF selectivity.
 
 ### Fixed in this batch
 
-- **Lesson 39 —** behavioral mixer provides clean sum/difference frequencies with predictable conversion gain.
-- **Lesson 40 —** common-emitter LNA with source degeneration provides 17.7 dB gain at 100 MHz.
-- **Lesson 41 —** AM modulator produces carrier and sidebands with correct amplitudes.
-- **Lesson 42 —** superhet converter converts RF to fixed IF (10.7 MHz) for standardized processing.
+- **Lesson 39 —** repaired diode-ring and Gilbert-cell wiring/baluns; corrected diode and Gilbert arithmetic (2.5 µA diode current, 200 µA RF current, 96.5 µA Gilbert diff current); verified ideal IF = 457 kHz and gain 2.5.
+- **Lesson 40 —** corrected 100 MHz gain (8.47/18.56 dB), bias current (≈3.3 mA), CE bypass explanation, Rc=1 kΩ variant (12.82/22.2 dB at 100 MHz), bandwidth reference, and noise-figure caveat.
+- **Lesson 41 —** repaired transistor modulator wiring, corrected detector RC to 10 nF/10 kΩ, restored escaped math, and updated measured sideband/detector values.
+- **Lesson 42 —** repaired the complete superhet chain (LC IF filter, two 20 dB IF stages, envelope detector), corrected gain/NF hand-estimate caveats, and fixed the Friis Problem 2 result to ≈3.40 dB.
 
 ---
 

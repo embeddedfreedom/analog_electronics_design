@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document describes how complete, standalone ngspice netlists from three lesson Markdown files were converted into rendered schematic PNGs and embedded directly after each netlist block. **87 diagrams total** across `LESSON1-17.md`, `LESSON18-25.md`, and `LESSON26-42.md`.
+This document describes how complete, standalone ngspice netlists from three lesson Markdown files were converted into rendered schematic PNGs and embedded directly after each netlist block. **90 diagrams total** across `LESSON1-17.md`, `LESSON18-25.md`, and `LESSON26-42.md`.
 
 ---
 
@@ -65,10 +65,10 @@ Final embed counts:
 
 | File | Diagrams |
 |---|---:|
-| `LESSON1-17.md` | 20 |
+| `LESSON1-17.md` | 22 |
 | `LESSON18-25.md` | 14 |
-| `LESSON26-42.md` | 53 |
-| **Total** | **87** |
+| `LESSON26-42.md` | 54 |
+| **Total** | **90** |
 
 ---
 
@@ -81,7 +81,7 @@ For **every** diagram, run a mandatory roundtrip check before embedding:
 3. Compare element-by-element (resistors, capacitors, inductors, sources, BJTs, MOSFETs, diodes, op-amps) against the **original** netlist
 4. Embed only if they match exactly
 
-This procedure catches cases where `draw` reorders pins, drops components, or misinterprets subcircuits. All 87 embedded diagrams passed roundtrip verification.
+This procedure catches cases where `draw` reorders pins, drops components, or misinterprets subcircuits. All 90 embedded diagrams passed roundtrip verification.
 
 ---
 
@@ -119,8 +119,8 @@ Save as `<custom-symbol-dir>/OpAmps/opamp2.asy` (or `schematics/OPAMP5.asy` in t
 
 ## Challenges and Resolutions
 
-### 1. Incomplete or fragment netlists (28 blocks excluded)
-Many `ngspice` fences are not complete circuits — they are `.control`-only excerpts, single `.model` lines, one-line element statements, `setplot` commands, or ellipsis placeholders (`"* ... same devices and models ..."`). Drawing these produces wrong or misleading single-component diagrams. Only complete, self-contained circuits with sources, elements, dot commands, and `.end` were drawn.
+### 1. Non-diagram fences (15 blocks excluded)
+The 69 `ngspice` fences in `LESSON26-42.md` include 54 complete circuits (each with a figure) and 15 non-diagram fences: the `OPAMP` subcircuit, shared `.model` cards, `.control`/one-line snippets, and explanatory excerpts. Those 15 are intentionally not drawn. The former fragment circuits in Lessons 26–33 were repaired into standalone netlists and do have diagrams.
 
 ### 2. Op-amp port order mismatch
 Described above — resolved with the custom `OPAMP5.asy` symbol to keep visual wiring correct while preserving original netlist semantics.
@@ -169,15 +169,16 @@ The **only** tool used for netlist-to-diagram conversion in this repo was **aiSP
 
 ```
 ANALOG_ELECTRONICS_DESIGN/
-├── figures/                          # 87 rendered PNGs (diagram only)
-├── schematics/                       # 87 editable .asc sources
+├── figures/                          # 90 rendered PNGs (diagram only)
+├── schematics/                       # 90 editable .asc sources
 │   ├── OPAMP5.asy                    # custom op-amp symbol (lesson port order)
 │   └── README.md                     # notes on symbols and layout
-├── LESSON1-17.md   (+20 figure embeds)
+├── LESSON1-17.md   (+22 figure embeds)
 ├── LESSON18-25.md  (+14 figure embeds)
-├── LESSON26-42.md  (+53 figure embeds)
+├── LESSON26-42.md  (+54 figure embeds)
 ├── SCHEMATIC_CONVERSION.md           # this document
-└── README.md         (updated contents table: figures 63 → 87)
+├── scripts/                          # validation, sync and diagram regeneration
+└── README.md         (updated contents table: figures 63 → 90)
 ```
 
 All `.asc` files keep SPICE directives for editing; embedded PNGs omit them and show the circuit diagram only.

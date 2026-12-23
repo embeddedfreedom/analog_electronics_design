@@ -4,9 +4,20 @@ V1 in1 0 DC 4 AC 0.5
 V2 in2 0 DC 4 AC 0.5
 M1 d1 in1 s 0 MNMOS
 M2 d2 in2 s 0 MNMOS
-* ... mirror, output stage, bias ...
+M3 d1 d1 vdd vdd MPPMOS
+M4 d2 d1 vdd vdd MPPMOS
+M5 out d2 vdd vdd MPPMOS
+M6 out nb 0 0 MNMOS
+VBIAS nb 0 DC 1.5628
+RTAIL s 0 1k
 RBIAS out 0 1G
-* ... compensation ...
+RZ d2 nz 31
+CC nz out 1n
+CL out 0 10p
+
+.model MNMOS NMOS(Vto=1.5 Kp=0.5 Lambda=0.02 Gamma=0.5 Phi=0.7)
+.model MPPMOS PMOS(Vto=-1.5 Kp=0.5 Lambda=0.02 Gamma=0.5 Phi=0.7)
+
 .control
 op
 ac dec 20 0.1 10k

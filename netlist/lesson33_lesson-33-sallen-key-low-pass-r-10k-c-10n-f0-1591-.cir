@@ -11,7 +11,6 @@ RF out fb 5.86k
 RG fb 0 10k
 X1 nb fb out vcc vee OPAMP
 RL out 0 10k
-* ... same OPAMP subcircuit as Lesson 30 ...
 .control
 op
 print v(out)

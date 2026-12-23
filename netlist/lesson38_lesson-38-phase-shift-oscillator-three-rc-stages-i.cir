@@ -1,24 +1,26 @@
-* Lesson 38: Phase-shift oscillator - three RC stages + inverting op-amp
+* Lesson 38: Phase-shift oscillator - three buffered RC stages + inverting op-amp
 .include opamp.sub
 VCC vcc 0 DC 12
 VEE vee 0 DC -12
-* Three RC phase shift stages from output to inverting input
+* Three isolated RC phase-shift stages from output to inverting input
 R1 out n1 10k
 C1 n1 0 10n
-R2 n1 n2 10k
+E1 n1b 0 n1 0 1
+R2 n1b n2 10k
 C2 n2 0 10n
-R3 n2 inn 10k
-C3 inn 0 10n
-* Non-inverting input grounded
-Rg inp 0 1k
-* Feedback resistor sets gain
-Rf out inn 80k
-X1 inp inn out vcc vee OPAMP
+E2 n2b 0 n2 0 1
+R3 n2b n3 10k
+C3 n3 0 10n
+E3 n3b 0 n3 0 1
+* Inverting amplifier: gain = -RF/RIN = -10 (minimum needed is 8)
+RIN n3b inn 10k
+RF out inn 100k
+X1 0 inn out vcc vee OPAMP
 RL out 0 10k
-.ic v(out)=1 v(inn)=0
+.ic v(out)=1
 .control
 tran 10u 20m
 setplot tran1
-wrdata l38_phase_shift_tran.txt v(out) v(inn) v(n1) v(n2)
+wrdata l38_phase_shift_tran.txt v(out) v(inn) v(n1) v(n2) v(n3)
 .endc
 .end

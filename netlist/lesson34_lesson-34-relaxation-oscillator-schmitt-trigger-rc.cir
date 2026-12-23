@@ -2,16 +2,16 @@
 .include opamp.sub
 VCC vcc 0 DC 12
 VEE vee 0 DC -12
-VIN in 0 DC 0
-R1 in nplus 10k
+R1 nplus 0 10k
 RF out nplus 100k
-C1 nplus 0 10n
-X1 nplus 0 out vcc vee OPAMP
+R2 out inn 10k
+C1 inn 0 10n
+X1 nplus inn out vcc vee OPAMP
 RL out 0 10k
-.ic v(out)=11 v(nplus)=0
+.ic v(inn)=0 v(out)=11
 .control
-tran 10u 20m
+tran 1u 5m
 setplot tran1
-wrdata l34_relax_tran.txt v(out) v(nplus)
+wrdata l34_relax_tran.txt v(out) v(inn) v(nplus)
 .endc
 .end

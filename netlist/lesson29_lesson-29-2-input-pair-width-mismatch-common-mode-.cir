@@ -1,7 +1,22 @@
 * Lesson 29 2% input-pair width mismatch, common-mode sweep
+VDD vdd 0 DC 12
+VCM cm 0 DC 5
 M1 d1 out s 0 MNMOS W=100u L=100u
 M2 d2 cm s 0 MNMOS W=102u L=100u
-* ... same mirror, output stage, bias ...
+M3 d1 d1 vdd vdd MPPMOS
+M4 d2 d1 vdd vdd MPPMOS
+M5 out d2 vdd vdd MPPMOS
+M6 out nb 0 0 MNMOS
+VBIAS nb 0 DC 1.5628
+RTAIL s 0 1k
+RSTART out cm 1meg
+RZ d2 nz 31
+CC nz out 1n
+CL out 0 10p
+
+.model MNMOS NMOS(Vto=1.5 Kp=0.5 Lambda=0.02 Gamma=0.5 Phi=0.7)
+.model MPPMOS PMOS(Vto=-1.5 Kp=0.5 Lambda=0.02 Gamma=0.5 Phi=0.7)
+
 .control
 op
 dc VCM 3.5 4.5 0.001

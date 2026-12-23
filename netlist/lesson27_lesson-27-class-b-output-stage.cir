@@ -8,7 +8,11 @@ RE1 e1 out 0.22
 RE2 e2 out 0.22
 VSENSE out outl DC 0
 RL outl 0 8
-* ... same models ...
+.model QN3904 NPN(Is=1e-14 Bf=100 Vaf=100 Rb=10 Rc=1
++ Cje=8p Mje=0 Cjc=4p Mjc=0 Tf=300p)
+.model QP3906 PNP(Is=1e-14 Bf=100 Vaf=100 Rb=10 Rc=1
++ Cje=8p Mje=0 Cjc=4p Mjc=0 Tf=300p)
+.model DAB D(Is=1e-14 N=1)
 .control
 op
 tran 1u 4m 0 1u

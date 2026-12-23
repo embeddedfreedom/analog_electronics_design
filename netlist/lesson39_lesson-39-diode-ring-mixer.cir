@@ -1,23 +1,21 @@
-* Lesson 39: Diode ring mixer
+* Lesson 39: Diode ring mixer with ideal baluns
 .model DAB D(Is=1e-14 N=1)
 VRF rf_in 0 SIN(0 10m 10meg)
 VLO lo_in 0 SIN(0 0.7 10.457meg)
-D1 n1 n3 DAB
-D2 n3 n2 DAB
-D3 n2 n4 DAB
+* LO balun: differential drive n2 - n4 = 2*lo_in, center tap ground
+Elo1 n2 0 lo_in 0 1
+Elo2 n4 0 lo_in 0 -1
+* RF balun: differential drive n1 - n3 = 2*rf_in, center tap ct_rf = IF output
+Erf1 n1 ct_rf rf_in 0 1
+Erf2 n3 ct_rf rf_in 0 -1
+D1 n1 n2 DAB
+D2 n2 n3 DAB
+D3 n3 n4 DAB
 D4 n4 n1 DAB
-R1 rf_in n1 50
-R2 rf_in n2 50
-R3 lo_in n3 50
-R4 lo_in n4 50
-R5 n1 0 100
-R6 n2 0 100
-RL if_out 0 1k
-Ri1 n1 if_out 1k
-Ri2 n2 if_out 1k
+RL ct_rf 0 1k
 .control
-tran 1n 200u
+tran 10n 1m
 setplot tran1
-wrdata l39_ring_tran.txt v(if_out) v(rf_in) v(lo_in)
+wrdata l39_ring_tran.txt v(ct_rf) v(rf_in) v(lo_in)
 .endc
 .end

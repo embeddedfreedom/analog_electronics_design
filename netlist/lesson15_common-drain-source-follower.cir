@@ -6,6 +6,7 @@ R2   g    0  1meg
 RS   s    0  1k
 C1   vin  g  10u
 C2   s    out 10u
+RL   out  0  1meg
 M1   vdd  g  s  s  MBSS138
 .model MBSS138 NMOS(Vto=1.5 Kp=0.5 Lambda=0.02 Gamma=0.5 Phi=0.7)
 .op

@@ -1,0 +1,33 @@
+* Lesson 26 device currents and small-signal parameters
+VDD vdd 0 DC 12
+VINP inp 0 DC 4
+VINN inn 0 DC 4
+VDD vdd 0 DC 12
+M0 s nb0 0 0 MNMOS
+VBN0 nb0 0 DC 1.589
+M1 x inp s 0 MNMOS
+M2 y inn s 0 MNMOS
+M3 x bp vdd vdd MPPMOS
+M4 y bp vdd vdd MPPMOS
+VBP bp 0 DC 10.411
+M5 z bpc x x MPPMOS
+M6 w bpc y y MPPMOS
+VBPC bpc 0 DC 6.0
+M7 p p 0 0 MNMOS
+M8 q p 0 0 MNMOS
+M9 w bnc p p MNMOS
+M10 z bnc q q MNMOS
+VBNC bnc 0 DC 3.13
+VREF ref 0 DC 7
+RBIAS z ref 10Meg
+CL z 0 10p
+.model MNMOS NMOS(Vto=1.5 Kp=0.5 Lambda=0.02 Gamma=0.5 Phi=0.7)
+.model MPPMOS PMOS(Vto=-1.5 Kp=0.5 Lambda=0.02 Gamma=0.5 Phi=0.7)
+.control
+op
+print @m0[id] @m1[id] @m2[id] @m3[id] @m4[id]
+print @m5[id] @m6[id] @m7[id] @m8[id] @m9[id] @m10[id]
+print @m1[gm] @m3[gm] @m5[gm] @m9[gm]
+print @m1[gds] @m3[gds] @m5[gds] @m7[gds] @m9[gds]
+.endc
+.end

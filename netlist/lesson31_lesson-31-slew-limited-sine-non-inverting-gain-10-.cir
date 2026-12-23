@@ -7,7 +7,6 @@ RF out fb 90k
 RG fb 0 10k
 X1 src fb out vcc vee OPAMP
 RL out 0 10k
-* ... same OPAMP subcircuit as Lesson 30 ...
 .control
 tran 5n 120u
 setplot tran1

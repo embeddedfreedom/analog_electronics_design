@@ -14,7 +14,10 @@ RSTART out in2x 1meg
 RZ d2 nz 31
 CC nz out 1n
 CL out 0 10p
-* ... same models ...
+
+.model MNMOS NMOS(Vto=1.5 Kp=0.5 Lambda=0.02 Gamma=0.5 Phi=0.7)
+.model MPPMOS PMOS(Vto=-1.5 Kp=0.5 Lambda=0.02 Gamma=0.5 Phi=0.7)
+
 .control
 op
 print all

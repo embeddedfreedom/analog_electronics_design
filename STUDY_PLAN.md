@@ -25,7 +25,7 @@ This plan covers the complete analog electronics course contained in three docum
 |----------|---------|--------|
 | `LESSON1-17.md` | Lessons 1–17 | Linear basics (RC, RL, RLC), diodes, BJT fundamentals, MOSFET fundamentals, current mirrors, active loads, differential pairs |
 | `LESSON18-25.md` | Lessons 18–25 | BJT emitter follower, cascode, frequency response/Miller effect, differential pairs, op-amp characterization, behavioral op-amp macromodel |
-| `LESSON26-42.md` | Lessons 26–42 | Comparators, integrators/differentiators, active filters, Sallen–Key/MFB, difference amplifiers, CMRR, slew rate, PLL, oscillators (Wien bridge, phase-shift, relaxation), mixers, LNAs, AM modulation, superheterodyne receiver |
+| `LESSON26-42.md` | Lessons 26–42 | Folded-cascode OTA, output stages, frequency response, op-amp characterization/macromodel, amplifier applications, integrators/differentiators, active filters, comparators, PLL, oscillators, mixers, LNAs, AM modulation, superheterodyne receiver |
 
 **Total: 42 lessons** — approximately 4,900 pages of material across ~9,000 lines.
 
@@ -156,15 +156,15 @@ If you are rusty on any of these, spend a week reviewing before starting Lesson 
 | 31 | Inverting/Non-Inverting/Diff Amps | Gain 9.9999, CMRR 179.33 dB |
 | 32 | Integrators/Differentiators | Slope 10.053 V/s, $f_L$ 15.95 Hz |
 | 33 | Active Filters | Sallen–Key LP/BP, MFB BP, $f_0$, $Q$ |
-| 34 | Comparators | Threshold 0.51 V, hysteresis 2.24 V |
+| 34 | Comparators | Threshold 0.501 V, hysteresis 2.28 V (±1.14 V), relaxation 12.82 kHz |
 | 35 | PLL Basics | Charge pump, loop filter, VCO |
-| 36 | PLL Design | Colpitts VCO, lock range |
-| 37 | Feedback | Loop gain 10⁵, PM 65.5° |
-| 38 | Oscillators | Wien bridge 2632 Hz, phase-shift |
-| 39 | Mixers | IF 457 kHz, conversion gain 2.5 |
-| 40 | LNA | Gain 7.67 (17.7 dB), NF ~3 dB |
-| 41 | AM | Mod index 0.5, sidebands ±1 kHz |
-| 42 | Superhet | IF 10.7 MHz, image 121.4 MHz |
+| 36 | PLL Design | Colpitts VCO ~240 kHz (theory 225 kHz), lock range 220–260 kHz |
+| 37 | Feedback | Loop gain 10⁵, gain-10 loop PM 87.7° @ ~99 kHz; closed-loop BW 103.3/93.5 kHz |
+| 38 | Oscillators | Wien bridge ~1551 Hz, buffered phase-shift ~2676 Hz, relaxation ~12.82 kHz |
+| 39 | Mixers | IF 457 kHz, ideal conversion gain 2.5; diode ring ≈4 mV IF; Gilbert ≈59 mV IF |
+| 40 | LNA | Gain 8.47 (18.56 dB) @ 100 MHz, bias ~3.3 mA, NF estimate ~3 dB |
+| 41 | AM | Mod index 0.5, sidebands 999/1001 kHz; detector 0.409 V @ 1 kHz |
+| 42 | Superhet | IF 10.7 MHz, image 121.4 MHz; IF2 2.78 V, detector 0.895 V @ 1 kHz |
 
 ---
 

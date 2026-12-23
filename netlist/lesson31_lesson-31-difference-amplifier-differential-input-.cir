@@ -10,7 +10,6 @@ RF out inn 100k
 R4 inp 0 100k
 X1 inp inn out vcc vee OPAMP
 RL out 0 10k
-* ... same OPAMP subcircuit as Lesson 30 ...
 .control
 op
 print v(out)

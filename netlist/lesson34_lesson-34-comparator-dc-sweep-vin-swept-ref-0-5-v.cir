@@ -7,7 +7,7 @@ VREF ref 0 DC 0.5
 X1 ref in out vcc vee OPAMP
 RL out 0 10k
 .control
-dc VIN -2 2 0.01
+dc VIN -2 2 0.001
 setplot dc1
 wrdata l34_comp_dcsweep.txt v(out) v(in)
 .endc

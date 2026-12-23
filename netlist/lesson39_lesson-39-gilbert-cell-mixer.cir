@@ -1,20 +1,26 @@
 * Lesson 39: Gilbert cell mixer
 .model QN3904 NPN(Is=1e-14 Bf=100 Vaf=100 Rb=10 Rc=1 Cje=8p Mje=0 Cjc=4p Mjc=0 Tf=300p)
 VCC vcc 0 DC 5
-VRF rf_in 0 SIN(0 5m 10meg)
-VLOP lo_p 0 SIN(0 0.25 10.457meg)
-VLOM lo_m 0 SIN(0 -0.25 10.457meg)
-ITAIL tail 0 1m
-Q1 rf_in n1 0 QN3904
-Q2 n3 lo_in 0 QN3904
-Q3 n1 tail lo_p 0 QN3904
-Q4 tail n2 lo_m 0 QN3904
-R1 n1 vcc 1k
-R2 n2 vcc 1k
-RL1 if_out 0 1k
+VRF1 rf_p 0 SIN(1.5 2.5m 10meg)
+VRF2 rf_n 0 SIN(1.5 2.5m 10meg 0 0 180)
+VLO1 lo_p 0 SIN(3.0 0.25 10.457meg)
+VLO2 lo_n 0 SIN(3.0 0.25 10.457meg 0 0 180)
+ITAIL tail 0 DC 1m
+Q1 c1 rf_p tail QN3904
+Q2 c2 rf_n tail QN3904
+Q3 out_p lo_p c1 QN3904
+Q4 out_n lo_n c1 QN3904
+Q5 out_n lo_p c2 QN3904
+Q6 out_p lo_n c2 QN3904
+RL1 vcc out_p 1k
+RL2 vcc out_n 1k
+BIF if_out 0 V = v(out_p)-v(out_n)
+RIF if_out 0 1Meg
 .control
-tran 1n 200u
+op
+print v(c1) v(c2) v(out_p) v(out_n) v(tail) v(rf_p) v(lo_p)
+tran 10n 1m
 setplot tran1
-wrdata l39_gilbert_tran.txt v(if_out) v(rf_in) v(lo_in)
+wrdata l39_gilbert_tran.txt v(if_out) v(rf_p) v(rf_n) v(lo_p)
 .endc
 .end

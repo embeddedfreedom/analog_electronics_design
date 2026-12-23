@@ -1,31 +1,28 @@
 * Lesson 42: Superheterodyne receiver - complete chain
-* Behavioral blocks for mixer and IF amp
-.model QN3904 NPN(Is=1e-14 Bf=100 Vaf=100 Rb=10 Rc=1 Cje=8p Mje=0 Cjc=4p Mjc=0 Tf=300p)
 .model DAB D(Is=1e-14 N=1)
-* Power supply
 VCC vcc 0 DC 5
-* RF input: 100 MHz, 1 mV (weak signal from antenna)
-VRF rf_in 0 SIN(0 1m 100meg)
-* Local oscillator: 110.7 MHz, 0.5 V
+* AM RF input: 100 MHz carrier, 1 kHz modulation, m=0.5, 5 mV peak
+B_RF rf_in 0 V = 5m*(1+0.5*sin(2*pi*1k*time))*sin(2*pi*100meg*time)
+* LO 110.7 MHz, 0.5 V peak
 VLO lo_in 0 SIN(0 0.5 110.7meg)
-* Mixer: behavioral multiplier
-* RF * LO = IF at 10.7 MHz + sum at 210.7 MHz
-B1 if_in 0 V = 5 * v(rf_in) * v(lo_in)
-* IF bandpass filter (approximated with RC network)
-Rif1 if_in if1 100
-Cif1 if1 0 1n
-Rif2 if1 if2 100
-Cif2 if2 0 1n
-* IF amplifier: common-emperor at 10.7 MHz
-Q1 if2 if_out 0 QN3904
-Ric if_out vcc 1k
+* LNA gain 17.7 dB (7.7 V/V)
+B_LNA lna_out 0 V = 7.7*v(rf_in)
+* Behavioral mixer: conversion gain 0.5 (-6 dB) with 0.5 V LO
+B_MIX if_mix 0 V = 1*v(lna_out)*v(lo_in)
+* IF bandpass filter tuned to 10.7 MHz (series LC, 1 k load)
+Lif if_mix if_l 10u
+Cif if_l if_filt 22.13p
+Rif if_filt 0 1k
+* Two IF amplifier stages, 20 dB each
+B_IF1 if1 0 V = 10*v(if_filt)
+B_IF2 if2 0 V = 10*v(if1)
 * Envelope detector
-D1 if_out det_out DAB
-C2 det_out 0 10n
-Rl det_out 0 10k
+D1 if2 det_out DAB
+Cdet det_out 0 10n
+Rdet det_out 0 10k
 .control
-tran 1n 200u
+tran 10n 2m
 setplot tran1
-wrdata l42_superhet_tran.txt v(if_out) v(det_out) v(rf_in) v(lo_in)
+wrdata l42_superhet_tran.txt v(if_filt) v(if2) v(det_out) v(rf_in)
 .endc
 .end

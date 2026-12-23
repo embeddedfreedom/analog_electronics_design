@@ -1,6 +1,26 @@
 * Lesson 26 output resistance
-* ... same devices and models ...
+VDD vdd 0 DC 12
+VINP inp 0 DC 4
+VINN inn 0 DC 4
+M0 s nb0 0 0 MNMOS
+VBN0 nb0 0 DC 1.589
+M1 x inp s 0 MNMOS
+M2 y inn s 0 MNMOS
+M3 x bp vdd vdd MPPMOS
+M4 y bp vdd vdd MPPMOS
+VBP bp 0 DC 10.411
+M5 z bpc x x MPPMOS
+M6 w bpc y y MPPMOS
+VBPC bpc 0 DC 6.0
+M7 p p 0 0 MNMOS
+M8 q p 0 0 MNMOS
+M9 w bnc p p MNMOS
+M10 z bnc q q MNMOS
+VBNC bnc 0 DC 3.13
+VREF ref 0 DC 7
 VTEST z 0 DC 7
+.model MNMOS NMOS(Vto=1.5 Kp=0.5 Lambda=0.02 Gamma=0.5 Phi=0.7)
+.model MPPMOS PMOS(Vto=-1.5 Kp=0.5 Lambda=0.02 Gamma=0.5 Phi=0.7)
 .control
 dc VTEST 6.9 7.1 0.001
 setplot dc1

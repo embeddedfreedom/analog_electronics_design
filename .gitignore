@@ -1,0 +1,8 @@
+# ngspice simulation outputs (generated, not source)
+# Keep the .cir netlists; drop the .log/.txt waveforms they produce.
+*.log
+*.txt
+
+# OS noise
+.DS_Store
+Thumbs.db

@@ -19,9 +19,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 A complete, self-paced analog electronics course covering Lessons 1–42:
 
-- **`LESSON1-17.md`** — Lessons 1–17: RC/RL/RLC circuits, diodes and rectifiers, clippers/clampers/Zener regulators, BJT switching/bias/small-signal analysis, MOSFET I–V curves/bias/common-source/common-drain, current mirrors, active loads
-- **`LESSON18-25.md`** — Lessons 18–25: BJT emitter follower, BJT and MOS cascodes, frequency response and the Miller effect, BJT/MOS differential pairs, offset/mismatch/CMRR, two-stage CMOS op-amp
-- **`LESSON26-42.md`** — Lessons 26–42: Folded-cascode OTA, output stages, stability and capacitive loads, op-amp characterization, behavioral macromodel, amplifier applications, integrators/differentiators, active filters, comparators, PLL, feedback, oscillators, mixers, LNA, AM modulation, superheterodyne receiver
+- **`lessons/LESSON1-17.md`** — Lessons 1–17: RC/RL/RLC circuits, diodes and rectifiers, clippers/clampers/Zener regulators, BJT switching/bias/small-signal analysis, MOSFET I–V curves/bias/common-source/common-drain, current mirrors, active loads
+- **`lessons/LESSON18-25.md`** — Lessons 18–25: BJT emitter follower, BJT and MOS cascodes, frequency response and the Miller effect, BJT/MOS differential pairs, offset/mismatch/CMRR, two-stage CMOS op-amp
+- **`lessons/LESSON26-42.md`** — Lessons 26–42: Folded-cascode OTA, output stages, stability and capacitive loads, op-amp characterization, behavioral macromodel, amplifier applications, integrators/differentiators, active filters, comparators, PLL, feedback, oscillators, mixers, LNA, AM modulation, superheterodyne receiver
 
 **All 93 standalone netlists were validated with ngspice 36 at 27 °C** (`python3 scripts/validate_netlists.py --all`). Lesson 14 has no standalone deck—it asks you to modify the Lesson 13 common-source netlist.
 
@@ -34,7 +34,7 @@ Open **`index.html`** in a browser for a standalone, offline-friendly atlas of t
 - **94 dark-oscilloscope graphs** (`graphs/`) generated from the netlists (93 waveforms plus one operating-point bar chart)
 - Search, track/path filters, expandable lesson cards, reference checkpoints, and a dual-mode schematic/waveform lightbox
 
-Two study paths are defined in [`STUDY_PLAN.md`](STUDY_PLAN.md):
+Two study paths are defined in [`lessons/STUDY_PLAN.md`](lessons/STUDY_PLAN.md):
 
 - **Path A — Core Analog (Lessons 1–34):** devices, mirrors, differential pairs, op-amp internals, amplifiers, integrators, filters, and comparators
 - **Path B — Complete + RF (Lessons 1–42):** everything in Path A plus PLL, oscillators, mixers, LNA, AM, and the superheterodyne receiver
@@ -88,17 +88,17 @@ See [`graphs/README.md`](graphs/README.md) for the generator's `wrdata` parsing 
 | File | Description |
 |------|-------------|
 | `index.html` | Standalone interactive atlas: 42 lessons, 90 schematic plates, 94 graphs, filters, and lightbox |
-| `LESSON1-17.md` | Lessons 1–17: RC/RL/RLC, diodes/rectifiers, BJT/MOSFET fundamentals, current mirrors, active loads |
-| `LESSON18-25.md` | Lessons 18–25: Emitter follower, cascodes, frequency response/Miller, differential pairs, offset/CMRR, two-stage op-amp |
-| `LESSON26-42.md` | Lessons 26–42: Folded-cascode OTA, output stages, stability, characterization, macromodel, applications, filters, comparators, PLL, oscillators, mixers, LNA, AM, superheterodyne receiver |
-| `STUDY_PLAN.md` | Study plan with lesson-by-lesson breakdown and time estimates |
+| `lessons/LESSON1-17.md` | Lessons 1–17: RC/RL/RLC, diodes/rectifiers, BJT/MOSFET fundamentals, current mirrors, active loads |
+| `lessons/LESSON18-25.md` | Lessons 18–25: Emitter follower, cascodes, frequency response/Miller, differential pairs, offset/CMRR, two-stage op-amp |
+| `lessons/LESSON26-42.md` | Lessons 26–42: Folded-cascode OTA, output stages, stability, characterization, macromodel, applications, filters, comparators, PLL, oscillators, mixers, LNA, AM, superheterodyne receiver |
+| `lessons/STUDY_PLAN.md` | Study plan with lesson-by-lesson breakdown and time estimates |
 | `figures/` | Rendered schematic PNGs embedded beside the complete netlists (90 figures) |
 | `schematics/` | Editable `.asc` schematic sources and the custom `OPAMP5.asy` symbol (see `schematics/README.md`) |
 | `netlist/` | Standalone ngspice netlists (93 `.cir` files across Lessons 1–42—Lesson 14 has no standalone deck—plus shared `opamp.sub`; see `netlist/README.md`) |
 | `graphs/` | 94 dark-oscilloscope PNGs (93 waveforms + 1 operating-point chart) plus `generate_scope_graphs.py` and `README.md` |
 | `scripts/` | Validation, Markdown/netlist sync, and aiSPICE diagram regeneration helpers |
-| `NETWORK_AND_LINES_THEORY.md` | Network analysis and transmission-line theory prerequisite reference |
-| `SCHEMATIC_CONVERSION.md` | Schematic conversion procedure and roundtrip verification notes |
+| `lessons/NETWORK_AND_LINES_THEORY.md` | Network analysis and transmission-line theory prerequisite reference |
+| `schematics/SCHEMATIC_CONVERSION.md` | Schematic conversion procedure and roundtrip verification notes |
 | `LICENSE` | GPLv3 license text |
 
 ## License

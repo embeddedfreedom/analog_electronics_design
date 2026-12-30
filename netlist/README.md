@@ -19,9 +19,9 @@ Extracted ngspice netlists from the analog electronics lesson Markdown files.
 
 ## Source files
 
-- `LESSON1-17.md` — Lessons 1–17
-- `LESSON18-25.md` — Lessons 18–25
-- `LESSON26-42.md` — Lessons 26–42
+- `../lessons/LESSON1-17.md` — Lessons 1–17
+- `../lessons/LESSON18-25.md` — Lessons 18–25
+- `../lessons/LESSON26-42.md` — Lessons 26–42
 
 ## Contents
 

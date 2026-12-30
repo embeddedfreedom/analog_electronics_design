@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check/sync standalone ngspice fences in LESSON26-42.md with netlist/*.cir.
+"""Check/sync standalone ngspice fences in lessons/LESSON26-42.md with netlist/*.cir.
 
 The lesson Markdown is the source of truth for standalone diagrams.  This
 helper verifies that every complete netlist fence matches its corresponding
@@ -18,7 +18,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MD = ROOT / "LESSON26-42.md"
+MD = ROOT / "lessons" / "LESSON26-42.md"
 NET = ROOT / "netlist"
 
 

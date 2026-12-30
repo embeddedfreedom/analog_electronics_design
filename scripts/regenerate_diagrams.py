@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Regenerate aiSPICE schematics/figures for figures embedded in LESSON26-42.md.
+"""Regenerate aiSPICE schematics/figures for figures embedded in lessons/LESSON26-42.md.
 
-Pipeline (see SCHEMATIC_CONVERSION.md):
+Pipeline (see schematics/SCHEMATIC_CONVERSION.md):
   markdown ngspice block -> temp .cir
   -> aispice draw --effort 3 -> schematics/<figure>.asc (directives retained)
   -> strip TEXT directive lines -> temp clean .asc
@@ -24,7 +24,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MD = ROOT / "LESSON26-42.md"
+MD = ROOT / "lessons" / "LESSON26-42.md"
 SCHEM = ROOT / "schematics"
 FIGS = ROOT / "figures"
 

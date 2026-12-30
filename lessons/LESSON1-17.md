@@ -314,7 +314,11 @@ wrdata rc_ac.txt v(out)
 .end
 ```
 
-![Schematic — Lesson 1: RC Low-Pass: Step Response and Frequency Response](figures/rc-low-pass-step-response-and-frequency-response.png)
+![Schematic — Lesson 1: RC Low-Pass: Step Response and Frequency Response](../figures/rc-low-pass-step-response-and-frequency-response.png)
+
+![Plot — RC low-pass step response (Transient)](../graphs/rc_tran.png)
+
+![Plot — RC low-pass frequency response (AC)](../graphs/rc_ac.png)
 
 Note: `PULSE(0 1 0 1u 1u 100m 200m)` — 0 V initial, 1 V pulse, 0 s delay, 1 µs rise, 1 µs fall, 100 ms pulse width, 200 ms period. The rise/fall times are finite (1 µs) to avoid numerical trouble in ngspice; the pulse width and period are long enough that the 5 ms transient sees only the rising edge.
 
@@ -480,7 +484,7 @@ above the 1 MHz sweep limit. You cannot identify it in the requested plot.
 
 ### Lesson plan — 44 vs 42 and the phase drift
 
-**Where:** the opening table in `LESSON1.md`.
+**Where:** the opening table in `LESSON1-17.md`.
 
 **Fault:** the header says 44 lessons; the phase table sums to 42. The delivered lessons also drift: MOSFETs start at Lesson 11 and current mirrors at Lesson 16, while the table says Phase 3 is BJT 8–13 and Phase 4 is MOSFET 14–18.
 
@@ -568,7 +572,11 @@ wrdata rc_hp_ac.txt v(out)
 .end
 ```
 
-![Schematic — Lesson 2: RC High-Pass and RL Circuits](figures/rc-high-pass-r-1k-c-1u-v-1v-step.png)
+![Schematic — Lesson 2: RC High-Pass and RL Circuits](../figures/rc-high-pass-r-1k-c-1u-v-1v-step.png)
+
+![Plot — RC high-pass step response (Transient)](../graphs/rc_hp_tran.png)
+
+![Plot — RC high-pass frequency response (AC)](../graphs/rc_hp_ac.png)
 
 **RL low-pass (`rl_lowpass.cir`):**
 
@@ -588,7 +596,11 @@ wrdata rl_lp_ac.txt v(out)
 .end
 ```
 
-![Schematic — Lesson 2: RC High-Pass and RL Circuits](figures/rl-low-pass-r-1k-l-10mh-v-1v-step.png)
+![Schematic — Lesson 2: RC High-Pass and RL Circuits](../figures/rl-low-pass-r-1k-l-10mh-v-1v-step.png)
+
+![Plot — RL main-text deck, output across L (Transient)](../graphs/rl_lp_step_tran.png)
+
+![Plot — RL main-text deck, output across L (AC)](../graphs/rl_lp_step_ac.png)
 
 Note the rise time is 10 ns for the RL (so it is short compared to $\tau = 10\,\mu\text{s}$), and the transient runs 100 µs (10 time constants).
 
@@ -683,7 +695,11 @@ wrdata rlc_ac.txt v(in)-v(n1)
 .end
 ```
 
-![Schematic — Lesson 3: RLC Series Resonance: Q, Bandwidth, Damping](figures/rlc-series-r-10-l-1mh-c-1u-v-1v-step.png)
+![Schematic — Lesson 3: RLC Series Resonance: Q, Bandwidth, Damping](../figures/rlc-series-r-10-l-1mh-c-1u-v-1v-step.png)
+
+![Plot — Series RLC step response (Transient)](../graphs/rlc_tran.png)
+
+![Plot — Series RLC frequency response (AC)](../graphs/rlc_ac.png)
 
 Note: the output across R is `v(in) - v(n1)`, not a single node voltage. In ngspice, you can compute this in the plot script, or define a behavioral source to buffer it.
 
@@ -793,7 +809,9 @@ wrdata so_tran.txt v(n2) v(in)
 .end
 ```
 
-![Schematic — Lesson 4: Second-Order Systems: Pole-Zero, Step Response](figures/second-order-low-pass-rlc-output-across-c.png)
+![Schematic — Lesson 4: Second-Order Systems: Pole-Zero, Step Response](../figures/second-order-low-pass-rlc-output-across-c.png)
+
+![Plot — Second-order low-pass RLC step response](../graphs/so_tran.png)
 
 For $\omega_n = 1/\sqrt{LC} = 1/\sqrt{10^{-1} \cdot 10^{-5}} = 1000\,\text{rad/s}$ ✓. $\zeta = (R/2)\sqrt{C/L} = (100/2)\sqrt{10^{-5}/10^{-1}} = 50 \cdot 0.01 = 0.5$. So this gives $\zeta = 0.5$ (underdamped, ~16% overshoot).
 
@@ -908,7 +926,9 @@ wrdata diode_iv.txt v(n1) i(V1)
 .end
 ```
 
-![Schematic — Lesson 5: Diode I–V, Load-Line, Small-Signal Resistance](figures/diode-i-v-and-load-line.png)
+![Schematic — Lesson 5: Diode I–V, Load-Line, Small-Signal Resistance](../figures/diode-i-v-and-load-line.png)
+
+![Plot — Diode I–V curve and load line](../graphs/diode_iv.png)
 
 The `.dc V1 0 5 0.01` sweeps the source from 0 to 5 V in 10 mV steps. `v(n1)` is $V_D$; `i(V1)` is the current through the source (with sign; negate for $I_D$).
 
@@ -1010,7 +1030,9 @@ wrdata hw.txt v(in) v(out)
 .end
 ```
 
-![Schematic — Lesson 6: Rectifiers: Half-Wave, Full-Wave, Bridge](figures/half-wave-rectifier-with-filter.png)
+![Schematic — Lesson 6: Rectifiers: Half-Wave, Full-Wave, Bridge](../figures/half-wave-rectifier-with-filter.png)
+
+![Plot — Half-wave rectifier with filter](../graphs/hw.png)
 
 **Full-wave (center-tapped) and bridge** are similar; add the second diode (and center-tapped source for full-wave) or the four diodes (bridge).
 
@@ -1104,7 +1126,9 @@ wrdata clipper.txt v(in) v(out)
 .end
 ```
 
-![Schematic — Lesson 7: Clippers, Clampers, Zener Regulators](figures/positive-clipper-with-bias.png)
+![Schematic — Lesson 7: Clippers, Clampers, Zener Regulators](../figures/positive-clipper-with-bias.png)
+
+![Plot — Positive clipper with bias](../graphs/clipper.png)
 
 **Clamper (`clamper.cir`):**
 
@@ -1123,7 +1147,9 @@ wrdata clamper.txt v(in) v(out)
 .end
 ```
 
-![Schematic — Lesson 7: Clippers, Clampers, Zener Regulators](figures/positive-clamper.png)
+![Schematic — Lesson 7: Clippers, Clampers, Zener Regulators](../figures/positive-clamper.png)
+
+![Plot — Positive clamper](../graphs/clamper.png)
 
 **Zener regulator (`zener.cir`):**
 
@@ -1142,7 +1168,9 @@ wrdata zener.txt v(z)
 .end
 ```
 
-![Schematic — Lesson 7: Clippers, Clampers, Zener Regulators](figures/zener-regulator.png)
+![Schematic — Lesson 7: Clippers, Clampers, Zener Regulators](../figures/zener-regulator.png)
+
+![Plot — Zener regulator](../graphs/zener.png)
 
 ### 5. Analysis commands
 
@@ -1226,7 +1254,9 @@ wrdata bjt_switch.txt v(vin) v(c) i(V2)
 .end
 ```
 
-![Schematic — Lesson 8: BJT as a Switch (Large-Signal)](figures/bjt-switch-2n3904.png)
+![Schematic — Lesson 8: BJT as a Switch (Large-Signal)](../figures/bjt-switch-2n3904.png)
+
+![Plot — BJT switch (2N3904)](../graphs/bjt_switch.png)
 
 ### 5. Analysis commands
 
@@ -1342,7 +1372,7 @@ print all
 .end
 ```
 
-![Schematic — Lesson 9: BJT Bias: Fixed, Emitter-Stabilized, Divider](figures/bjt-voltage-divider-bias.png)
+![Schematic — Lesson 9: BJT Bias: Fixed, Emitter-Stabilized, Divider](../figures/bjt-voltage-divider-bias.png)
 
 ### 5. Analysis commands
 
@@ -1462,7 +1492,9 @@ wrdata ce_ac.txt v(out) v(b)
 .end
 ```
 
-![Schematic — Lesson 10: Small-Signal Model; CE Midband Gain](figures/ce-amplifier-voltage-divider-bias-no-load.png)
+![Schematic — Lesson 10: Small-Signal Model; CE Midband Gain](../figures/ce-amplifier-voltage-divider-bias-no-load.png)
+
+![Plot — CE amplifier, voltage-divider bias, no load](../graphs/ce_ac.png)
 
 Note: the coupling capacitors $C_1$, $C_2$ are large (10 µF) so they are shorts in the midband (say 1 kHz to 100 kHz). The bypass capacitor on $R_E$ is omitted in this netlist — the emitter degeneration is unbypassed. If you want the fully-bypassed version, add a 100 µF capacitor from emitter to ground.
 
@@ -1563,7 +1595,9 @@ wrdata mosfet_iv.txt v(d) i(VDS)
 .end
 ```
 
-![Schematic — 2N7000 I-V curves](figures/2n7000-i-v-curves.png)
+![Schematic — 2N7000 I-V curves](../figures/2n7000-i-v-curves.png)
+
+![Plot — 2N7000 I–V curves](../graphs/mosfet_iv.png)
 
 ### 5. Analysis commands
 
@@ -1678,7 +1712,7 @@ print all
 .end
 ```
 
-![Schematic — Lesson 12: MOSFET Bias Circuits](figures/2n7000-voltage-divider-bias.png)
+![Schematic — Lesson 12: MOSFET Bias Circuits](../figures/2n7000-voltage-divider-bias.png)
 
 ### 5. Analysis commands
 
@@ -1789,7 +1823,9 @@ wrdata cs_ac.txt v(out) v(g)
 .end
 ```
 
-![Schematic — Lesson 13: Common-Source Amplifier](figures/cs-amplifier-bss138.png)
+![Schematic — Lesson 13: Common-Source Amplifier](../figures/cs-amplifier-bss138.png)
+
+![Plot — CS amplifier (BSS138)](../graphs/cs_ac.png)
 
 ### 5. Analysis commands
 
@@ -1956,7 +1992,9 @@ wrdata cd_ac.txt v(out) v(g)
 .end
 ```
 
-![Schematic — Common-drain (source follower)](figures/common-drain-source-follower.png)
+![Schematic — Common-drain (source follower)](../figures/common-drain-source-follower.png)
+
+![Plot — Common-drain source follower](../graphs/cd_ac.png)
 
 **CG (`cg_amp.cir`):** input at source (via coupling cap), gate at AC ground (large bypass cap), output at drain.
 
@@ -2054,7 +2092,9 @@ wrdata mirror_dc.txt i(VOUT) v(out)
 .end
 ```
 
-![Schematic — Simple BJT current mirror](figures/simple-bjt-current-mirror.png)
+![Schematic — Simple BJT current mirror](../figures/simple-bjt-current-mirror.png)
+
+![Plot — Simple BJT current mirror (operating point)](../graphs/mirror_dc.png)
 
 #### Wilson Mirror (BJT)
 
@@ -2082,7 +2122,9 @@ wrdata wilson_dc.txt i(V1) v(n3) v(n2) v(n4)
 .end
 ```
 
-![Schematic — Lesson 16: Wilson current mirror](figures/lesson16-wilson-mirror.png)
+![Schematic — Lesson 16: Wilson current mirror](../figures/lesson16-wilson-mirror.png)
+
+![Plot — Wilson current mirror](../graphs/wilson_dc.png)
 
 **Note:** The Wilson mirror uses Q3 (QCheck) to feed the output collector voltage back to Q1's base through Q1's collector, creating negative feedback that raises output resistance by roughly $\beta$ compared to the simple mirror.
 
@@ -2113,7 +2155,9 @@ wrdata cascode_dc.txt i(V1) v(n3) v(n2) v(n4)
 .end
 ```
 
-![Schematic — Lesson 16: Cascode current mirror](figures/lesson16-cascode-mirror.png)
+![Schematic — Lesson 16: Cascode current mirror](../figures/lesson16-cascode-mirror.png)
+
+![Plot — Cascode current mirror](../graphs/cascode_dc.png)
 
 **Note:** Q3 is the cascode transistor. Its base is held at a fixed bias (3 V), so Q2's collector sits at a nearly constant voltage. This minimizes Early effect on Q2 and raises output resistance by roughly $g_m r_o$.
 
@@ -2211,7 +2255,9 @@ wrdata aload_ac.txt v(d) v(vin)
 .end
 ```
 
-![Schematic — Active-loaded CS (use a PMOS as the current source)](figures/active-loaded-cs-use-a-pmos-as-the-current-source.png)
+![Schematic — Active-loaded CS (use a PMOS as the current source)](../figures/active-loaded-cs-use-a-pmos-as-the-current-source.png)
+
+![Plot — Active-loaded CS with PMOS current source](../graphs/aload_ac.png)
 
 ### 5. Analysis commands
 
@@ -2323,7 +2369,11 @@ wrdata rl_lp_ac.txt v(out)
 .end
 ```
 
-![Schematic — Lesson 2: RL low-pass: R=1k, L=10mH, output across R](figures/lesson02-rl-low-pass-r-1k-l-10mh-output-across-r.png)
+![Schematic — Lesson 2: RL low-pass: R=1k, L=10mH, output across R](../figures/lesson02-rl-low-pass-r-1k-l-10mh-output-across-r.png)
+
+![Plot — Corrected RL low-pass step response, output across R (Transient)](../graphs/rl_lp_tran.png)
+
+![Plot — Corrected RL low-pass frequency response, output across R (AC)](../graphs/rl_lp_ac.png)
 
 **What to learn:** the same two components give a high-pass or a low-pass depending on which node is the output. Always derive from the actual output node before choosing component values.
 
@@ -2518,7 +2568,7 @@ so $V_{GS}=V_{SG}=2.132\,\text{V}$. Set the NMOS gate to about **2.13 V** and th
 | 34–38 | Comparators, PLL basics and design, feedback fundamentals, oscillators (complete) |
 | 39–42 | Mixers, LNA, AM, superheterodyne receiver (complete) |
 
-This map differs from the original phase table in `LESSON1.md`. Use this map until the table is revised, so you do not look for a lesson number that was never written.
+This map differs from the original phase table in `LESSON1-17.md`. Use this map until the table is revised, so you do not look for a lesson number that was never written.
 
 ### Status
 

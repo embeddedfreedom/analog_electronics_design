@@ -312,7 +312,9 @@ wrdata fc_ac10m.txt v(z)
 .end
 ```
 
-![Schematic — Lesson 26: folded-cascode OTA, AC gain](figures/lesson26-folded-cascode-ota-ac-gain.png)
+![Schematic — Lesson 26: folded-cascode OTA, AC gain](../figures/lesson26-folded-cascode-ota-ac-gain.png)
+
+![Plot — Folded-cascode OTA, AC gain](../graphs/fc_ac10m.png)
 
 The output-resistance bench replaces the AC source and the 10 MΩ bias resistor with a DC test source:
 
@@ -700,7 +702,9 @@ wrdata ab4_tran.txt v(out) v(mid) i(VCC) i(VEE)
 .end
 ```
 
-![Schematic — Lesson 27: class AB output stage, 10 mA bias](figures/lesson27-class-ab-output-stage-10-ma-bias.png)
+![Schematic — Lesson 27: class AB output stage, 10 mA bias](../figures/lesson27-class-ab-output-stage-10-ma-bias.png)
+
+![Plot — Class AB output stage, 10 mA bias](../graphs/ab4_tran.png)
 
 **Class B (`b1.cir`):** the same output devices and emitter resistors, but the bases are tied directly to the input; the diodes and bias resistors are removed:
 
@@ -729,7 +733,9 @@ wrdata b_tran.txt v(out) v(mid) i(VCC) i(VEE)
 .end
 ```
 
-![Schematic — Lesson 27: class B output stage](figures/lesson27-class-b-output-stage.png)
+![Schematic — Lesson 27: class B output stage](../figures/lesson27-class-b-output-stage.png)
+
+![Plot — Class B output stage](../graphs/b_tran.png)
 
 **Class A (`a1.cir`):**
 
@@ -755,7 +761,9 @@ wrdata a_tran.txt v(out) v(base) v(load) i(VCC) i(VEE)
 .end
 ```
 
-![Schematic — Lesson 27: class A emitter follower, 250 mA bias](figures/lesson27-class-a-emitter-follower-250-ma-bias.png)
+![Schematic — Lesson 27: class A emitter follower, 250 mA bias](../figures/lesson27-class-a-emitter-follower-250-ma-bias.png)
+
+![Plot — Class A emitter follower, 250 mA bias](../graphs/a_tran.png)
 
 **Notes on the connections:**
 
@@ -1056,7 +1064,9 @@ wrdata ol10p_ac.txt v(out)
 .end
 ```
 
-![Schematic — Lesson 28: open-loop op-amp with CL=10p](figures/lesson28-open-loop-op-amp-with-cl-10p.png)
+![Schematic — Lesson 28: open-loop op-amp with CL=10p](../figures/lesson28-open-loop-op-amp-with-cl-10p.png)
+
+![Plot — Open-loop op-amp with CL = 10 pF](../graphs/ol10p_ac.png)
 
 The 1 GΩ resistor is a simulation helper that defines the open-loop output DC point. Without it, the output is a high-impedance node and the operating point is undefined. A real op-amp uses its own bias/CMFB network.
 
@@ -1092,7 +1102,9 @@ wrdata cl_ac_10p.txt v(out) v(in1)
 .end
 ```
 
-![Schematic — Lesson 28: two-stage op-amp, non-inverting gain 10](figures/lesson28-two-stage-op-amp-non-inverting-gain-10.png)
+![Schematic — Lesson 28: two-stage op-amp, non-inverting gain 10](../figures/lesson28-two-stage-op-amp-non-inverting-gain-10.png)
+
+![Plot — Two-stage op-amp, non-inverting gain 10, AC](../graphs/cl_ac_10p.png)
 
 Change `CL` to 10 nF or 100 nF and change the output filename to get the other two cases.
 
@@ -1126,7 +1138,9 @@ wrdata buf100n_ac.txt v(out)
 .end
 ```
 
-![Schematic — Lesson 28: unity-gain buffer, AC, CL=100n](figures/lesson28-unity-gain-buffer-ac-cl-100n.png)
+![Schematic — Lesson 28: unity-gain buffer, AC, CL=100n](../figures/lesson28-unity-gain-buffer-ac-cl-100n.png)
+
+![Plot — Unity-gain buffer, AC, CL = 100 nF](../graphs/buf100n_ac.png)
 
 **Slow-edge step (`cl_step_slow_*.cir`):**
 
@@ -1158,7 +1172,9 @@ wrdata cl_step_slow_10p.txt v(out) v(in2)
 .end
 ```
 
-![Schematic — Lesson 28: Frequency Response and Stability: Poles, Phase Margin, and Capacitive Loads](figures/lesson-28-two-stage-op-amp-non-inverting-gain-10-step.png)
+![Schematic — Lesson 28: Frequency Response and Stability: Poles, Phase Margin, and Capacitive Loads](../figures/lesson-28-two-stage-op-amp-non-inverting-gain-10-step.png)
+
+![Plot — Two-stage op-amp, non-inverting gain 10, step](../graphs/cl_step_slow_10p.png)
 
 The pulse is high from 2 µs to 13 µs, so the rising edge is at 2 µs and the falling edge at 13 µs. The 1 µs edge is slow enough that the input step itself does not dominate the output slew. Change `CL` and the filename for the 10 nF and 100 nF runs.
 
@@ -1463,7 +1479,9 @@ wrdata char_dc_5v.txt v(out)
 .end
 ```
 
-![Schematic — Lesson 29: op-amp characterization: unity-gain DC sweep](figures/lesson29-op-amp-characterization-unity-gain-dc-sweep.png)
+![Schematic — Lesson 29: op-amp characterization: unity-gain DC sweep](../figures/lesson29-op-amp-characterization-unity-gain-dc-sweep.png)
+
+![Plot — Op-amp characterization: unity-gain DC sweep](../graphs/char_dc_5v.png)
 
 For the output-swing run, change the sweep to `dc VIN 1.6 11 0.01` and the output file to `char_swing2.txt`.
 
@@ -1497,7 +1515,7 @@ print all
 .end
 ```
 
-![Schematic — Lesson 29: input offset test, 1 mV injected](figures/lesson29-input-offset-test-1-mv-injected.png)
+![Schematic — Lesson 29: input offset test, 1 mV injected](../figures/lesson29-input-offset-test-1-mv-injected.png)
 
 The 1 mV source is between `in2` and `in2x`; the feedback resistor goes to `in2x`, so the offset source is inside the loop. If you put it outside the loop, you measure the source directly, not the op-amp's response.
 
@@ -1532,7 +1550,9 @@ wrdata cmrr.txt v(out) v(cm)
 .end
 ```
 
-![Schematic — Lesson 29: CMRR, unity gain, common-mode sweep](figures/lesson29-cmrr-unity-gain-common-mode-sweep.png)
+![Schematic — Lesson 29: CMRR, unity gain, common-mode sweep](../figures/lesson29-cmrr-unity-gain-common-mode-sweep.png)
+
+![Plot — CMRR, unity gain, common-mode sweep](../graphs/cmrr.png)
 
 **Open-loop CMRR (`cmrr_open2.cir`):** drive both inputs from the same AC source and bias the output with 1 GΩ:
 
@@ -1566,7 +1586,9 @@ wrdata cmrr_open2_cm.txt v(out)
 .end
 ```
 
-![Schematic — Lesson 29: Op-Amp Characterization: Offset, CMRR, PSRR, Swing, Slew, and Settling](figures/lesson-29-open-loop-cmrr-at-4-v-cm.png)
+![Schematic — Lesson 29: Op-Amp Characterization: Offset, CMRR, PSRR, Swing, Slew, and Settling](../figures/lesson-29-open-loop-cmrr-at-4-v-cm.png)
+
+![Plot — Open-loop CMRR at 4 V common mode](../graphs/cmrr_open2_cm.png)
 
 The differential gain is measured with `V1` at `AC 0.5` and `V2` at `AC -0.5`; the CMRR is the ratio of the two output magnitudes.
 
@@ -1601,7 +1623,9 @@ wrdata mismatch_cm.txt v(out) v(cm)
 .end
 ```
 
-![Schematic — Lesson 29: Op-Amp Characterization: Offset, CMRR, PSRR, Swing, Slew, and Settling](figures/lesson-29-2-input-pair-width-mismatch-common-mode-sweep.png)
+![Schematic — Lesson 29: Op-Amp Characterization: Offset, CMRR, PSRR, Swing, Slew, and Settling](../figures/lesson-29-2-input-pair-width-mismatch-common-mode-sweep.png)
+
+![Plot — 2% input-pair width mismatch, common-mode sweep](../graphs/mismatch_cm.png)
 
 For the threshold-mismatch run, use two model cards with `Vto=1.5` and `Vto=1.56`, and leave the widths equal.
 
@@ -1636,7 +1660,9 @@ wrdata psrr_ac.txt v(out)
 .end
 ```
 
-![Schematic — Lesson 29: Op-Amp Characterization: Offset, CMRR, PSRR, Swing, Slew, and Settling](figures/lesson-29-psrr-test-unity-gain-vdd-ac-1.png)
+![Schematic — Lesson 29: Op-Amp Characterization: Offset, CMRR, PSRR, Swing, Slew, and Settling](../figures/lesson-29-psrr-test-unity-gain-vdd-ac-1.png)
+
+![Plot — PSRR test, unity gain, VDD AC 1 V](../graphs/psrr_ac.png)
 
 The AC source is in series with the DC supply. The output magnitude divided by 1 V is the supply-to-output transfer; its reciprocal is the PSRR.
 
@@ -1670,7 +1696,9 @@ wrdata step_tran.txt v(out) v(in2)
 .end
 ```
 
-![Schematic — Lesson 29: Op-Amp Characterization: Offset, CMRR, PSRR, Swing, Slew, and Settling](figures/lesson-29-slew-rate-and-settling-unity-gain-1-v-step.png)
+![Schematic — Lesson 29: Op-Amp Characterization: Offset, CMRR, PSRR, Swing, Slew, and Settling](../figures/lesson-29-slew-rate-and-settling-unity-gain-1-v-step.png)
+
+![Plot — Slew rate and settling, unity gain, 1 V step](../graphs/step_tran.png)
 
 For the 2 V step, change the pulse to `PULSE(5 7 2u 10n 10n 10u 30u)` and the output file to `step2_tran.txt`.
 
@@ -1976,7 +2004,9 @@ wrdata mac_ac.txt v(out)
 .end
 ```
 
-![Schematic — Lesson 30: behavioral op-amp macromodel test](figures/lesson30-behavioral-op-amp-macromodel-test.png)
+![Schematic — Lesson 30: behavioral op-amp macromodel test](../figures/lesson30-behavioral-op-amp-macromodel-test.png)
+
+![Plot — Behavioral op-amp macromodel test](../graphs/mac_ac.png)
 
 **Non-inverting gain 10 (`mac_g10.cir`):**
 
@@ -2000,7 +2030,9 @@ wrdata mac_g10_ac.txt v(out)
 .end
 ```
 
-![Schematic — Lesson 30: macromodel non-inverting gain 10](figures/lesson30-macromodel-non-inverting-gain-10.png)
+![Schematic — Lesson 30: macromodel non-inverting gain 10](../figures/lesson30-macromodel-non-inverting-gain-10.png)
+
+![Plot — Macromodel, non-inverting gain 10](../graphs/mac_g10_ac.png)
 
 **Unity-gain step (`mac_step.cir`):**
 
@@ -2020,7 +2052,9 @@ wrdata mac_step.txt v(out) v(inp)
 .end
 ```
 
-![Schematic — Lesson 30: macromodel unity-gain step](figures/lesson30-macromodel-unity-gain-step.png)
+![Schematic — Lesson 30: macromodel unity-gain step](../figures/lesson30-macromodel-unity-gain-step.png)
+
+![Plot — Macromodel, unity-gain step](../graphs/mac_step.png)
 
 For the small-signal step, change the pulse to `PULSE(0 0.1 1u 100n 100n 5u 10u)` and the output file to `mac_step_100m.txt`.
 
@@ -2042,7 +2076,9 @@ wrdata mac_dc2.txt v(out)
 .end
 ```
 
-![Schematic — Lesson 30: macromodel DC transfer and rails](figures/lesson30-macromodel-dc-transfer-and-rails.png)
+![Schematic — Lesson 30: macromodel DC transfer and rails](../figures/lesson30-macromodel-dc-transfer-and-rails.png)
+
+![Plot — Macromodel DC transfer and rails](../graphs/mac_dc2.png)
 
 **Open-loop AC (`mac_ol2.cir`):**
 
@@ -2064,7 +2100,9 @@ wrdata mac_ol2.txt v(out)
 .end
 ```
 
-![Schematic — Lesson 30: macromodel open-loop AC](figures/lesson30-macromodel-open-loop-ac.png)
+![Schematic — Lesson 30: macromodel open-loop AC](../figures/lesson30-macromodel-open-loop-ac.png)
+
+![Plot — Macromodel, open-loop AC](../graphs/mac_ol2.png)
 
 The open-loop bench needs the offset zeroed and the 1 GΩ output bias; without them, the output saturates at a rail and the AC analysis is meaningless.
 
@@ -2313,7 +2351,9 @@ wrdata l31_inv_ac.txt v(out) i(VIN)
 .end
 ```
 
-![Schematic — Lesson 31: inverting amplifier, gain -10](figures/lesson31-inverting-amplifier-gain-10.png)
+![Schematic — Lesson 31: inverting amplifier, gain -10](../figures/lesson31-inverting-amplifier-gain-10.png)
+
+![Plot — Inverting amplifier, gain −10](../graphs/l31_inv_ac.png)
 
 **Non-inverting amplifier, gain +10 (`l31_noninv_ac.cir`):**
 
@@ -2337,7 +2377,9 @@ wrdata l31_noninv_ac.txt v(out) i(VIN)
 .end
 ```
 
-![Schematic — Lesson 31: non-inverting amplifier, gain +10](figures/lesson31-non-inverting-amplifier-gain-10.png)
+![Schematic — Lesson 31: non-inverting amplifier, gain +10](../figures/lesson31-non-inverting-amplifier-gain-10.png)
+
+![Plot — Non-inverting amplifier, gain +10](../graphs/l31_noninv_ac.png)
 
 **Difference amplifier, differential mode (`l31_diff_dm.cir`) and common-mode mode (`l31_diff_cm.cir`):**
 
@@ -2364,7 +2406,9 @@ wrdata l31_diff_dm.txt v(out)
 .end
 ```
 
-![Schematic — Lesson 31: difference amplifier, differential input V2 = 1, V1 = 0](figures/lesson31-difference-amplifier-differential-input-v2-1-v1-0.png)
+![Schematic — Lesson 31: difference amplifier, differential input V2 = 1, V1 = 0](../figures/lesson31-difference-amplifier-differential-input-v2-1-v1-0.png)
+
+![Plot — Difference amplifier, differential input V2 = 1, V1 = 0](../graphs/l31_diff_dm.png)
 
 For the common-mode run, set `V1 s1 0 DC 0 AC 1` and `V2 s2 0 DC 0 AC 1` (both inputs driven equally) and write `l31_diff_cm.txt`. Mismatch runs change one resistor by ±1% (e.g. `R4 inp 0 101k`) or all four for the worst case.
 
@@ -2388,7 +2432,9 @@ wrdata l31_sine_100k_3v.txt v(out) v(src)
 .end
 ```
 
-![Schematic — Lesson 31: slew-limited sine: non-inverting gain 10, 100 kHz, 3 Vpk input](figures/lesson31-slew-limited-sine-non-inverting-gain-10-100-khz-3-vpk-input.png)
+![Schematic — Lesson 31: slew-limited sine: non-inverting gain 10, 100 kHz, 3 Vpk input](../figures/lesson31-slew-limited-sine-non-inverting-gain-10-100-khz-3-vpk-input.png)
+
+![Plot — Slew-limited sine: non-inverting gain 10, 100 kHz, 3 Vpk input](../graphs/l31_sine_100k_3v.png)
 
 For the clean cases, change the amplitude/frequency as in the table (e.g. `SIN(0 0.1765 150k)` for the 150 kHz / 1 Vpk clean case, `tran 5n 80u`). Compute THD in Python from the last 4 integer cycles with no window (ngspice `four` is unavailable in this build).
 
@@ -2574,7 +2620,9 @@ wrdata l32_int_drift.txt v(out)
 .end
 ```
 
-![Schematic — Lesson 32: pure integrator: offset drifts output to the rail](figures/lesson32-pure-integrator-offset-drifts-output-to-the-rail.png)
+![Schematic — Lesson 32: pure integrator: offset drifts output to the rail](../figures/lesson32-pure-integrator-offset-drifts-output-to-the-rail.png)
+
+![Plot — Pure integrator: offset drifts output to the rail](../graphs/l32_int_drift.png)
 
 **Pure integrator: square wave in, triangle out (`l32_int_square.cir`):**
 
@@ -2597,7 +2645,9 @@ wrdata l32_int_square.txt v(out) v(src)
 .end
 ```
 
-![Schematic — Lesson 32: integrator: square in, triangle out (R = 10k, C = 10n, RC = 100 us)](figures/lesson32-integrator-square-in-triangle-out-r-10k-c-10n-rc-100-us.png)
+![Schematic — Lesson 32: integrator: square in, triangle out (R = 10k, C = 10n, RC = 100 us)](../figures/lesson32-integrator-square-in-triangle-out-r-10k-c-10n-rc-100-us.png)
+
+![Plot — Integrator: square in, triangle out (R = 10 kΩ, C = 10 nF)](../graphs/l32_int_square.png)
 
 **Lossy integrator AC (`l32_lossy_ac.cir`):**
 
@@ -2622,7 +2672,9 @@ wrdata l32_lossy_ac.txt v(out)
 .end
 ```
 
-![Schematic — Lesson 32: lossy integrator AC: R1 = 10k, C = 10n, Rf = 1Meg](figures/lesson32-lossy-integrator-ac-r1-10k-c-10n-rf-1meg.png)
+![Schematic — Lesson 32: lossy integrator AC: R1 = 10k, C = 10n, Rf = 1Meg](../figures/lesson32-lossy-integrator-ac-r1-10k-c-10n-rf-1meg.png)
+
+![Plot — Lossy integrator AC: R1 = 10 kΩ, C = 10 nF, Rf = 1 MΩ](../graphs/l32_lossy_ac.png)
 
 **Lossy integrator square wave (settled) (`l32_lossy_square.cir`):** same as above but `VIN src 0 PULSE(-1 1 0 1u 1u 0.499m 1m)` and `tran 2u 100m 0 2u uic`, writing `v(out) v(src)`.
 
@@ -2650,7 +2702,9 @@ wrdata l32_diff_ac.txt v(out)
 .end
 ```
 
-![Schematic — Lesson 32: practical differentiator: R1 = 1k, C1 = 10n, Rf = 10k, Cf = 100p](figures/lesson32-practical-differentiator-r1-1k-c1-10n-rf-10k-cf-100p.png)
+![Schematic — Lesson 32: practical differentiator: R1 = 1k, C1 = 10n, Rf = 10k, Cf = 100p](../figures/lesson32-practical-differentiator-r1-1k-c1-10n-rf-10k-cf-100p.png)
+
+![Plot — Practical differentiator: R1 = 1 kΩ, C1 = 10 nF, Rf = 10 kΩ, Cf = 100 pF](../graphs/l32_diff_ac.png)
 
 **Differentiator: triangle in, square out (`l32_tri_square.cir`):**
 
@@ -2674,7 +2728,9 @@ wrdata l32_tri_square.txt v(out) v(src)
 .end
 ```
 
-![Schematic — Lesson 32: differentiator: triangle in, square out (Cf = 100p)](figures/lesson32-differentiator-triangle-in-square-out-cf-100p.png)
+![Schematic — Lesson 32: differentiator: triangle in, square out (Cf = 100p)](../figures/lesson32-differentiator-triangle-in-square-out-cf-100p.png)
+
+![Plot — Differentiator: triangle in, square out (Cf = 100 pF)](../graphs/l32_tri_square.png)
 
 **Integrator slew test (`l32_slew_int_clean.cir`, ±3 V clean):** same as the drift netlist but `VIN src 0 PULSE(-3 3 0 10n 10n 5u 10u)`, `C1 inn out 1n`, `tran 5n 40u 0 5n uic`. For the slew-limited case change the pulse to ±12 V; the output slope clamps at 0.976 V/µs.
 
@@ -2890,7 +2946,9 @@ wrdata l33_sklp_k1586.txt v(out)
 .end
 ```
 
-![Schematic — Lesson 33: Sallen-Key low-pass, R = 10k, C = 10n, f0 = 1591.5 Hz, K = 1.586](figures/lesson33-sallen-key-low-pass-r-10k-c-10n-f0-1591-5-hz-k-1-586.png)
+![Schematic — Lesson 33: Sallen-Key low-pass, R = 10k, C = 10n, f0 = 1591.5 Hz, K = 1.586](../figures/lesson33-sallen-key-low-pass-r-10k-c-10n-f0-1591-5-hz-k-1-586.png)
+
+![Plot — Sallen–Key low-pass, f0 = 1591.5 Hz, K = 1.586](../graphs/l33_sklp_k1586.png)
 
 For the other $K$ values change `RF`: `0` ($K=1$, $Q=0.5$), `10k` ($K=2$, $Q=1$), `18k` ($K=2.8$, $Q=5$). For the sensitivity case use `18.18k` ($K$ +1%). For the high-bandwidth case use $R=1\,\text{k}$, $C=1\,\text{nF}$ ($f_0\approx159\,\text{kHz}$) to watch finite-GBW move the response.
 
@@ -2921,7 +2979,9 @@ wrdata l33_skbp_q5.txt v(out)
 .end
 ```
 
-![Schematic — Lesson 33: Sallen-Key band-pass, equal R = 10k C = 10n, f0 = 2250.8 Hz, Q = 5](figures/lesson33-sallen-key-band-pass-equal-r-10k-c-10n-f0-2250-8-hz-q-5.png)
+![Schematic — Lesson 33: Sallen-Key band-pass, equal R = 10k C = 10n, f0 = 2250.8 Hz, Q = 5](../figures/lesson33-sallen-key-band-pass-equal-r-10k-c-10n-f0-2250-8-hz-q-5.png)
+
+![Plot — Sallen–Key band-pass, f0 = 2250.8 Hz, Q = 5](../graphs/l33_skbp_q5.png)
 
 For $Q=2$ change `RF` to `22.93k` ($K=3.2929$).
 
@@ -2950,7 +3010,9 @@ wrdata l33_mfb_1k_q5.txt v(out)
 .end
 ```
 
-![Schematic — Lesson 33: MFB band-pass, f0 = 1 kHz, Q = 5, H0 = 1](figures/lesson33-mfb-band-pass-f0-1-khz-q-5-h0-1.png)
+![Schematic — Lesson 33: MFB band-pass, f0 = 1 kHz, Q = 5, H0 = 1](../figures/lesson33-mfb-band-pass-f0-1-khz-q-5-h0-1.png)
+
+![Plot — MFB band-pass, f0 = 1 kHz, Q = 5, H0 = 1](../graphs/l33_mfb_1k_q5.png)
 
 For the finite-GBW cases keep the resistors and change `C1`/`C2` to `10n` ($f_0\to10\,\text{kHz}$) or `1n` ($f_0\to100\,\text{kHz}$). For the tolerance case change `R2` to `16.695k` (+5%).
 
@@ -3140,7 +3202,9 @@ wrdata l34_comp_tran.txt v(out) v(in)
 .end
 ```
 
-![Schematic — Lesson 34: basic comparator: open-loop op-amp comparing input to 0.5 V reference](figures/lesson34-basic-comparator-open-loop-op-amp-comparing-input-to-0-5-v-reference.png)
+![Schematic — Lesson 34: basic comparator: open-loop op-amp comparing input to 0.5 V reference](../figures/lesson34-basic-comparator-open-loop-op-amp-comparing-input-to-0-5-v-reference.png)
+
+![Plot — Basic comparator: input compared to 0.5 V reference](../graphs/l34_comp_tran.png)
 
 **Comparator DC sweep: measure switching threshold (`l34_comp_dcsweep.cir`):**
 
@@ -3161,7 +3225,9 @@ wrdata l34_comp_dcsweep.txt v(out) v(in)
 .end
 ```
 
-![Schematic — Lesson 34: comparator DC sweep: vin swept, ref = 0.5 V](figures/lesson34-comparator-dc-sweep-vin-swept-ref-0-5-v.png)
+![Schematic — Lesson 34: comparator DC sweep: vin swept, ref = 0.5 V](../figures/lesson34-comparator-dc-sweep-vin-swept-ref-0-5-v.png)
+
+![Plot — Comparator DC sweep: vin swept, ref = 0.5 V](../graphs/l34_comp_dcsweep.png)
 
 **Schmitt trigger with hysteresis (`l34_schmitt.cir`):**
 
@@ -3185,7 +3251,9 @@ wrdata l34_schmitt_tran.txt v(out) v(in) v(nplus)
 .end
 ```
 
-![Schematic — Lesson 34: Schmitt trigger: non-inverting configuration with hysteresis](figures/lesson34-schmitt-trigger-non-inverting-configuration-with-hysteresis.png)
+![Schematic — Lesson 34: Schmitt trigger: non-inverting configuration with hysteresis](../figures/lesson34-schmitt-trigger-non-inverting-configuration-with-hysteresis.png)
+
+![Plot — Schmitt trigger, non-inverting hysteresis](../graphs/l34_schmitt_tran.png)
 
 **Window comparator (`l34_window_comp.cir`):**
 
@@ -3211,7 +3279,9 @@ wrdata l34_window_dc.txt v(out1) v(out2) v(in)
 .end
 ```
 
-![Schematic — Lesson 34: window comparator: two thresholds, +0.5 V and −0.5 V](figures/lesson34-window-comparator-two-thresholds-0-5-v-and-0-5-v.png)
+![Schematic — Lesson 34: window comparator: two thresholds, +0.5 V and −0.5 V](../figures/lesson34-window-comparator-two-thresholds-0-5-v-and-0-5-v.png)
+
+![Plot — Window comparator: thresholds ±0.5 V](../graphs/l34_window_dc.png)
 
 **Offset voltage test (`l34_comp_offset.cir`): sweep input around 0 V with reference at 0 V to observe the ~1 mV offset shift.**
 
@@ -3237,7 +3307,9 @@ wrdata l34_relax_tran.txt v(out) v(inn) v(nplus)
 .end
 ```
 
-![Schematic — Lesson 34: relaxation oscillator: Schmitt trigger + RC integrator](figures/lesson34-relaxation-oscillator-schmitt-trigger-rc-integrator.png)
+![Schematic — Lesson 34: relaxation oscillator: Schmitt trigger + RC integrator](../figures/lesson34-relaxation-oscillator-schmitt-trigger-rc-integrator.png)
+
+![Plot — Relaxation oscillator: Schmitt trigger + RC integrator](../graphs/l34_relax_tran.png)
 
 Note: the op-amp macromodel now includes an internal-node clamp (`Bclamp`) so positive feedback cannot latch the internal high-impedance node. With the corrected RC-integrator topology the circuit oscillates at ≈12.82 kHz.
 
@@ -3406,7 +3478,9 @@ wrdata l35_cp_lf_tran.txt v(cp) v(vctrl) v(up) v(dn)
 .end
 ```
 
-![Schematic — Lesson 35: Charge pump and loop filter](figures/lesson35-charge-pump-and-loop-filter.png)
+![Schematic — Lesson 35: Charge pump and loop filter](../figures/lesson35-charge-pump-and-loop-filter.png)
+
+![Plot — Charge pump and loop filter](../graphs/l35_cp_lf_tran.png)
 
 **Lag-lead loop filter (`l35_lag_lead.cir`): adds a series resistor $R_2$ with $C$ for better damping:**
 
@@ -3429,7 +3503,9 @@ wrdata l35_lag_lead_tran.txt v(cp) v(vctrl) v(nfilt) v(up) v(dn)
 .end
 ```
 
-![Schematic — Lesson 35: Lag-lead loop filter](figures/lesson35-lag-lead-loop-filter.png)
+![Schematic — Lesson 35: Lag-lead loop filter](../figures/lesson35-lag-lead-loop-filter.png)
+
+![Plot — Lag-lead loop filter](../graphs/l35_lag_lead_tran.png)
 
 **VCO: Colpitts oscillator with voltage-tunable capacitance (simulated by changing C)** — see Lesson 36 circuit (`l36_colpitts.cir`). The oscillation frequency varies from ~352 kHz (C = 5 nF) to ~147 kHz (C = 25 nF), demonstrating the VCO principle.
 
@@ -3608,7 +3684,9 @@ wrdata l36_colpitts_tran.txt v(tank) v(emitter)
 .end
 ```
 
-![Schematic — Lesson 36: Colpitts oscillator / VCO core](figures/lesson36-colpitts-oscillator-vco-core.png)
+![Schematic — Lesson 36: Colpitts oscillator / VCO core](../figures/lesson36-colpitts-oscillator-vco-core.png)
+
+![Plot — Colpitts oscillator / VCO core](../graphs/l36_colpitts_tran.png)
 
 **Colpitts with different capacitance for tuning curve (`l36_colpitts_5n.cir`, `l36_colpitts_25n.cir`):** same circuit but change C1 and C2 to 5 nF or 25 nF.
 
@@ -3691,7 +3769,9 @@ wrdata pll_data.dat v(ctrl) v(freq) v(ref) v(vco)
 .end
 ```
 
-![Schematic — Lesson 36: Complete behavioral PLL lock-in demo](figures/lesson36-complete-behavioral-pll-lock-in-demo.png)
+![Schematic — Lesson 36: Complete behavioral PLL lock-in demo](../figures/lesson36-complete-behavioral-pll-lock-in-demo.png)
+
+![Plot — Complete behavioral PLL lock-in demo](../graphs/pll_data.png)
 
 **VCO is mathematical/behavioral:** The VCO (B3) is a behavioral voltage source that computes the phase directly as `2·π·9500·time + 2·π·5000·∫V(ctrl)·dt`. It is not built from discrete transistors or an op-amp oscillator. ngspice has no native VCO block, so the phase and frequency are computed behaviorally. The loop still demonstrates real PLL behavior: phase detector → loop filter → VCO → feedback, with lock-in observable in the control voltage and normalized frequency traces.
 
@@ -3847,7 +3927,9 @@ wrdata l37_fb_ac.txt v(out) v(in) v(fb)
 .end
 ```
 
-![Schematic — Lesson 37: Non-inverting amplifier with feedback - loop gain measurement](figures/lesson37-non-inverting-amplifier-with-feedback-loop-gain-measurement.png)
+![Schematic — Lesson 37: Non-inverting amplifier with feedback - loop gain measurement](../figures/lesson37-non-inverting-amplifier-with-feedback-loop-gain-measurement.png)
+
+![Plot — Non-inverting amplifier with feedback, loop gain](../graphs/l37_fb_ac.png)
 
 **Inverting amplifier with feedback (`l37_inv.cir`):**
 
@@ -3871,7 +3953,9 @@ wrdata l37_inv_ac.txt v(out) v(in) v(inn)
 .end
 ```
 
-![Schematic — Lesson 37: Inverting amplifier with feedback](figures/lesson37-inverting-amplifier-with-feedback.png)
+![Schematic — Lesson 37: Inverting amplifier with feedback](../figures/lesson37-inverting-amplifier-with-feedback.png)
+
+![Plot — Inverting amplifier with feedback](../graphs/l37_inv_ac.png)
 
 **Loop gain measurement (break feedback at fb) (`l37_loopgain.cir`):**
 
@@ -3896,7 +3980,9 @@ wrdata l37_loopgain.txt v(out) v(fb) v(test) v(in)
 .end
 ```
 
-![Schematic — Lesson 37: Loop gain measurement - break feedback at fb](figures/lesson37-loop-gain-measurement-break-feedback-at-fb.png)
+![Schematic — Lesson 37: Loop gain measurement - break feedback at fb](../figures/lesson37-loop-gain-measurement-break-feedback-at-fb.png)
+
+![Plot — Loop gain measurement, break feedback at fb](../graphs/l37_loopgain.png)
 
 **Open-loop gain test:** connect `X1 in 0 out vcc vee OPAMP` (non-inverting input to signal, inverting input grounded) and measure AC gain. Compare to closed-loop.
 
@@ -4069,7 +4155,9 @@ wrdata l38_wien_tran.txt v(out) v(inp) v(inn)
 .end
 ```
 
-![Schematic — Lesson 38: Wien bridge oscillator](figures/lesson38-wien-bridge-oscillator.png)
+![Schematic — Lesson 38: Wien bridge oscillator](../figures/lesson38-wien-bridge-oscillator.png)
+
+![Plot — Wien bridge oscillator](../graphs/l38_wien_tran.png)
 
 **Gain-setting for Wien bridge.** The non-inverting gain is $1+R_f/R_g$; with $R_f=22$ kΩ and $R_g=10$ kΩ it is 3.2, slightly above the required 3. The RC network from `out` to `inp` is the Wien lead-lag network; the gain divider is in the inverting path. Change $R_f$ to 15 kΩ (gain 2.5, oscillation dies) or 25 kΩ (gain 3.5, grows until clipping) to demonstrate the Barkhausen criterion. The exact gain-3 case ($R_f=20$ kΩ) is marginal and settles to zero with an ideal lossless network; real oscillators add AGC.
 
@@ -4104,7 +4192,9 @@ wrdata l38_phase_shift_tran.txt v(out) v(inn) v(n1) v(n2) v(n3)
 .end
 ```
 
-![Schematic — Lesson 38: Phase-shift oscillator - three RC stages + inverting op-amp](figures/lesson38-phase-shift-oscillator-three-rc-stages-inverting-op-amp.png)
+![Schematic — Lesson 38: Phase-shift oscillator - three RC stages + inverting op-amp](../figures/lesson38-phase-shift-oscillator-three-rc-stages-inverting-op-amp.png)
+
+![Plot — Phase-shift oscillator, three buffered RC stages](../graphs/l38_phase_shift_tran.png)
 
 **Relaxation oscillator (`l34_relax_osc.cir`)** — see Lesson 34 corrected circuit; it oscillates at ≈12.82 kHz.
 
@@ -4406,7 +4496,9 @@ wrdata l39_ideal_tran.txt v(out) v(rf_in) v(lo_in)
 .end
 ```
 
-![Schematic — Lesson 39: Ideal behavioral mixer (multiplier)](figures/lesson39-ideal-behavioral-mixer-multiplier.png)
+![Schematic — Lesson 39: Ideal behavioral mixer (multiplier)](../figures/lesson39-ideal-behavioral-mixer-multiplier.png)
+
+![Plot — Ideal behavioral mixer (multiplier)](../graphs/l39_ideal_tran.png)
 
 **Diode ring mixer** (`l39_diode_ring.cir`):
 
@@ -4434,7 +4526,9 @@ wrdata l39_ring_tran.txt v(ct_rf) v(rf_in) v(lo_in)
 .end
 ```
 
-![Schematic — Lesson 39: Diode ring mixer](figures/lesson39-diode-ring-mixer.png)
+![Schematic — Lesson 39: Diode ring mixer](../figures/lesson39-diode-ring-mixer.png)
+
+![Plot — Diode ring mixer with ideal baluns](../graphs/l39_ring_tran.png)
 
 **Gilbert cell** (`l39_gilbert.cir`):
 
@@ -4467,7 +4561,9 @@ wrdata l39_gilbert_tran.txt v(if_out) v(rf_p) v(rf_n) v(lo_p)
 .end
 ```
 
-![Schematic — Lesson 39: Gilbert cell mixer](figures/lesson39-gilbert-cell-mixer.png)
+![Schematic — Lesson 39: Gilbert cell mixer](../figures/lesson39-gilbert-cell-mixer.png)
+
+![Plot — Gilbert cell mixer](../graphs/l39_gilbert_tran.png)
 
 ---
 
@@ -4708,7 +4804,9 @@ wrdata l40_lna_ac.txt v(out) v(rf_in)
 .end
 ```
 
-![Schematic — Lesson 40: LNA - common-emitter amplifier](figures/lesson40-lna-common-emitter-amplifier.png)
+![Schematic — Lesson 40: LNA - common-emitter amplifier](../figures/lesson40-lna-common-emitter-amplifier.png)
+
+![Plot — LNA common-emitter amplifier](../graphs/l40_lna_ac.png)
 
 **LNA with smaller feedback resistor** (`l40_lna_gain.cir`): Higher gain with $R_C = 1\,\text{k}\Omega$
 
@@ -4735,7 +4833,9 @@ wrdata l40_lna_gain_ac.txt v(out) v(rf_in)
 .end
 ```
 
-![Schematic — Lesson 40: LNA - higher gain](figures/lesson40-lna-higher-gain.png)
+![Schematic — Lesson 40: LNA - higher gain](../figures/lesson40-lna-higher-gain.png)
+
+![Plot — LNA higher gain](../graphs/l40_lna_gain_ac.png)
 
 ---
 
@@ -4921,7 +5021,9 @@ wrdata l41_am_tran.txt v(am_out) v(mod_in) v(det_out) v(carrier)
 .end
 ```
 
-![Schematic — Lesson 41: AM modulation and demodulation](figures/lesson41-am-modulation-and-demodulation.png)
+![Schematic — Lesson 41: AM modulation and demodulation](../figures/lesson41-am-modulation-and-demodulation.png)
+
+![Plot — AM modulation and demodulation](../graphs/l41_am_tran.png)
 
 **AM modulator using transistor nonlinearity** (`l41_am_transistor.cir`):
 
@@ -4948,7 +5050,9 @@ wrdata l41_am_tx_tran.txt v(out) v(mod_in) v(carrier)
 .end
 ```
 
-![Schematic — Lesson 41: AM modulator using transistor nonlinearity](figures/lesson41-am-modulator-using-transistor-nonlinearity.png)
+![Schematic — Lesson 41: AM modulator using transistor nonlinearity](../figures/lesson41-am-modulator-using-transistor-nonlinearity.png)
+
+![Plot — AM modulator using transistor nonlinearity](../graphs/l41_am_tx_tran.png)
 
 **AM demodulator (envelope detector)** — already included in l41_am_mod.cir:
 
@@ -5145,7 +5249,9 @@ wrdata l42_superhet_tran.txt v(if_filt) v(if2) v(det_out) v(rf_in)
 .end
 ```
 
-![Schematic — Lesson 42: Superheterodyne receiver - complete chain](figures/lesson42-superheterodyne-receiver-complete-chain.png)
+![Schematic — Lesson 42: Superheterodyne receiver - complete chain](../figures/lesson42-superheterodyne-receiver-complete-chain.png)
+
+![Plot — Superheterodyne receiver, complete chain](../graphs/l42_superhet_tran.png)
 
 ---
 

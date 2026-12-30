@@ -74,7 +74,7 @@ def element_lines(netlist: str) -> list[str]:
 def find_figure_blocks(lines: list[str]):
     """Yield (figure_stem, netlist_text) for each figure preceded by a fence."""
     for idx, line in enumerate(lines):
-        m = re.search(r"!\[[^\]]*\]\(figures/([^)]+)\.png\)", line)
+        m = re.search(r"!\[[^\]]*\]\((?:\.\./)?figures/([^)]+)\.png\)", line)
         if not m:
             continue
         end = idx - 1

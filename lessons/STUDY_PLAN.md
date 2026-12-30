@@ -196,12 +196,13 @@ If you are rusty on any of these, spend a week reviewing before starting Lesson 
 
 | Document | Contents |
 |----------|----------|
-| `LESSON1-17.md` | Lessons 1–17 |
-| `LESSON18-25.md` | Lessons 18–25 |
-| `LESSON26-42.md` | Lessons 26–42 |
+| `lessons/LESSON1-17.md` | Lessons 1–17 |
+| `lessons/LESSON18-25.md` | Lessons 18–25 |
+| `lessons/LESSON26-42.md` | Lessons 26–42 |
 
-Each lesson directory contains the netlist `.cir` files referenced in the lesson. Run them with:
+Standalone `.cir` netlists live in `netlist/` (keep `opamp.sub` alongside them). Run them with:
 ```bash
+cd netlist
 ngspice -b <netlist>.cir > <netlist>.log 2>&1
 ```
 

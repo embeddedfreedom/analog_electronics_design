@@ -20,10 +20,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
     <title>Analog Electronics Slow Burn — Curated Circuit &amp; Simulation Atlas</title>
     <meta name="description" content="A standalone 42-lesson curated set of analog electronics circuits, aiSPICE schematics, and validated ngspice 36 simulations covering foundations, devices, amplifier core, applications, and RF systems.">
     <meta name="author" content="Diptopal Basu">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23155e4b'/%3E%3Cpath d='M6 20h7l3-8 4 12 3-4h3' fill='none' stroke='%23dfe9f2' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='6' cy='20' r='2.2' fill='%23d98a3c'/%3E%3Ccircle cx='26' cy='20' r='2.2' fill='%23d98a3c'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23155e4b'/%3E%3Cpath d='M6 20h7l3-8 4 12 3-4h3' fill='none' stroke='%23e8edf2' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='6' cy='20' r='2.2' fill='%23e0904d'/%3E%3Ccircle cx='26' cy='20' r='2.2' fill='%23e0904d'/%3E%3C/svg%3E">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,33 +32,69 @@
 
     <style>
         :root {
-            --paper: #dfe9f2;
-            --paper-deep: #cfdde9;
-            --card: #f8fbfe;
-            --plate-head: #d8e5f0;
-            --ink: #171a1f;
-            --ink-soft: #3f4650;
-            --muted: #636b76;
-            --rule: #bdd0df;
-            --rule-strong: #8faabf;
-            --emerald: #155e4b;
-            --emerald-dark: #0e4436;
-            --emerald-tint: #e7f1ed;
-            --copper: #b4651d;
-            --copper-dark: #8e4c12;
-            --copper-tint: #f8eee3;
-            --footer-bg: #18201d;
-            --footer-ink: #e8e5dc;
+            --paper: #0b1216;
+            --paper-deep: #121b23;
+            --card: #16212c;
+            --plate-head: #1d2c39;
+            --ink: #e8edf2;
+            --ink-soft: #a8b7c4;
+            --muted: #8a9ba8;
+            --rule: #2d4354;
+            --rule-strong: #466275;
+            --emerald: #3fc39a;
+            --emerald-bright: #64d9b4;
+            --emerald-dark: #2e9574;
+            --emerald-tint: #122d23;
+            --emerald-border: rgba(63, 195, 154, 0.32);
+            --copper: #e0904d;
+            --copper-bright: #eba66a;
+            --copper-dark: #b4651d;
+            --copper-tint: #2d2216;
+            --copper-border: rgba(224, 144, 77, 0.35);
+            --on-accent: #0b1216;
+            --topbar-bg: rgba(18, 27, 35, 0.94);
+            --backdrop-bg: rgba(7, 11, 15, 0.86);
+            --lb-nav-bg: rgba(22, 33, 45, 0.94);
+            --footer-bg: #060a0b;
+            --footer-ink: #d8e0e8;
+            /* ── Oscilloscope plate tones ── */
+            --scope-bg: #0c1115;
+            --scope-head: #12191f;
+            --scope-border: #2c3e4b;
+            --scope-btn-hover: #10171d;
+            --scope-toggle-bg: #101920;
+            --scope-id: #ffd23f;
+            --scope-caption: #b7c7d2;
+            --scope-accent: #38d9f5;
+            --scope-nav-bg: rgba(18, 25, 31, 0.9);
+            --scope-nav-border: #3c505e;
+            --scope-nav-text: #e5edf2;
+            /* ── Code / terminal panel tones ── */
+            --code-bg: #101820;
+            --code-text: #e3ecf2;
+            --code-head: #0b1117;
+            --code-border: #273846;
+            --code-muted: #93a7b8;
+            --code-copy-border: #3b5163;
+            --code-copy-text: #d5e1ea;
+            --code-comment: #7aa397;
             --font-display: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
             --font-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
             --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
             --radius: 4px;
-            --shadow-plate: 0 2px 10px rgba(23, 26, 31, 0.05);
-            --shadow-lift: 0 10px 26px rgba(23, 26, 31, 0.10);
+            --shadow-plate: 0 2px 10px rgba(0, 0, 0, 0.35);
+            --shadow-scope: 0 6px 22px rgba(0, 0, 0, 0.45);
+            --shadow-lift: 0 10px 26px rgba(0, 0, 0, 0.45);
+            --shadow-dialog: 0 24px 60px rgba(0, 0, 0, 0.6);
         }
 
         *, *::before, *::after {
             box-sizing: border-box;
+        }
+
+        ::selection {
+            background: var(--emerald);
+            color: var(--on-accent);
         }
 
         html {
@@ -70,9 +107,9 @@
             color: var(--ink);
             background-color: var(--paper);
             background-image:
-                radial-gradient(rgba(23, 26, 31, 0.11) 1px, transparent 1px),
-                linear-gradient(to right, rgba(21, 94, 75, 0.028) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(21, 94, 75, 0.028) 1px, transparent 1px);
+                radial-gradient(rgba(232, 237, 242, 0.08) 1px, transparent 1px),
+                linear-gradient(to right, rgba(63, 195, 154, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(63, 195, 154, 0.04) 1px, transparent 1px);
             background-size: 22px 22px, 110px 110px, 110px 110px;
             line-height: 1.58;
             -webkit-font-smoothing: antialiased;
@@ -84,7 +121,7 @@
         }
 
         a:hover {
-            color: var(--emerald-dark);
+            color: var(--emerald-bright);
             text-decoration: underline;
         }
 
@@ -102,7 +139,7 @@
             position: sticky;
             top: 0;
             z-index: 900;
-            background: rgba(223, 233, 242, 0.94);
+            background: var(--topbar-bg);
             backdrop-filter: blur(10px);
             border-bottom: 1px solid var(--rule-strong);
         }
@@ -207,9 +244,9 @@
             font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 0.08em;
-            color: var(--copper-dark);
+            color: var(--copper);
             background: var(--copper-tint);
-            border: 1px solid rgba(180, 101, 29, 0.35);
+            border: 1px solid var(--copper-border);
             padding: 4px 10px;
             border-radius: var(--radius);
             margin-bottom: 18px;
@@ -274,13 +311,14 @@
 
         .btn-primary {
             background: var(--emerald);
-            color: #fff;
+            color: var(--on-accent);
             border-color: var(--emerald-dark);
         }
 
         .btn-primary:hover {
-            background: var(--emerald-dark);
-            color: #fff;
+            background: var(--emerald-bright);
+            border-color: var(--emerald-bright);
+            color: var(--on-accent);
         }
 
         .btn-outline {
@@ -304,7 +342,7 @@
 
         /* ── Schematic Plate Frame ── */
         .plate {
-            background: #ffffff;
+            background: var(--card);
             border: 1px solid var(--rule-strong);
             border-radius: var(--radius);
             overflow: hidden;
@@ -337,14 +375,14 @@
             width: 100%;
             padding: 14px;
             border: 0;
-            background: #ffffff;
+            background: var(--card);
             cursor: zoom-in;
             text-align: center;
             transition: background 0.15s ease;
         }
 
         .plate-btn:hover {
-            background: #eef4f9;
+            background: var(--plate-head);
         }
 
         .plate-btn img {
@@ -354,40 +392,46 @@
             margin: 0 auto;
         }
 
+        /* Adapt white-background schematic PNGs to dark theme without affecting oscilloscope graphs */
+        img[src^="figures/"] {
+            filter: invert(1) hue-rotate(180deg);
+            mix-blend-mode: lighten;
+        }
+
         /* ── Dark Oscilloscope Plate Frame ── */
         .plate.scope-plate {
-            background: #0c1115;
-            border-color: #2b3c47;
-            box-shadow: 0 6px 22px rgba(12, 17, 21, 0.22);
+            background: var(--scope-bg);
+            border-color: var(--scope-border);
+            box-shadow: var(--shadow-scope);
         }
 
         .plate.scope-plate .plate-head {
-            background: #12191f;
-            border-bottom-color: #24333d;
-            color: #93a7b4;
+            background: var(--scope-head);
+            border-bottom-color: var(--scope-border);
+            color: var(--ink-soft);
         }
 
         .plate.scope-plate .plate-id {
-            color: #ffd23f;
+            color: var(--scope-id);
         }
 
         .plate.scope-plate .plate-btn {
-            background: #0c1115;
+            background: var(--scope-bg);
             padding: 6px;
         }
 
         .plate.scope-plate .plate-btn:hover {
-            background: #10171d;
+            background: var(--scope-btn-hover);
         }
 
         .plate.scope-plate .plate-foot {
-            background: #12191f;
-            border-top-color: #24333d;
-            color: #b7c7d2;
+            background: var(--scope-head);
+            border-top-color: var(--scope-border);
+            color: var(--scope-caption);
         }
 
         .plate.scope-plate .plate-foot strong {
-            color: #38d9f5;
+            color: var(--scope-accent);
         }
 
         .plate-foot {
@@ -397,7 +441,7 @@
             gap: 10px;
             flex-wrap: wrap;
             padding: 9px 12px;
-            background: #f1f6fb;
+            background: var(--paper-deep);
             border-top: 1px solid var(--rule);
             font-family: var(--font-mono);
             font-size: 0.71rem;
@@ -405,7 +449,7 @@
         }
 
         .plate-foot strong {
-            color: var(--copper-dark);
+            color: var(--copper);
         }
 
         /* ── Metrics Strip ── */
@@ -509,7 +553,7 @@
             font-family: var(--font-mono);
             font-size: 0.72rem;
             font-weight: 600;
-            color: var(--copper-dark);
+            color: var(--copper);
             letter-spacing: 0.06em;
             margin-bottom: 8px;
         }
@@ -562,7 +606,7 @@
         .featured-meta {
             padding: 12px 14px;
             border-top: 1px solid var(--rule);
-            background: #f1f6fb;
+            background: var(--paper-deep);
             flex: 1;
             display: flex;
             flex-direction: column;
@@ -588,9 +632,9 @@
         .featured-val {
             font-family: var(--font-mono);
             font-size: 0.72rem;
-            color: var(--copper-dark);
+            color: var(--copper);
             background: var(--copper-tint);
-            border: 1px solid rgba(180, 101, 29, 0.28);
+            border: 1px solid var(--copper-border);
             padding: 3px 8px;
             border-radius: 3px;
             display: inline-block;
@@ -636,7 +680,7 @@
         .tab-btn.active {
             background: var(--emerald);
             border-color: var(--emerald-dark);
-            color: #fff;
+            color: var(--on-accent);
             font-weight: 600;
         }
 
@@ -658,7 +702,7 @@
             padding: 8px 12px 8px 34px;
             border: 1px solid var(--rule-strong);
             border-radius: var(--radius);
-            background: #fff;
+            background: var(--card);
             color: var(--ink);
             font-family: var(--font-body);
             font-size: 0.88rem;
@@ -700,13 +744,13 @@
 
         .pill-btn:hover {
             border-color: var(--copper);
-            color: var(--copper-dark);
+            color: var(--copper);
         }
 
         .pill-btn.active {
             background: var(--copper-tint);
             border-color: var(--copper);
-            color: var(--copper-dark);
+            color: var(--copper);
             font-weight: 600;
         }
 
@@ -779,7 +823,7 @@
         }
 
         .lesson-summary:hover {
-            background: #e6eff6;
+            background: var(--paper-deep);
         }
 
         .lesson-num {
@@ -788,16 +832,16 @@
             font-weight: 600;
             color: var(--emerald);
             background: var(--emerald-tint);
-            border: 1px solid rgba(21, 94, 75, 0.25);
+            border: 1px solid var(--emerald-border);
             border-radius: 3px;
             text-align: center;
             padding: 5px 0;
         }
 
         .lesson-num.capstone {
-            color: var(--copper-dark);
+            color: var(--copper);
             background: var(--copper-tint);
-            border-color: rgba(180, 101, 29, 0.35);
+            border-color: var(--copper-border);
         }
 
         .lesson-main {
@@ -844,14 +888,14 @@
 
         .badge-emerald {
             background: var(--emerald-tint);
-            border-color: rgba(21, 94, 75, 0.28);
+            border-color: var(--emerald-border);
             color: var(--emerald);
         }
 
         .badge-copper {
             background: var(--copper-tint);
-            border-color: rgba(180, 101, 29, 0.32);
-            color: var(--copper-dark);
+            border-color: var(--copper-border);
+            color: var(--copper);
         }
 
         .chevron {
@@ -871,7 +915,7 @@
             display: none;
             padding: 16px 18px 20px;
             border-top: 1px solid var(--rule);
-            background: #f1f6fb;
+            background: var(--paper-deep);
         }
 
         .lesson-card.open .lesson-body {
@@ -896,7 +940,7 @@
         }
 
         .cp-item {
-            background: #fff;
+            background: var(--card);
             border: 1px solid var(--rule);
             border-left: 3px solid var(--copper);
             border-radius: 3px;
@@ -925,7 +969,7 @@
         }
 
         .mini-plate {
-            background: #fff;
+            background: var(--card);
             border: 1px solid var(--rule-strong);
             border-radius: var(--radius);
             overflow: hidden;
@@ -949,7 +993,7 @@
 
         .mini-plate-btn {
             border: 0;
-            background: #fff;
+            background: var(--card);
             padding: 8px;
             height: 140px;
             display: flex;
@@ -960,7 +1004,7 @@
         }
 
         .mini-plate-btn:hover {
-            background: #eef4f9;
+            background: var(--plate-head);
         }
 
         .mini-plate-btn img {
@@ -974,14 +1018,14 @@
             font-size: 0.74rem;
             color: var(--ink-soft);
             border-top: 1px solid var(--rule);
-            background: #f5f9fd;
+            background: var(--plate-head);
             line-height: 1.32;
             flex: 1;
         }
 
         .mini-plate-links {
             padding: 4px 8px 6px;
-            background: #f5f9fd;
+            background: var(--plate-head);
             font-family: var(--font-mono);
             font-size: 0.64rem;
             display: flex;
@@ -1025,47 +1069,47 @@
 
         .view-btn.active {
             background: var(--emerald);
-            color: #fff;
+            color: var(--on-accent);
         }
 
         .view-btn.wave-btn.active {
-            background: #101920;
-            color: #ffd23f;
+            background: var(--scope-toggle-bg);
+            color: var(--scope-id);
         }
 
         .mini-plate.scope-mini {
-            background: #0c1115;
-            border-color: #2b3c47;
+            background: var(--scope-bg);
+            border-color: var(--scope-border);
         }
 
         .mini-plate.scope-mini .mini-plate-head {
-            background: #12191f;
-            border-bottom-color: #24333d;
-            color: #ffd23f;
+            background: var(--scope-head);
+            border-bottom-color: var(--scope-border);
+            color: var(--scope-id);
         }
 
         .mini-plate.scope-mini .mini-plate-btn {
-            background: #0c1115;
+            background: var(--scope-bg);
             padding: 4px;
             height: 150px;
         }
 
         .mini-plate.scope-mini .mini-plate-btn:hover {
-            background: #10171d;
+            background: var(--scope-btn-hover);
         }
 
         .mini-plate.scope-mini .mini-plate-cap {
-            background: #12191f;
-            border-top-color: #24333d;
-            color: #d6e2ea;
+            background: var(--scope-head);
+            border-top-color: var(--scope-border);
+            color: var(--scope-caption);
         }
 
         .mini-plate.scope-mini .mini-plate-links {
-            background: #12191f;
+            background: var(--scope-head);
         }
 
         .mini-plate.scope-mini .mini-plate-links a {
-            color: #38d9f5;
+            color: var(--scope-accent);
         }
 
         .view-panel {
@@ -1097,7 +1141,7 @@
             padding: 5px 9px;
             border-radius: 3px;
             border: 1px solid var(--rule-strong);
-            background: #fff;
+            background: var(--card);
             color: var(--ink);
             text-decoration: none;
         }
@@ -1111,12 +1155,13 @@
         .file-chip.primary {
             background: var(--emerald);
             border-color: var(--emerald-dark);
-            color: #fff;
+            color: var(--on-accent);
         }
 
         .file-chip.primary:hover {
-            background: var(--emerald-dark);
-            color: #fff;
+            background: var(--emerald-bright);
+            border-color: var(--emerald-bright);
+            color: var(--on-accent);
         }
 
         .empty-state {
@@ -1168,7 +1213,7 @@
         }
 
         .path-b .path-quote {
-            color: var(--copper-dark);
+            color: var(--copper);
             background: var(--copper-tint);
         }
 
@@ -1238,7 +1283,7 @@
         }
 
         .cap-thumb {
-            background: #fff;
+            background: var(--card);
             border: 1px solid var(--rule);
             border-radius: 3px;
             padding: 6px;
@@ -1277,9 +1322,9 @@
         }
 
         .code-panel {
-            background: #1a211e;
-            color: #e6ebe8;
-            border: 1px solid #2b3632;
+            background: var(--code-bg);
+            color: var(--code-text);
+            border: 1px solid var(--code-border);
             border-radius: var(--radius);
             overflow: hidden;
         }
@@ -1289,20 +1334,20 @@
             align-items: center;
             justify-content: space-between;
             padding: 8px 14px;
-            background: #121715;
-            border-bottom: 1px solid #2b3632;
+            background: var(--code-head);
+            border-bottom: 1px solid var(--code-border);
             font-family: var(--font-mono);
             font-size: 0.7rem;
-            color: #9cb0a7;
+            color: var(--code-muted);
         }
 
         .copy-btn {
             font-family: var(--font-mono);
             font-size: 0.66rem;
             padding: 3px 9px;
-            border: 1px solid #40524b;
+            border: 1px solid var(--code-copy-border);
             background: transparent;
-            color: #d7e3dd;
+            color: var(--code-copy-text);
             border-radius: 3px;
             cursor: pointer;
             text-transform: uppercase;
@@ -1312,7 +1357,7 @@
         .copy-btn:hover {
             background: var(--emerald);
             border-color: var(--emerald);
-            color: #fff;
+            color: var(--on-accent);
         }
 
         .code-panel pre {
@@ -1321,11 +1366,11 @@
             font-size: 0.77rem;
             line-height: 1.62;
             overflow-x: auto;
-            color: #edf2ef;
+            color: var(--code-text);
         }
 
         .code-panel .cmt {
-            color: #82a396;
+            color: var(--code-comment);
         }
 
         /* ── Docs Library ── */
@@ -1395,7 +1440,7 @@
         .footer-copy {
             font-family: var(--font-mono);
             font-size: 0.74rem;
-            color: #b4c0ba;
+            color: var(--footer-ink);
             margin: 0 0 6px;
             line-height: 1.6;
         }
@@ -1414,7 +1459,7 @@
             font-family: var(--font-mono);
             font-size: 0.74rem;
             color: var(--footer-ink);
-            border: 1px solid #3c4d46;
+            border: 1px solid var(--rule);
             padding: 7px 12px;
             border-radius: var(--radius);
             text-decoration: none;
@@ -1424,21 +1469,21 @@
         .footer-links a:hover {
             background: var(--emerald);
             border-color: var(--emerald);
-            color: #fff;
+            color: var(--on-accent);
             text-decoration: none;
         }
 
         .footer-links a.footer-donate {
             background: var(--copper);
             border-color: var(--copper);
-            color: #fff;
+            color: var(--on-accent);
             font-weight: 600;
         }
 
         .footer-links a.footer-donate:hover {
-            background: var(--copper-dark);
-            border-color: var(--copper-dark);
-            color: #fff;
+            background: var(--copper-bright);
+            border-color: var(--copper-bright);
+            color: var(--on-accent);
         }
 
         /* ── Lightbox Modal ── */
@@ -1446,7 +1491,7 @@
             position: fixed;
             inset: 0;
             z-index: 2000;
-            background: rgba(18, 22, 20, 0.86);
+            background: var(--backdrop-bg);
             backdrop-filter: blur(4px);
             display: none;
             align-items: center;
@@ -1467,7 +1512,7 @@
             overflow: hidden;
             display: flex;
             flex-direction: column;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+            box-shadow: var(--shadow-dialog);
         }
 
         .lb-head {
@@ -1501,7 +1546,7 @@
             width: 32px;
             height: 32px;
             border: 1px solid var(--rule-strong);
-            background: #fff;
+            background: var(--card);
             color: var(--ink);
             border-radius: 4px;
             cursor: pointer;
@@ -1512,7 +1557,7 @@
 
         .lb-close:hover {
             background: var(--ink);
-            color: #fff;
+            color: var(--paper);
         }
 
         .lb-head-actions {
@@ -1527,7 +1572,7 @@
             border: 1px solid var(--rule-strong);
             border-radius: var(--radius);
             overflow: hidden;
-            background: #fff;
+            background: var(--card);
         }
 
         .lb-mode-toggle[hidden] {
@@ -1549,33 +1594,33 @@
 
         .lb-mode-btn.active {
             background: var(--emerald);
-            color: #fff;
+            color: var(--on-accent);
         }
 
         .lb-mode-btn.wave.active {
-            background: #0c1115;
-            color: #ffd23f;
+            background: var(--scope-bg);
+            color: var(--scope-id);
         }
 
         .lb-dialog.is-wave .lb-stage {
-            background: #0c1115;
+            background: var(--scope-bg);
         }
 
         .lb-dialog.is-wave .lb-nav {
-            background: rgba(18, 25, 31, 0.9);
-            border-color: #3c505e;
-            color: #e5edf2;
+            background: var(--scope-nav-bg);
+            border-color: var(--scope-nav-border);
+            color: var(--scope-nav-text);
         }
 
         .lb-dialog.is-wave .lb-nav:hover {
-            background: #ffd23f;
-            border-color: #ffd23f;
-            color: #0c1115;
+            background: var(--scope-id);
+            border-color: var(--scope-id);
+            color: var(--scope-bg);
         }
 
         .lb-stage {
             position: relative;
-            background: #fff;
+            background: var(--card);
             padding: 18px 54px;
             display: flex;
             align-items: center;
@@ -1600,7 +1645,7 @@
             height: 36px;
             border-radius: 50%;
             border: 1px solid var(--rule-strong);
-            background: rgba(223, 233, 242, 0.94);
+            background: var(--lb-nav-bg);
             color: var(--ink);
             font-size: 1.2rem;
             cursor: pointer;
@@ -1612,7 +1657,7 @@
         .lb-nav:hover {
             background: var(--emerald);
             border-color: var(--emerald);
-            color: #fff;
+            color: var(--on-accent);
         }
 
         .lb-prev { left: 10px; }
@@ -1625,7 +1670,7 @@
             gap: 12px;
             flex-wrap: wrap;
             padding: 10px 16px;
-            background: #f1f6fb;
+            background: var(--paper-deep);
             border-top: 1px solid var(--rule);
             font-family: var(--font-mono);
             font-size: 0.72rem;
@@ -1672,6 +1717,7 @@
             .lb-head { flex-wrap: wrap; }
         }
     </style>
+</head>
 
 <body>
 
@@ -1681,9 +1727,9 @@
             <a class="brand" href="#overview">
                 <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
                     <rect width="32" height="32" rx="4" fill="#155e4b"/>
-                    <path d="M5 20h7l3-8 4 12 3-4h5" fill="none" stroke="#dfe9f2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                    <circle cx="5" cy="20" r="2.2" fill="#d98a3c"/>
-                    <circle cx="27" cy="20" r="2.2" fill="#d98a3c"/>
+                    <path d="M5 20h7l3-8 4 12 3-4h5" fill="none" stroke="#e8edf2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="5" cy="20" r="2.2" fill="#e0904d"/>
+                    <circle cx="27" cy="20" r="2.2" fill="#e0904d"/>
                 </svg>
                 <span>Analog Electronics Slow Burn</span>
             </a>
@@ -2077,7 +2123,7 @@ done</pre>
                 <p class="footer-title">Analog Electronics Slow Burn</p>
                 <p class="footer-copy">
                     Copyright © 2026 Diptopal Basu &lt;embeddedfreedom&gt;<br>
-                    Licensed under the <a href="LICENSE" style="color:#d98a3c;">GNU General Public License v3.0 (GPLv3)</a>. Standalone edition.
+                    Licensed under the <a href="LICENSE" style="color:var(--copper);">GNU General Public License v3.0 (GPLv3)</a>. Standalone edition.
                 </p>
             </div>
             <div class="footer-links">
@@ -4804,7 +4850,7 @@ done</pre>
                                     <div class="mini-plate scope-mini">
                                         <div class="mini-plate-head">
                                             <span>SCOPE ${l.n}.${idx + 1}</span>
-                                            <span style="color:#93a7b4; font-weight:500;">${escapeHtml(w.cir)}</span>
+                                            <span style="color:var(--muted); font-weight:500;">${escapeHtml(w.cir)}</span>
                                         </div>
                                         <button class="mini-plate-btn js-open-wave" type="button"
                                             data-src="graphs/${escapeHtml(w.g)}.png"

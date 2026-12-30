@@ -1,4 +1,4 @@
-# Analog Electronics Slow Burn — Lessons 26–42
+# Analog Electronics Slow Burn — Lessons 1–42
 
 Copyright (C) 2026 Diptopal Basu <embeddedfreedom>
 
@@ -19,11 +19,25 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 A complete, self-paced analog electronics course covering Lessons 1–42:
 
-- **`LESSON1-17.md`** — Lessons 1–17: RC/RL/RLC circuits, diodes and rectifiers, BJT/MOSFET fundamentals, current mirrors, active loads, differential pairs
-- **`LESSON18-25.md`** — Lessons 18–25: Output stages, frequency response, stability, op-amp characterization, and the behavioral macromodel
-- **`LESSON26-42.md`** — Lessons 26–42: Amplifier applications, integrators/differentiators, active filters, comparators, PLL, oscillators, mixers, LNA, AM modulation, superheterodyne receiver
+- **`LESSON1-17.md`** — Lessons 1–17: RC/RL/RLC circuits, diodes and rectifiers, clippers/clampers/Zener regulators, BJT switching/bias/small-signal analysis, MOSFET I–V curves/bias/common-source/common-drain, current mirrors, active loads
+- **`LESSON18-25.md`** — Lessons 18–25: BJT emitter follower, BJT and MOS cascodes, frequency response and the Miller effect, BJT/MOS differential pairs, offset/mismatch/CMRR, two-stage CMOS op-amp
+- **`LESSON26-42.md`** — Lessons 26–42: Folded-cascode OTA, output stages, stability and capacitive loads, op-amp characterization, behavioral macromodel, amplifier applications, integrators/differentiators, active filters, comparators, PLL, feedback, oscillators, mixers, LNA, AM modulation, superheterodyne receiver
 
-**All 93 standalone netlists (Lessons 1–42) were validated with ngspice 36 at 27 °C** (`python3 scripts/validate_netlists.py --all`).
+**All 93 standalone netlists were validated with ngspice 36 at 27 °C** (`python3 scripts/validate_netlists.py --all`). Lesson 14 has no standalone deck—it asks you to modify the Lesson 13 common-source netlist.
+
+## Interactive Atlas
+
+Open **`index.html`** in a browser for a standalone, offline-friendly atlas of the whole course:
+
+- **42 lessons** across five tracks: Foundations (1–7), Devices (8–17), Amplifier Core (18–30), Applications (31–34), and Systems & RF (35–42)
+- **90 schematic plates** (`figures/`) with matching editable aiSPICE `.asc` sources (`schematics/`)
+- **94 dark-oscilloscope graphs** (`graphs/`) generated from the netlists (93 waveforms plus one operating-point bar chart)
+- Search, track/path filters, expandable lesson cards, reference checkpoints, and a dual-mode schematic/waveform lightbox
+
+Two study paths are defined in [`STUDY_PLAN.md`](STUDY_PLAN.md):
+
+- **Path A — Core Analog (Lessons 1–34):** devices, mirrors, differential pairs, op-amp internals, amplifiers, integrators, filters, and comparators
+- **Path B — Complete + RF (Lessons 1–42):** everything in Path A plus PLL, oscillators, mixers, LNA, AM, and the superheterodyne receiver
 
 ## About
 
@@ -45,23 +59,46 @@ This is a self-study electronics course designed for learning by doing. Each les
 2. **Write your predicted numbers on paper** before running ngspice.
 3. **Run the netlist exactly as written:**
    ```bash
+   cd netlist
    ngspice -b <netlist>.cir > <netlist>.log 2>&1
    ```
+   Keep `opamp.sub` beside the netlists; decks using the shared `OPAMP` subcircuit include it from there.
 4. **Compare** your results with the **Reference sim** column in each lesson's comparison table.
 5. **Do the numericals.** At least one problem per lesson is a design problem.
+6. **Check the waveform** in `graphs/` (or browse `index.html`) to see the simulated response plotted on a dark oscilloscope.
+
+## Generating the Scope Graphs
+
+All 94 dark-oscilloscope graphs in `graphs/` are regenerated from the netlists with:
+
+```bash
+python3 graphs/generate_scope_graphs.py
+```
+
+The script runs each deck in its own disposable temporary directory, copies `netlist/opamp.sub` into that directory, and writes `graphs/<base>.png`. Expected summary:
+
+```text
+=== Generated: 94 / 94  |  Failed: 0 ===
+```
+
+See [`graphs/README.md`](graphs/README.md) for the generator's `wrdata` parsing rules, plot styling, worked examples, and troubleshooting.
 
 ## Repository Contents
 
 | File | Description |
 |------|-------------|
-| `LESSON1-17.md` | Lessons 1–17: RC/RL/RLC, diodes, BJT/MOSFET fundamentals, differential pairs, op-amp internals |
-| `LESSON18-25.md` | Lessons 18–25: Output stages, frequency response, stability, op-amp characterization |
-| `LESSON26-42.md` | Lessons 26–42: Comparators, PLL, oscillators, mixers, LNA, AM, superheterodyne receiver |
+| `index.html` | Standalone interactive atlas: 42 lessons, 90 schematic plates, 94 graphs, filters, and lightbox |
+| `LESSON1-17.md` | Lessons 1–17: RC/RL/RLC, diodes/rectifiers, BJT/MOSFET fundamentals, current mirrors, active loads |
+| `LESSON18-25.md` | Lessons 18–25: Emitter follower, cascodes, frequency response/Miller, differential pairs, offset/CMRR, two-stage op-amp |
+| `LESSON26-42.md` | Lessons 26–42: Folded-cascode OTA, output stages, stability, characterization, macromodel, applications, filters, comparators, PLL, oscillators, mixers, LNA, AM, superheterodyne receiver |
 | `STUDY_PLAN.md` | Study plan with lesson-by-lesson breakdown and time estimates |
 | `figures/` | Rendered schematic PNGs embedded beside the complete netlists (90 figures) |
 | `schematics/` | Editable `.asc` schematic sources and the custom `OPAMP5.asy` symbol (see `schematics/README.md`) |
-| `netlist/` | Standalone ngspice netlists (including shared `opamp.sub`) for Lessons 26–42 |
+| `netlist/` | Standalone ngspice netlists (93 `.cir` files across Lessons 1–42—Lesson 14 has no standalone deck—plus shared `opamp.sub`; see `netlist/README.md`) |
+| `graphs/` | 94 dark-oscilloscope PNGs (93 waveforms + 1 operating-point chart) plus `generate_scope_graphs.py` and `README.md` |
 | `scripts/` | Validation, Markdown/netlist sync, and aiSPICE diagram regeneration helpers |
+| `NETWORK_AND_LINES_THEORY.md` | Network analysis and transmission-line theory prerequisite reference |
+| `SCHEMATIC_CONVERSION.md` | Schematic conversion procedure and roundtrip verification notes |
 | `LICENSE` | GPLv3 license text |
 
 ## License

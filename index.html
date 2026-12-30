@@ -1,0 +1,5072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analog Electronics Slow Burn — Curated Circuit &amp; Simulation Atlas</title>
+    <meta name="description" content="A standalone 42-lesson curated set of analog electronics circuits, aiSPICE schematics, and validated ngspice 36 simulations covering foundations, devices, amplifier core, applications, and RF systems.">
+    <meta name="author" content="Diptopal Basu">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23155e4b'/%3E%3Cpath d='M6 20h7l3-8 4 12 3-4h3' fill='none' stroke='%23dfe9f2' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='6' cy='20' r='2.2' fill='%23d98a3c'/%3E%3Ccircle cx='26' cy='20' r='2.2' fill='%23d98a3c'/%3E%3C/svg%3E">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --paper: #dfe9f2;
+            --paper-deep: #cfdde9;
+            --card: #f8fbfe;
+            --plate-head: #d8e5f0;
+            --ink: #171a1f;
+            --ink-soft: #3f4650;
+            --muted: #636b76;
+            --rule: #bdd0df;
+            --rule-strong: #8faabf;
+            --emerald: #155e4b;
+            --emerald-dark: #0e4436;
+            --emerald-tint: #e7f1ed;
+            --copper: #b4651d;
+            --copper-dark: #8e4c12;
+            --copper-tint: #f8eee3;
+            --footer-bg: #18201d;
+            --footer-ink: #e8e5dc;
+            --font-display: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            --font-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            --radius: 4px;
+            --shadow-plate: 0 2px 10px rgba(23, 26, 31, 0.05);
+            --shadow-lift: 0 10px 26px rgba(23, 26, 31, 0.10);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: var(--font-body);
+            color: var(--ink);
+            background-color: var(--paper);
+            background-image:
+                radial-gradient(rgba(23, 26, 31, 0.11) 1px, transparent 1px),
+                linear-gradient(to right, rgba(21, 94, 75, 0.028) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(21, 94, 75, 0.028) 1px, transparent 1px);
+            background-size: 22px 22px, 110px 110px, 110px 110px;
+            line-height: 1.58;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            color: var(--emerald);
+            text-decoration: none;
+        }
+
+        a:hover {
+            color: var(--emerald-dark);
+            text-decoration: underline;
+        }
+
+        code, pre {
+            font-family: var(--font-mono);
+        }
+
+        .container {
+            width: min(1240px, 92%);
+            margin: 0 auto;
+        }
+
+        /* ── Top Band ── */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 900;
+            background: rgba(223, 233, 242, 0.94);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--rule-strong);
+        }
+
+        .topbar-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            min-height: 62px;
+            padding: 8px 0;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--ink);
+            text-decoration: none;
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 0.95rem;
+            letter-spacing: -0.01em;
+            white-space: nowrap;
+        }
+
+        .brand:hover {
+            text-decoration: none;
+            color: var(--emerald);
+        }
+
+        .brand-mark {
+            width: 28px;
+            height: 28px;
+            flex-shrink: 0;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: var(--ink-soft);
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 6px 10px;
+            border-radius: var(--radius);
+            border: 1px solid transparent;
+            transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+            text-decoration: none;
+        }
+
+        .nav-links a:hover {
+            background: var(--paper-deep);
+            color: var(--ink);
+            border-color: var(--rule);
+            text-decoration: none;
+        }
+
+        .nav-links .nav-gh {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border-color: var(--ink);
+            color: var(--ink);
+            background: var(--card);
+            margin-left: 4px;
+            font-weight: 600;
+        }
+
+        .nav-links .nav-gh:hover {
+            background: var(--ink);
+            color: var(--paper);
+            border-color: var(--ink);
+        }
+
+        /* ── Hero ── */
+        .hero {
+            padding: 48px 0 36px;
+            border-bottom: 1px solid var(--rule);
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+            gap: 36px;
+            align-items: center;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--copper-dark);
+            background: var(--copper-tint);
+            border: 1px solid rgba(180, 101, 29, 0.35);
+            padding: 4px 10px;
+            border-radius: var(--radius);
+            margin-bottom: 18px;
+        }
+
+        .eyebrow-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--emerald);
+        }
+
+        .hero h1 {
+            font-family: var(--font-display);
+            font-size: clamp(2rem, 3.8vw, 3.1rem);
+            line-height: 1.09;
+            letter-spacing: -0.025em;
+            margin: 0 0 18px;
+            color: var(--ink);
+        }
+
+        .hero h1 span {
+            color: var(--emerald);
+        }
+
+        .hero-lead {
+            font-size: 1.03rem;
+            color: var(--ink-soft);
+            max-width: 56ch;
+            margin: 0 0 26px;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: var(--radius);
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            text-decoration: none;
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            background: var(--emerald);
+            color: #fff;
+            border-color: var(--emerald-dark);
+        }
+
+        .btn-primary:hover {
+            background: var(--emerald-dark);
+            color: #fff;
+        }
+
+        .btn-outline {
+            background: var(--card);
+            color: var(--ink);
+            border-color: var(--rule-strong);
+        }
+
+        .btn-outline:hover {
+            background: var(--paper-deep);
+            color: var(--ink);
+            border-color: var(--ink);
+        }
+
+        .hero-note {
+            margin: 18px 0 0;
+            font-family: var(--font-mono);
+            font-size: 0.73rem;
+            color: var(--muted);
+        }
+
+        /* ── Schematic Plate Frame ── */
+        .plate {
+            background: #ffffff;
+            border: 1px solid var(--rule-strong);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-plate);
+            position: relative;
+        }
+
+        .plate-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 7px 12px;
+            background: var(--plate-head);
+            border-bottom: 1px solid var(--rule);
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            color: var(--ink-soft);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .plate-id {
+            color: var(--emerald);
+            font-weight: 600;
+        }
+
+        .plate-btn {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            border: 0;
+            background: #ffffff;
+            cursor: zoom-in;
+            text-align: center;
+            transition: background 0.15s ease;
+        }
+
+        .plate-btn:hover {
+            background: #eef4f9;
+        }
+
+        .plate-btn img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+
+        /* ── Dark Oscilloscope Plate Frame ── */
+        .plate.scope-plate {
+            background: #0c1115;
+            border-color: #2b3c47;
+            box-shadow: 0 6px 22px rgba(12, 17, 21, 0.22);
+        }
+
+        .plate.scope-plate .plate-head {
+            background: #12191f;
+            border-bottom-color: #24333d;
+            color: #93a7b4;
+        }
+
+        .plate.scope-plate .plate-id {
+            color: #ffd23f;
+        }
+
+        .plate.scope-plate .plate-btn {
+            background: #0c1115;
+            padding: 6px;
+        }
+
+        .plate.scope-plate .plate-btn:hover {
+            background: #10171d;
+        }
+
+        .plate.scope-plate .plate-foot {
+            background: #12191f;
+            border-top-color: #24333d;
+            color: #b7c7d2;
+        }
+
+        .plate.scope-plate .plate-foot strong {
+            color: #38d9f5;
+        }
+
+        .plate-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding: 9px 12px;
+            background: #f1f6fb;
+            border-top: 1px solid var(--rule);
+            font-family: var(--font-mono);
+            font-size: 0.71rem;
+            color: var(--ink-soft);
+        }
+
+        .plate-foot strong {
+            color: var(--copper-dark);
+        }
+
+        /* ── Metrics Strip ── */
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            margin-top: 34px;
+            background: var(--card);
+            border: 1px solid var(--rule-strong);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        .metric {
+            padding: 16px 18px;
+            border-right: 1px solid var(--rule);
+        }
+
+        .metric:last-child {
+            border-right: none;
+        }
+
+        .metric-val {
+            font-family: var(--font-display);
+            font-size: 1.65rem;
+            font-weight: 700;
+            line-height: 1.1;
+            color: var(--emerald);
+        }
+
+        .metric-lbl {
+            margin-top: 4px;
+            font-family: var(--font-mono);
+            font-size: 0.69rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--muted);
+        }
+
+        /* ── Generic Sections ── */
+        .section {
+            padding: 52px 0;
+            border-bottom: 1px solid var(--rule);
+        }
+
+        .section-head {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 26px;
+        }
+
+        .section-tag {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--copper);
+            margin: 0 0 6px;
+        }
+
+        .section h2 {
+            font-family: var(--font-display);
+            font-size: clamp(1.5rem, 2.5vw, 2rem);
+            letter-spacing: -0.02em;
+            line-height: 1.15;
+            margin: 0;
+            color: var(--ink);
+        }
+
+        .section-desc {
+            max-width: 60ch;
+            color: var(--ink-soft);
+            font-size: 0.94rem;
+            margin: 6px 0 0;
+        }
+
+        /* ── Philosophy 3-up ── */
+        .pillars {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .pillar {
+            background: var(--card);
+            border: 1px solid var(--rule);
+            border-top: 3px solid var(--emerald);
+            border-radius: var(--radius);
+            padding: 22px;
+        }
+
+        .pillar.copper {
+            border-top-color: var(--copper);
+        }
+
+        .pillar-num {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--copper-dark);
+            letter-spacing: 0.06em;
+            margin-bottom: 8px;
+        }
+
+        .pillar h3 {
+            font-family: var(--font-display);
+            font-size: 1.12rem;
+            margin: 0 0 8px;
+            color: var(--ink);
+        }
+
+        .pillar p {
+            margin: 0;
+            font-size: 0.91rem;
+            color: var(--ink-soft);
+        }
+
+        /* ── Featured Plates Gallery ── */
+        .featured-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .featured-card {
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .featured-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lift);
+        }
+
+        .featured-card .plate-btn {
+            height: 205px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+        }
+
+        .featured-card .plate-btn img {
+            max-height: 100%;
+            width: auto;
+            object-fit: contain;
+        }
+
+        .featured-meta {
+            padding: 12px 14px;
+            border-top: 1px solid var(--rule);
+            background: #f1f6fb;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .featured-title {
+            font-family: var(--font-display);
+            font-size: 0.98rem;
+            font-weight: 600;
+            margin: 0;
+            color: var(--ink);
+        }
+
+        .featured-caption {
+            margin: 4px 0 0;
+            font-size: 0.82rem;
+            color: var(--ink-soft);
+            line-height: 1.45;
+        }
+
+        .featured-val {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--copper-dark);
+            background: var(--copper-tint);
+            border: 1px solid rgba(180, 101, 29, 0.28);
+            padding: 3px 8px;
+            border-radius: 3px;
+            display: inline-block;
+            align-self: flex-start;
+        }
+
+        /* ── Circuit Atlas Controls ── */
+        .atlas-controls {
+            background: var(--card);
+            border: 1px solid var(--rule-strong);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .track-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .tab-btn {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 500;
+            padding: 7px 12px;
+            border: 1px solid var(--rule-strong);
+            background: var(--paper);
+            color: var(--ink-soft);
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.14s ease;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--emerald);
+            color: var(--emerald);
+        }
+
+        .tab-btn.active {
+            background: var(--emerald);
+            border-color: var(--emerald-dark);
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .filter-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .search-wrap {
+            flex: 1 1 280px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 8px 12px 8px 34px;
+            border: 1px solid var(--rule-strong);
+            border-radius: var(--radius);
+            background: #fff;
+            color: var(--ink);
+            font-family: var(--font-body);
+            font-size: 0.88rem;
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+
+        .search-input:focus {
+            border-color: var(--emerald);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            pointer-events: none;
+        }
+
+        .path-pills {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .pill-btn {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            padding: 6px 10px;
+            border: 1px solid var(--rule);
+            background: var(--paper);
+            color: var(--ink-soft);
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.14s ease;
+        }
+
+        .pill-btn:hover {
+            border-color: var(--copper);
+            color: var(--copper-dark);
+        }
+
+        .pill-btn.active {
+            background: var(--copper-tint);
+            border-color: var(--copper);
+            color: var(--copper-dark);
+            font-weight: 600;
+        }
+
+        .atlas-status {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+            font-family: var(--font-mono);
+            font-size: 0.73rem;
+            color: var(--muted);
+        }
+
+        .status-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .mini-btn {
+            font-family: var(--font-mono);
+            font-size: 0.69rem;
+            padding: 4px 9px;
+            border: 1px solid var(--rule-strong);
+            background: var(--card);
+            color: var(--ink-soft);
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .mini-btn:hover {
+            border-color: var(--ink);
+            color: var(--ink);
+        }
+
+        /* ── Accordion Lesson Items ── */
+        .atlas-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .lesson-card {
+            background: var(--card);
+            border: 1px solid var(--rule);
+            border-radius: var(--radius);
+            overflow: hidden;
+            transition: border-color 0.15s ease;
+        }
+
+        .lesson-card.open {
+            border-color: var(--emerald);
+            box-shadow: var(--shadow-plate);
+        }
+
+        .lesson-summary {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 54px minmax(0, 1fr) auto 24px;
+            gap: 14px;
+            align-items: center;
+            padding: 13px 16px;
+            background: transparent;
+            border: 0;
+            text-align: left;
+            cursor: pointer;
+            color: inherit;
+            font: inherit;
+        }
+
+        .lesson-summary:hover {
+            background: #e6eff6;
+        }
+
+        .lesson-num {
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--emerald);
+            background: var(--emerald-tint);
+            border: 1px solid rgba(21, 94, 75, 0.25);
+            border-radius: 3px;
+            text-align: center;
+            padding: 5px 0;
+        }
+
+        .lesson-num.capstone {
+            color: var(--copper-dark);
+            background: var(--copper-tint);
+            border-color: rgba(180, 101, 29, 0.35);
+        }
+
+        .lesson-main {
+            min-width: 0;
+        }
+
+        .lesson-title {
+            font-family: var(--font-display);
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--ink);
+            margin: 0;
+            line-height: 1.25;
+        }
+
+        .lesson-q {
+            margin: 3px 0 0;
+            font-size: 0.85rem;
+            color: var(--muted);
+            line-height: 1.38;
+        }
+
+        .lesson-badges {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .badge {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 3px 7px;
+            border-radius: 3px;
+            border: 1px solid var(--rule);
+            background: var(--paper);
+            color: var(--ink-soft);
+            white-space: nowrap;
+        }
+
+        .badge-emerald {
+            background: var(--emerald-tint);
+            border-color: rgba(21, 94, 75, 0.28);
+            color: var(--emerald);
+        }
+
+        .badge-copper {
+            background: var(--copper-tint);
+            border-color: rgba(180, 101, 29, 0.32);
+            color: var(--copper-dark);
+        }
+
+        .chevron {
+            width: 18px;
+            height: 18px;
+            color: var(--muted);
+            transition: transform 0.18s ease, color 0.15s ease;
+            justify-self: center;
+        }
+
+        .lesson-card.open .chevron {
+            transform: rotate(180deg);
+            color: var(--emerald);
+        }
+
+        .lesson-body {
+            display: none;
+            padding: 16px 18px 20px;
+            border-top: 1px solid var(--rule);
+            background: #f1f6fb;
+        }
+
+        .lesson-card.open .lesson-body {
+            display: block;
+        }
+
+        .body-section-label {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: var(--muted);
+            margin: 0 0 8px;
+        }
+
+        .checkpoint-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .cp-item {
+            background: #fff;
+            border: 1px solid var(--rule);
+            border-left: 3px solid var(--copper);
+            border-radius: 3px;
+            padding: 8px 10px;
+        }
+
+        .cp-label {
+            font-size: 0.74rem;
+            color: var(--muted);
+            line-height: 1.3;
+        }
+
+        .cp-val {
+            font-family: var(--font-mono);
+            font-size: 0.79rem;
+            font-weight: 600;
+            color: var(--ink);
+            margin-top: 2px;
+        }
+
+        .plate-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .mini-plate {
+            background: #fff;
+            border: 1px solid var(--rule-strong);
+            border-radius: var(--radius);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .mini-plate-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 8px;
+            background: var(--plate-head);
+            border-bottom: 1px solid var(--rule);
+            font-family: var(--font-mono);
+            font-size: 0.63rem;
+            color: var(--emerald);
+            font-weight: 600;
+        }
+
+        .mini-plate-btn {
+            border: 0;
+            background: #fff;
+            padding: 8px;
+            height: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: zoom-in;
+            width: 100%;
+        }
+
+        .mini-plate-btn:hover {
+            background: #eef4f9;
+        }
+
+        .mini-plate-btn img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .mini-plate-cap {
+            padding: 6px 8px;
+            font-size: 0.74rem;
+            color: var(--ink-soft);
+            border-top: 1px solid var(--rule);
+            background: #f5f9fd;
+            line-height: 1.32;
+            flex: 1;
+        }
+
+        .mini-plate-links {
+            padding: 4px 8px 6px;
+            background: #f5f9fd;
+            font-family: var(--font-mono);
+            font-size: 0.64rem;
+            display: flex;
+            gap: 10px;
+        }
+
+        /* ── Lesson View Switcher (Schematics / Waveforms) ── */
+        .view-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 0 0 12px;
+        }
+
+        .view-toggle {
+            display: inline-flex;
+            border: 1px solid var(--rule-strong);
+            border-radius: var(--radius);
+            overflow: hidden;
+            background: var(--paper);
+        }
+
+        .view-btn {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 5px 12px;
+            border: 0;
+            background: transparent;
+            color: var(--ink-soft);
+            cursor: pointer;
+            transition: background 0.14s ease, color 0.14s ease;
+        }
+
+        .view-btn:hover {
+            background: var(--paper-deep);
+            color: var(--ink);
+        }
+
+        .view-btn.active {
+            background: var(--emerald);
+            color: #fff;
+        }
+
+        .view-btn.wave-btn.active {
+            background: #101920;
+            color: #ffd23f;
+        }
+
+        .mini-plate.scope-mini {
+            background: #0c1115;
+            border-color: #2b3c47;
+        }
+
+        .mini-plate.scope-mini .mini-plate-head {
+            background: #12191f;
+            border-bottom-color: #24333d;
+            color: #ffd23f;
+        }
+
+        .mini-plate.scope-mini .mini-plate-btn {
+            background: #0c1115;
+            padding: 4px;
+            height: 150px;
+        }
+
+        .mini-plate.scope-mini .mini-plate-btn:hover {
+            background: #10171d;
+        }
+
+        .mini-plate.scope-mini .mini-plate-cap {
+            background: #12191f;
+            border-top-color: #24333d;
+            color: #d6e2ea;
+        }
+
+        .mini-plate.scope-mini .mini-plate-links {
+            background: #12191f;
+        }
+
+        .mini-plate.scope-mini .mini-plate-links a {
+            color: #38d9f5;
+        }
+
+        .view-panel {
+            display: block;
+        }
+
+        .plate-grid[hidden],
+        .view-panel[hidden] {
+            display: none;
+        }
+
+
+        .lesson-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            padding-top: 10px;
+            border-top: 1px dashed var(--rule-strong);
+        }
+
+        .file-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            font-weight: 500;
+            padding: 5px 9px;
+            border-radius: 3px;
+            border: 1px solid var(--rule-strong);
+            background: #fff;
+            color: var(--ink);
+            text-decoration: none;
+        }
+
+        .file-chip:hover {
+            border-color: var(--emerald);
+            color: var(--emerald);
+            text-decoration: none;
+        }
+
+        .file-chip.primary {
+            background: var(--emerald);
+            border-color: var(--emerald-dark);
+            color: #fff;
+        }
+
+        .file-chip.primary:hover {
+            background: var(--emerald-dark);
+            color: #fff;
+        }
+
+        .empty-state {
+            padding: 36px 20px;
+            text-align: center;
+            background: var(--card);
+            border: 1px dashed var(--rule-strong);
+            border-radius: var(--radius);
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        /* ── Learning Paths ── */
+        .paths-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .path-card {
+            background: var(--card);
+            border: 1px solid var(--rule-strong);
+            border-top: 4px solid var(--emerald);
+            border-radius: var(--radius);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .path-card.path-b {
+            border-top-color: var(--copper);
+        }
+
+        .path-card h3 {
+            font-family: var(--font-display);
+            font-size: 1.28rem;
+            margin: 0;
+        }
+
+        .path-quote {
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            color: var(--emerald);
+            background: var(--emerald-tint);
+            padding: 7px 10px;
+            border-radius: 3px;
+            margin: 0;
+        }
+
+        .path-b .path-quote {
+            color: var(--copper-dark);
+            background: var(--copper-tint);
+        }
+
+        .path-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.87rem;
+        }
+
+        .path-table td {
+            padding: 8px 4px;
+            border-bottom: 1px solid var(--rule);
+            vertical-align: top;
+        }
+
+        .path-table td:first-child {
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            color: var(--muted);
+            width: 120px;
+            padding-right: 12px;
+        }
+
+        .path-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* ── Milestones ── */
+        .capstone-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.25fr;
+            gap: 20px;
+        }
+
+        .capstone-card {
+            background: var(--card);
+            border: 1px solid var(--rule-strong);
+            border-left: 5px solid var(--copper);
+            border-radius: var(--radius);
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .capstone-card.l42 {
+            border-left-color: var(--emerald);
+        }
+
+        .capstone-card h3 {
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+            margin: 0;
+            line-height: 1.22;
+        }
+
+        .capstone-card p {
+            margin: 0;
+            font-size: 0.89rem;
+            color: var(--ink-soft);
+        }
+
+        .capstone-thumbs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+            gap: 8px;
+        }
+
+        .cap-thumb {
+            background: #fff;
+            border: 1px solid var(--rule);
+            border-radius: 3px;
+            padding: 6px;
+            cursor: zoom-in;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            text-align: left;
+            transition: border-color 0.14s ease;
+        }
+
+        .cap-thumb:hover {
+            border-color: var(--emerald);
+        }
+
+        .cap-thumb img {
+            width: 100%;
+            height: 82px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .cap-thumb span {
+            font-family: var(--font-mono);
+            font-size: 0.62rem;
+            color: var(--ink-soft);
+            line-height: 1.25;
+        }
+
+        /* ── Terminal / Run Locally ── */
+        .run-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 20px;
+            margin-bottom: 26px;
+        }
+
+        .code-panel {
+            background: #1a211e;
+            color: #e6ebe8;
+            border: 1px solid #2b3632;
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        .code-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 14px;
+            background: #121715;
+            border-bottom: 1px solid #2b3632;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: #9cb0a7;
+        }
+
+        .copy-btn {
+            font-family: var(--font-mono);
+            font-size: 0.66rem;
+            padding: 3px 9px;
+            border: 1px solid #40524b;
+            background: transparent;
+            color: #d7e3dd;
+            border-radius: 3px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .copy-btn:hover {
+            background: var(--emerald);
+            border-color: var(--emerald);
+            color: #fff;
+        }
+
+        .code-panel pre {
+            margin: 0;
+            padding: 14px 16px;
+            font-size: 0.77rem;
+            line-height: 1.62;
+            overflow-x: auto;
+            color: #edf2ef;
+        }
+
+        .code-panel .cmt {
+            color: #82a396;
+        }
+
+        /* ── Docs Library ── */
+        .docs-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .doc-card {
+            background: var(--card);
+            border: 1px solid var(--rule);
+            border-radius: var(--radius);
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            color: inherit;
+            text-decoration: none;
+            transition: border-color 0.14s ease, transform 0.14s ease;
+        }
+
+        .doc-card:hover {
+            border-color: var(--emerald);
+            transform: translateY(-1px);
+            text-decoration: none;
+        }
+
+        .doc-name {
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--emerald);
+        }
+
+        .doc-desc {
+            font-size: 0.82rem;
+            color: var(--ink-soft);
+            line-height: 1.4;
+        }
+
+        /* ── Footer ── */
+        footer {
+            background: var(--footer-bg);
+            color: var(--footer-ink);
+            border-top: 4px solid var(--copper);
+            padding: 36px 0;
+            margin-top: 20px;
+        }
+
+        .footer-inner {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .footer-title {
+            font-family: var(--font-display);
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin: 0 0 6px;
+            color: #fff;
+        }
+
+        .footer-copy {
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            color: #b4c0ba;
+            margin: 0 0 6px;
+            line-height: 1.6;
+        }
+
+        .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .footer-links a {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            color: var(--footer-ink);
+            border: 1px solid #3c4d46;
+            padding: 7px 12px;
+            border-radius: var(--radius);
+            text-decoration: none;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .footer-links a:hover {
+            background: var(--emerald);
+            border-color: var(--emerald);
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .footer-links a.footer-donate {
+            background: var(--copper);
+            border-color: var(--copper);
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .footer-links a.footer-donate:hover {
+            background: var(--copper-dark);
+            border-color: var(--copper-dark);
+            color: #fff;
+        }
+
+        /* ── Lightbox Modal ── */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            background: rgba(18, 22, 20, 0.86);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .lightbox.open {
+            display: flex;
+        }
+
+        .lb-dialog {
+            width: min(1040px, 100%);
+            max-height: 92vh;
+            background: var(--card);
+            border: 1px solid var(--rule-strong);
+            border-radius: 6px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+        }
+
+        .lb-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 16px;
+            background: var(--plate-head);
+            border-bottom: 1px solid var(--rule);
+        }
+
+        .lb-kicker {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--emerald);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .lb-title {
+            font-family: var(--font-display);
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--ink);
+            margin: 2px 0 0;
+        }
+
+        .lb-close {
+            width: 32px;
+            height: 32px;
+            border: 1px solid var(--rule-strong);
+            background: #fff;
+            color: var(--ink);
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1.15rem;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+
+        .lb-close:hover {
+            background: var(--ink);
+            color: #fff;
+        }
+
+        .lb-head-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .lb-mode-toggle {
+            display: inline-flex;
+            border: 1px solid var(--rule-strong);
+            border-radius: var(--radius);
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .lb-mode-toggle[hidden] {
+            display: none;
+        }
+
+        .lb-mode-btn {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 6px 10px;
+            border: 0;
+            background: transparent;
+            color: var(--ink-soft);
+            cursor: pointer;
+        }
+
+        .lb-mode-btn.active {
+            background: var(--emerald);
+            color: #fff;
+        }
+
+        .lb-mode-btn.wave.active {
+            background: #0c1115;
+            color: #ffd23f;
+        }
+
+        .lb-dialog.is-wave .lb-stage {
+            background: #0c1115;
+        }
+
+        .lb-dialog.is-wave .lb-nav {
+            background: rgba(18, 25, 31, 0.9);
+            border-color: #3c505e;
+            color: #e5edf2;
+        }
+
+        .lb-dialog.is-wave .lb-nav:hover {
+            background: #ffd23f;
+            border-color: #ffd23f;
+            color: #0c1115;
+        }
+
+        .lb-stage {
+            position: relative;
+            background: #fff;
+            padding: 18px 54px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 260px;
+            max-height: 64vh;
+            overflow: auto;
+        }
+
+        .lb-stage img {
+            max-width: 100%;
+            max-height: 58vh;
+            object-fit: contain;
+            display: block;
+        }
+
+        .lb-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid var(--rule-strong);
+            background: rgba(223, 233, 242, 0.94);
+            color: var(--ink);
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lb-nav:hover {
+            background: var(--emerald);
+            border-color: var(--emerald);
+            color: #fff;
+        }
+
+        .lb-prev { left: 10px; }
+        .lb-next { right: 10px; }
+
+        .lb-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 10px 16px;
+            background: #f1f6fb;
+            border-top: 1px solid var(--rule);
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--ink-soft);
+        }
+
+        .lb-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .lb-counter {
+            color: var(--muted);
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 1024px) {
+            .hero-grid { grid-template-columns: 1fr; }
+            .featured-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .capstone-grid { grid-template-columns: 1fr; }
+            .run-grid { grid-template-columns: 1fr; }
+            .docs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .metric:nth-child(3),
+            .metric:nth-child(6) { border-right: none; }
+            .metric:nth-child(1),
+            .metric:nth-child(2),
+            .metric:nth-child(3) { border-bottom: 1px solid var(--rule); }
+        }
+
+        @media (max-width: 768px) {
+            .topbar-inner { flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 0; }
+            .nav-links { width: 100%; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 2px; }
+            .nav-links a { white-space: nowrap; }
+            .pillars, .paths-grid, .featured-grid, .docs-grid { grid-template-columns: 1fr; }
+            .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .metric { border-right: 1px solid var(--rule) !important; border-bottom: 1px solid var(--rule) !important; }
+            .metric:nth-child(even) { border-right: none !important; }
+            .metric:nth-last-child(-n+2) { border-bottom: none !important; }
+            .lesson-summary { grid-template-columns: 46px minmax(0, 1fr) 22px; gap: 10px; padding: 12px; }
+            .lesson-badges { display: none; }
+            .lb-stage { padding: 14px 44px; }
+            .lb-head { flex-wrap: wrap; }
+        }
+    </style>
+
+<body>
+
+    <!-- ── Standalone Top Band ── -->
+    <header class="topbar">
+        <div class="container topbar-inner">
+            <a class="brand" href="#overview">
+                <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+                    <rect width="32" height="32" rx="4" fill="#155e4b"/>
+                    <path d="M5 20h7l3-8 4 12 3-4h5" fill="none" stroke="#dfe9f2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="5" cy="20" r="2.2" fill="#d98a3c"/>
+                    <circle cx="27" cy="20" r="2.2" fill="#d98a3c"/>
+                </svg>
+                <span>Analog Electronics Slow Burn</span>
+            </a>
+
+            <nav class="nav-links" aria-label="Page sections">
+                <a href="#overview">Overview</a>
+                <a href="#featured">Plates</a>
+                <a href="#atlas">Circuit Atlas</a>
+                <a href="#paths">Paths</a>
+                <a href="#capstones">Milestones</a>
+                <a href="#run">Run Locally</a>
+                <a class="nav-gh" href="https://github.com/embeddedfreedom/analog_electronics_design" target="_blank" rel="noopener noreferrer">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                        <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.04.57 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+                    </svg>
+                    GitHub
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- ── Hero ── -->
+        <section id="overview" class="hero">
+            <div class="container">
+                <div class="hero-grid">
+                    <div>
+                        <div class="eyebrow">
+                            <span class="eyebrow-dot"></span>
+                            Standalone Circuit Monograph · ngspice 36 @ 27 °C
+                        </div>
+                        <h1>Learn analog electronics at the <span>schematic</span>, not the black box.</h1>
+                        <p class="hero-lead">
+                            A curated, simulation-verified progression of 42 lessons—from RC/RL/RLC step and frequency response through diodes, BJTs, MOSFETs, current mirrors, differential pairs, op-amp internals and macromodels, active filters, comparators, PLLs, oscillators, mixers, LNAs, AM, and a complete superheterodyne receiver.
+                        </p>
+                        <div class="hero-actions">
+                            <a class="btn btn-primary" href="#atlas">Browse the 42-Lesson Atlas</a>
+                            <a class="btn btn-outline" href="#run">Run in ngspice</a>
+                        </div>
+                        <p class="hero-note">
+                            Click any schematic or waveform to inspect full resolution · All links use local relative paths
+                        </p>
+                    </div>
+
+                    <figure class="plate scope-plate" style="margin:0;">
+                        <div class="plate-head">
+                            <span class="plate-id">SCOPE 08.1 · BJT SWITCH</span>
+                            <span>lesson08_bjt-switch-2n3904.cir</span>
+                        </div>
+                        <button class="plate-btn js-open-wave" type="button"
+                            data-src="graphs/bjt_switch.png"
+                            data-kicker="Lesson 8 · BJT as a Switch · Oscilloscope"
+                            data-title="BJT switch (2N3904)"
+                            data-note="CH1 solid [L] = input pulse v(vin), 0 to 5 V. CH2 solid [L] = collector voltage v(c), saturating near 0.2 V when on. CH3 dashed [R] = supply current i(V2), pulsing to about −4.8 mA in saturation."
+                            data-cir="netlist/lesson08_bjt-switch-2n3904.cir"
+                            data-md="LESSON1-17.md">
+                            <img src="graphs/bjt_switch.png" alt="Dark oscilloscope waveform of a 2N3904 BJT switch showing input pulse, collector voltage, and supply current on dual axes">
+                        </button>
+                        <figcaption class="plate-foot">
+                            <span><strong>VCE(sat):</strong> 0.2 V</span>
+                            <span><strong>IC(sat):</strong> 4.8 mA</span>
+                            <span><strong>Input:</strong> 0–5 V</span>
+                        </figcaption>
+                    </figure>
+                </div>
+
+                <div class="metrics" aria-label="Repository inventory">
+                    <div class="metric">
+                        <div class="metric-val">42</div>
+                        <div class="metric-lbl">Full Lessons</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-val">93</div>
+                        <div class="metric-lbl">ngspice Netlists</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-val">94</div>
+                        <div class="metric-lbl">Scope Waveforms</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-val">90</div>
+                        <div class="metric-lbl">Schematic Plates</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-val">90</div>
+                        <div class="metric-lbl">Editable .asc Files</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-val">2</div>
+                        <div class="metric-lbl">Milestone Designs</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Philosophy ── -->
+        <section class="section">
+            <div class="container">
+                <div class="pillars">
+                    <article class="pillar">
+                        <div class="pillar-num">01 / FIRST-PRINCIPLES MATH</div>
+                        <h3>Start with equations and models</h3>
+                        <p>Every circuit begins with a hand derivation—KCL/KVL, small-signal models, transfer functions, and stated assumptions—before any simulation. Companion references live in <a href="STUDY_PLAN.md"><code>STUDY_PLAN.md</code></a> and <a href="NETWORK_AND_LINES_THEORY.md"><code>NETWORK_AND_LINES_THEORY.md</code></a>.</p>
+                    </article>
+                    <article class="pillar copper">
+                        <div class="pillar-num">02 / VALIDATED SIMULATION</div>
+                        <h3>Numbers you can reproduce</h3>
+                        <p>All 93 netlists in <a href="netlist/"><code>netlist/</code></a> are validated with ngspice 36 at 27 °C. 89 decks emit <code>wrdata</code>, and <a href="graphs/generate_scope_graphs.py"><code>generate_scope_graphs.py</code></a> renders all 94 dark-scope graphs—every lesson lists exact checkpoints so you can verify every change.</p>
+                    </article>
+                    <article class="pillar">
+                        <div class="pillar-num">03 / REAL CIRCUIT REALITY</div>
+                        <h3>Learn where models break</h3>
+                        <p>Lesson models sit beside traps, errata, and non-idealities: finite output resistance, body effect, Miller feedthrough, slew limiting, op-amp offset and PSRR, mixer spurious products, and detector ripple.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Featured Plates ── -->
+        <section id="featured" class="section">
+            <div class="container">
+                <div class="section-head">
+                    <div>
+                        <p class="section-tag">Signature Comparisons</p>
+                        <h2>Six “Aha!” Schematic Plates</h2>
+                        <p class="section-desc">Representative circuits spanning linear basics through RF systems. Click any plate to enlarge, step through all 90 plates, or jump to its schematic source.</p>
+                    </div>
+                </div>
+
+                <div class="featured-grid" id="featuredGrid"></div>
+            </div>
+        </section>
+
+        <!-- ── Interactive 42-Lesson Circuit Atlas ── -->
+        <section id="atlas" class="section">
+            <div class="container">
+                <div class="section-head">
+                    <div>
+                        <p class="section-tag">Complete Curriculum · Lessons 1–42</p>
+                        <h2>Interactive Circuit Atlas</h2>
+                        <p class="section-desc">Filter by track, study path, or keyword. Keyword search always spans all 42 lessons (and clears previous track/path filters so a term like <code>cascode</code> is never hidden); narrow by track or path after searching. Expand any lesson to switch between rendered <strong>Schematics</strong> and dark-oscilloscope <strong>Waveforms</strong>, inspect reference checkpoints, and open editable <code>.asc</code> or runnable <code>.cir</code> files.</p>
+                    </div>
+                </div>
+
+                <div class="atlas-controls">
+                    <div class="track-tabs" role="tablist" aria-label="Course tracks">
+                        <button class="tab-btn active" type="button" data-track="all">All (42)</button>
+                        <button class="tab-btn" type="button" data-track="foundations">Foundations (1–7)</button>
+                        <button class="tab-btn" type="button" data-track="devices">Devices (8–17)</button>
+                        <button class="tab-btn" type="button" data-track="amplifier">Amplifier Core (18–30)</button>
+                        <button class="tab-btn" type="button" data-track="applications">Applications (31–34)</button>
+                        <button class="tab-btn" type="button" data-track="systems">Systems &amp; RF (35–42)</button>
+                    </div>
+
+                    <div class="filter-row">
+                        <div class="search-wrap">
+                            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <path d="m21 21-4.3-4.3"></path>
+                            </svg>
+                            <input id="atlasSearch" class="search-input" type="search" placeholder="Search topic, part, or circuit (e.g. MOSFET, cascode, Miller, PLL, mixer)…">
+                        </div>
+                        <div class="path-pills" aria-label="Study path filter">
+                            <button class="pill-btn active" type="button" data-path="all">All Paths</button>
+                            <button class="pill-btn" type="button" data-path="A">Path A · Core Analog</button>
+                            <button class="pill-btn" type="button" data-path="B">Path B · Complete + RF</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="atlas-status">
+                    <span id="atlasCount">Showing 42 of 42 lessons · 90 schematic plates · 94 waveforms</span>
+                    <div class="status-actions">
+                        <button class="mini-btn" type="button" id="expandAllBtn">Expand visible</button>
+                        <button class="mini-btn" type="button" id="collapseAllBtn">Collapse all</button>
+                    </div>
+                </div>
+
+                <div id="atlasList" class="atlas-list"></div>
+            </div>
+        </section>
+
+        <!-- ── Study Paths ── -->
+        <section id="paths" class="section">
+            <div class="container">
+                <div class="section-head">
+                    <div>
+                        <p class="section-tag">How to Use the Course</p>
+                        <h2>Two Paths Through the Same Circuits</h2>
+                        <p class="section-desc">Defined in <a href="STUDY_PLAN.md"><code>STUDY_PLAN.md</code></a>. Nothing is skipped or deleted—choose the depth your current goal demands.</p>
+                    </div>
+                </div>
+
+                <div class="paths-grid">
+                    <article class="path-card">
+                        <div class="badge badge-emerald" style="align-self:flex-start;">Default · Path A</div>
+                        <h3>Core Analog</h3>
+                        <p class="path-quote">“Build a solid foundation from devices through op-amp applications.”</p>
+                        <table class="path-table">
+                            <tr><td>Audience</td><td>Students &amp; analog design newcomers</td></tr>
+                            <tr><td>Lessons 1–17</td><td>Linear circuits, diodes, BJT/MOSFET fundamentals, current mirrors, active loads, differential pairs</td></tr>
+                            <tr><td>Lessons 18–34</td><td>Emitter follower and cascode, frequency response, op-amp internals, stability, characterization, macromodel, amplifiers, integrators, active filters, comparators</td></tr>
+                            <tr><td>Materials</td><td>73 schematic plates and 77 waveform graphs across Lessons 1–34</td></tr>
+                        </table>
+                    </article>
+
+                    <article class="path-card path-b">
+                        <div class="badge badge-copper" style="align-self:flex-start;">Full Track · Path B</div>
+                        <h3>Complete + RF</h3>
+                        <p class="path-quote">“Carry the signal from transistor to antenna and back.”</p>
+                        <table class="path-table">
+                            <tr><td>Audience</td><td>RF / systems-oriented analog designer</td></tr>
+                            <tr><td>Lessons 1–34</td><td>Same complete Core Analog sequence</td></tr>
+                            <tr><td>Lessons 35–42</td><td>PLL basics and design, feedback fundamentals, Wien/phase-shift/relaxation oscillators, mixers, LNA, AM, superheterodyne receiver</td></tr>
+                            <tr><td>Total</td><td>All 42 lessons · 90 schematic plates · 94 waveform graphs</td></tr>
+                        </table>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Milestone Designs ── -->
+        <section id="capstones" class="section">
+            <div class="container">
+                <div class="section-head">
+                    <div>
+                        <p class="section-tag">Putting It All Together</p>
+                        <h2>Milestone Designs</h2>
+                        <p class="section-desc">Two complete end-to-end designs that pull the course together—one reusable op-amp building block and one full RF receiver chain.</p>
+                    </div>
+                </div>
+
+                <div class="capstone-grid">
+                    <article class="capstone-card">
+                        <div class="badge badge-copper" style="align-self:flex-start;">Lesson 30 · Macromodel</div>
+                        <h3>Behavioral Op-Amp Macromodel</h3>
+                        <p>Measured gain, poles, slew rate, offset, and supply rails become a reusable SPICE subcircuit—the building block behind the amplifiers, filters, comparators, and PLL blocks in Lessons 31–42.</p>
+                        <div class="capstone-thumbs" id="cap30Thumbs"></div>
+                        <div class="lesson-links" style="border-top:none; padding-top:4px;">
+                            <a class="file-chip primary" href="LESSON26-42.md">Read Lesson 30 in LESSON26-42.md</a>
+                            <a class="file-chip" href="netlist/lesson30_lesson-30-behavioral-op-amp-macromodel-test.cir">lesson30_...macromodel-test.cir</a>
+                            <a class="file-chip" href="netlist/opamp.sub">opamp.sub</a>
+                        </div>
+                    </article>
+
+                    <article class="capstone-card l42">
+                        <div class="badge badge-emerald" style="align-self:flex-start;">Lesson 42 · RF System</div>
+                        <h3>Superheterodyne Receiver</h3>
+                        <p>An end-to-end 100 MHz receiver: RF input, mixer with local oscillator, 10.7 MHz IF filter and amplifier, envelope detector, and recovered 1 kHz audio—the capstone of the systems and RF track.</p>
+                        <div class="capstone-thumbs" id="cap42Thumbs"></div>
+                        <div class="lesson-links" style="border-top:none; padding-top:4px;">
+                            <a class="file-chip primary" href="LESSON26-42.md">Read Lesson 42 in LESSON26-42.md</a>
+                            <a class="file-chip" href="netlist/lesson42_lesson-42-superheterodyne-receiver-complete-chain.cir">lesson42_...complete-chain.cir</a>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Run Locally + Companion Docs ── -->
+        <section id="run" class="section" style="border-bottom:none;">
+            <div class="container">
+                <div class="section-head">
+                    <div>
+                        <p class="section-tag">Workbench Setup</p>
+                        <h2>Run the Simulations &amp; Reference Library</h2>
+                        <p class="section-desc">Every deck runs headless in batch mode with <code>ngspice -b</code>. Decks with <code>wrdata</code> write <code>.txt</code> data outputs (and Lesson 36's PLL demo writes <code>.dat</code>); redirect stdout/stderr when you want a <code>.log</code> file. Keep <code>opamp.sub</code> beside the netlists—decks using the shared <code>OPAMP</code> subcircuit include it from that directory. Batch-mode exit code 1 is normal for <code>.control</code> decks—inspect the output and data files. Expected checkpoints are listed in <a href="netlist/README.md"><code>netlist/README.md</code></a> and each lesson.</p>
+                    </div>
+                </div>
+
+                <div class="run-grid">
+                    <div class="code-panel">
+                        <div class="code-head">
+                            <span>Run selected decks (ngspice 36)</span>
+                            <button class="copy-btn" type="button" data-copy="cmdSingle">Copy</button>
+                        </div>
+                        <pre id="cmdSingle">cd netlist
+ngspice -b lesson01_rc-low-pass-step-response-and-frequency-response.cir
+ngspice -b lesson08_bjt-switch-2n3904.cir
+ngspice -b lesson16_simple-bjt-current-mirror.cir
+ngspice -b lesson25_lesson-25-two-stage-cmos-op-amp-open-loop.cir
+ngspice -b lesson36_pll-lock-in-demonstration.cir
+ngspice -b lesson42_lesson-42-superheterodyne-receiver-complete-chain.cir</pre>
+                    </div>
+
+                    <div class="code-panel">
+                        <div class="code-head">
+                            <span>Run all 93 netlists &amp; capture logs</span>
+                            <button class="copy-btn" type="button" data-copy="cmdAll">Copy</button>
+                        </div>
+                        <pre id="cmdAll">cd netlist
+<span class="cmt"># Run every .cir deck and save matching .log</span>
+for f in *.cir; do
+    ngspice -b "$f" &gt; "${f%.cir}.log" 2&gt;&amp;1
+done</pre>
+                    </div>
+                </div>
+
+                <div class="docs-grid">
+                    <a class="doc-card" href="README.md">
+                        <span class="doc-name">README.md</span>
+                        <span class="doc-desc">Repository overview, quick start, atlas summary, and contents table.</span>
+                    </a>
+                    <a class="doc-card" href="STUDY_PLAN.md">
+                        <span class="doc-name">STUDY_PLAN.md</span>
+                        <span class="doc-desc">Course map for all 42 lessons, study tracks, time estimates, and lesson-by-lesson quick reference.</span>
+                    </a>
+                    <a class="doc-card" href="LESSON1-17.md">
+                        <span class="doc-name">LESSON1-17.md</span>
+                        <span class="doc-desc">RC/RL/RLC circuits, diodes and rectifiers, BJT/MOSFET fundamentals, amplifiers, current mirrors, active loads.</span>
+                    </a>
+                    <a class="doc-card" href="LESSON18-25.md">
+                        <span class="doc-name">LESSON18-25.md</span>
+                        <span class="doc-desc">Emitter follower, cascode, Miller effect, MOS cascode, differential pairs, offset/CMRR, two-stage op-amp.</span>
+                    </a>
+                    <a class="doc-card" href="LESSON26-42.md">
+                        <span class="doc-name">LESSON26-42.md</span>
+                        <span class="doc-desc">Folded-cascode OTA, output stages, stability, characterization, macromodel, amplifiers, integrators/differentiators, active filters, comparators, PLL, oscillators, mixers, LNA, AM, superhet.</span>
+                    </a>
+                    <a class="doc-card" href="NETWORK_AND_LINES_THEORY.md">
+                        <span class="doc-name">NETWORK_AND_LINES_THEORY.md</span>
+                        <span class="doc-desc">Network analysis and transmission-line theory prerequisite reference with numericals and exercises.</span>
+                    </a>
+                    <a class="doc-card" href="SCHEMATIC_CONVERSION.md">
+                        <span class="doc-name">SCHEMATIC_CONVERSION.md</span>
+                        <span class="doc-desc">aiSPICE netlist-to-schematic-to-PNG conversion procedure and roundtrip verification notes.</span>
+                    </a>
+                    <a class="doc-card" href="graphs/README.md">
+                        <span class="doc-name">graphs/README.md</span>
+                        <span class="doc-desc">How all 94 dark oscilloscope plots (waveforms + operating-point bars) are generated, labeled, and regenerated via <code>generate_scope_graphs.py</code>.</span>
+                    </a>
+                    <a class="doc-card" href="schematics/README.md">
+                        <span class="doc-name">schematics/README.md</span>
+                        <span class="doc-desc">Index and notes for the 90 editable aiSPICE <code>.asc</code> circuit sources and <code>OPAMP5.asy</code>.</span>
+                    </a>
+                    <a class="doc-card" href="netlist/README.md">
+                        <span class="doc-name">netlist/README.md</span>
+                        <span class="doc-desc">Complete netlist index, naming conventions, and expected ngspice checkpoints across all 93 decks.</span>
+                    </a>
+                </div>
+
+                <div style="margin-top: 26px;">
+                    <p class="section-tag" style="margin: 0 0 12px;">External References · Free Resources</p>
+                    <div class="docs-grid">
+                        <a class="doc-card" href="https://ngspice.sourceforge.io/tutorials.html" target="_blank" rel="noopener noreferrer">
+                            <span class="doc-name">Ngspice Tutorials ↗</span>
+                            <span class="doc-desc">Official beginner, control-language, and KiCad/Eeschema simulation walkthroughs.</span>
+                        </a>
+                        <a class="doc-card" href="https://ngspice.sourceforge.io/docs.html" target="_blank" rel="noopener noreferrer">
+                            <span class="doc-name">Ngspice Documentation ↗</span>
+                            <span class="doc-desc">Manual, control-language reference, and simulator documentation.</span>
+                        </a>
+                        <a class="doc-card" href="https://www.ti.com/en-us/design-development/educational-resources/video/series/precision-labs" target="_blank" rel="noopener noreferrer">
+                            <span class="doc-name">TI Precision Labs ↗</span>
+                            <span class="doc-desc">Free analog training on op-amps, ADCs, current sensing, power, and ESD/protection.</span>
+                        </a>
+                        <a class="doc-card" href="https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/" target="_blank" rel="noopener noreferrer">
+                            <span class="doc-name">MIT OCW 6.002 ↗</span>
+                            <span class="doc-desc">Circuits and Electronics — free course materials on circuit fundamentals.</span>
+                        </a>
+                        <a class="doc-card" href="https://ocw.mit.edu/courses/6-622-power-electronics-spring-2023/" target="_blank" rel="noopener noreferrer">
+                            <span class="doc-name">MIT OCW 6.622 ↗</span>
+                            <span class="doc-desc">Power Electronics — free course materials on converters and power-stage analysis.</span>
+                        </a>
+                        <a class="doc-card" href="https://www.youtube.com/@RobertFeranec" target="_blank" rel="noopener noreferrer">
+                            <span class="doc-name">Robert Feranec / FEDEVEL ↗</span>
+                            <span class="doc-desc">Free board-design, layout, and hardware-engineering videos and interviews.</span>
+                        </a>
+                        <a class="doc-card" href="https://www.youtube.com/@PhilsLab" target="_blank" rel="noopener noreferrer">
+                            <span class="doc-name">Phil's Lab ↗</span>
+                            <span class="doc-desc">Free mixed-signal hardware, analog front-end, and KiCad design videos.</span>
+                        </a>
+                        <a class="doc-card" href="https://www.colorado.edu/faculty/bogatin/youtube-videos" target="_blank" rel="noopener noreferrer">
+                            <span class="doc-name">Eric Bogatin · SI Videos ↗</span>
+                            <span class="doc-desc">Free signal- and power-integrity talks and lecture videos.</span>
+                        </a>
+                        <a class="doc-card" href="https://resources.altium.com/p/us-how-to-achieve-proper-grounding-rick-hartley-expert-live-training" target="_blank" rel="noopener noreferrer">
+                            <span class="doc-name">Rick Hartley · Proper Grounding ↗</span>
+                            <span class="doc-desc">Free training on return paths, plane splits, grounding, and EMC.</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ── Standalone Footer ── -->
+    <footer>
+        <div class="container footer-inner">
+            <div>
+                <p class="footer-title">Analog Electronics Slow Burn</p>
+                <p class="footer-copy">
+                    Copyright © 2026 Diptopal Basu &lt;embeddedfreedom&gt;<br>
+                    Licensed under the <a href="LICENSE" style="color:#d98a3c;">GNU General Public License v3.0 (GPLv3)</a>. Standalone edition.
+                </p>
+            </div>
+            <div class="footer-links">
+                <a href="https://github.com/embeddedfreedom/analog_electronics_design" target="_blank" rel="noopener noreferrer">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                        <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.04.57 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+                    </svg>
+                    GitHub
+                </a>
+                <a href="mailto:embeddedfreedom@gmail.com">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                    </svg>
+                    embeddedfreedom@gmail.com
+                </a>
+                <a href="LICENSE">GPLv3 License</a>
+                <a class="footer-donate" href="https://paypal.me/embeddedfreedom" target="_blank" rel="noopener noreferrer">Donate via PayPal</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ── Schematic Plate Lightbox ── -->
+    <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+        <div class="lb-dialog">
+            <div class="lb-head">
+                <div>
+                    <div id="lbKicker" class="lb-kicker"></div>
+                    <div id="lbTitle" class="lb-title"></div>
+                </div>
+                <div class="lb-head-actions">
+                    <div id="lbModeToggle" class="lb-mode-toggle" hidden>
+                        <button id="lbModeSchem" class="lb-mode-btn" type="button">Schematic</button>
+                        <button id="lbModeWave" class="lb-mode-btn wave" type="button">Waveform</button>
+                    </div>
+                    <button id="lbClose" class="lb-close" type="button" aria-label="Close viewer">×</button>
+                </div>
+            </div>
+            <div class="lb-stage">
+                <button id="lbPrev" class="lb-nav lb-prev" type="button" aria-label="Previous plate">‹</button>
+                <img id="lbImg" src="" alt="">
+                <button id="lbNext" class="lb-nav lb-next" type="button" aria-label="Next plate">›</button>
+            </div>
+            <div class="lb-foot">
+                <span id="lbNote"></span>
+                <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+                    <span id="lbCounter" class="lb-counter"></span>
+                    <div id="lbLinks" class="lb-links"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* Complete 42-lesson analog catalog — every figure, .asc, and .cir filename verified on disk. */
+        const LESSONS = [
+  {
+    "n": 1,
+    "track": "foundations",
+    "pathTag": "Core · A + B",
+    "paths": [
+      "A",
+      "B"
+    ],
+    "title": "RC Low-Pass: Step Response and Frequency Response",
+    "question": "How does one RC network set both the time-domain step response and the frequency-domain corner?",
+    "tags": "rc low-pass step response ac bode time constant cutoff frequency capacitor",
+    "checkpoints": [
+      [
+        "τ / fc",
+        "1.000 ms / 159.15 Hz"
+      ],
+      [
+        "|H(fc)| / φ(fc)",
+        "−3.01 dB / −45.0°"
+      ],
+      [
+        "Vout(5τ)",
+        "993.3 mV"
+      ],
+      [
+        "|H(10 fc)| / φ(10 fc)",
+        "−20.04 dB / −84.29°"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "rc-low-pass-step-response-and-frequency-response",
+        "cap": "RC low-pass: step response and frequency response",
+        "cir": "lesson01_rc-low-pass-step-response-and-frequency-response.cir"
+      }
+    ],
+    "cirs": [
+      "lesson01_rc-low-pass-step-response-and-frequency-response.cir"
+    ]
+  },
+  {
+    "n": 2,
+    "track": "foundations",
+    "pathTag": "Core · A + B",
+    "paths": [
+      "A",
+      "B"
+    ],
+    "title": "RC High-Pass and RL Circuits",
+    "question": "When does swapping R and C — or moving the output node — flip low-pass into high-pass?",
+    "tags": "rc high-pass rl inductor low-pass time constant cutoff errata",
+    "checkpoints": [
+      [
+        "RC HP: Vout(τ) / fc",
+        "367.9 mV / 159.15 Hz"
+      ],
+      [
+        "RL LP: τ / fc",
+        "10 µs / 15.92 kHz"
+      ],
+      [
+        "RL LP: Vout(τ)",
+        "632.1 mV"
+      ],
+      [
+        "RL errata correction",
+        "output across R gives low-pass"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "rc-high-pass-r-1k-c-1u-v-1v-step",
+        "cap": "RC high-pass: R = 1 kΩ, C = 1 µF, 1 V step",
+        "cir": "lesson02_rc-high-pass-r-1k-c-1u-v-1v-step.cir"
+      },
+      {
+        "fig": "rl-low-pass-r-1k-l-10mh-v-1v-step",
+        "cap": "RL main-text deck, output across L (R = 1 kΩ, L = 10 mH)",
+        "cir": "lesson02_rl-low-pass-r-1k-l-10mh-v-1v-step.cir"
+      },
+      {
+        "fig": "lesson02-rl-low-pass-r-1k-l-10mh-output-across-r",
+        "cap": "RL low-pass (corrected), output across R (R = 1 kΩ, L = 10 mH)",
+        "cir": "lesson02_rl-low-pass-r-1k-l-10mh-output-across-r.cir"
+      }
+    ],
+    "cirs": [
+      "lesson02_rc-high-pass-r-1k-c-1u-v-1v-step.cir",
+      "lesson02_rl-low-pass-r-1k-l-10mh-output-across-r.cir",
+      "lesson02_rl-low-pass-r-1k-l-10mh-v-1v-step.cir"
+    ]
+  },
+  {
+    "n": 3,
+    "track": "foundations",
+    "pathTag": "Core · A + B",
+    "paths": [
+      "A",
+      "B"
+    ],
+    "title": "RLC Series Resonance: Q, Bandwidth, Damping",
+    "question": "What sets resonance, Q, bandwidth, and ringing in a series RLC circuit?",
+    "tags": "rlc resonance q factor bandwidth damping ringing series circuit",
+    "checkpoints": [
+      [
+        "f0 / Q",
+        "5.033 kHz / 3.162"
+      ],
+      [
+        "Bandwidth / ζ",
+        "1592 Hz / 0.158"
+      ],
+      [
+        "Peak |H|",
+        "10.1 dB"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "rlc-series-r-10-l-1mh-c-1u-v-1v-step",
+        "cap": "RLC series: R = 10 Ω, L = 1 mH, C = 1 µF, 1 V step",
+        "cir": "lesson03_rlc-series-r-10-l-1mh-c-1u-v-1v-step.cir"
+      }
+    ],
+    "cirs": [
+      "lesson03_rlc-series-r-10-l-1mh-c-1u-v-1v-step.cir"
+    ]
+  },
+  {
+    "n": 4,
+    "track": "foundations",
+    "pathTag": "Core · A + B",
+    "paths": [
+      "A",
+      "B"
+    ],
+    "title": "Second-Order Systems: Pole-Zero, Step Response",
+    "question": "How do poles, zeros, damping ratio, overshoot, and settling time connect?",
+    "tags": "second-order poles zeros damping overshoot settling step response",
+    "checkpoints": [
+      [
+        "Overshoot Mp / peak time tp",
+        "16.3% / 3.63 ms"
+      ],
+      [
+        "Settling ts (2%) / ωd",
+        "8 ms / 866 rad/s"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "second-order-low-pass-rlc-output-across-c",
+        "cap": "Second-order low-pass RLC, output across C",
+        "cir": "lesson04_second-order-low-pass-rlc-output-across-c.cir"
+      }
+    ],
+    "cirs": [
+      "lesson04_second-order-low-pass-rlc-output-across-c.cir"
+    ]
+  },
+  {
+    "n": 5,
+    "track": "foundations",
+    "pathTag": "Core · A + B",
+    "paths": [
+      "A",
+      "B"
+    ],
+    "title": "Diode I–V, Load-Line, Small-Signal Resistance",
+    "question": "How do I find a diode's operating point from its curve and a load line?",
+    "tags": "diode i-v load line exponential small-signal resistance",
+    "checkpoints": [
+      [
+        "VD at VS = 5 V / ID",
+        "693 mV / 4.31 mA"
+      ],
+      [
+        "Small-signal rd",
+        "6.0 Ω"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "diode-i-v-and-load-line",
+        "cap": "Diode I–V curve and load line",
+        "cir": "lesson05_diode-i-v-and-load-line.cir"
+      }
+    ],
+    "cirs": [
+      "lesson05_diode-i-v-and-load-line.cir"
+    ]
+  },
+  {
+    "n": 6,
+    "track": "foundations",
+    "pathTag": "Core · A + B",
+    "paths": [
+      "A",
+      "B"
+    ],
+    "title": "Rectifiers: Half-Wave, Full-Wave, Bridge",
+    "question": "How much DC, ripple, and reverse voltage do half-wave, full-wave, and bridge rectifiers deliver?",
+    "tags": "rectifier half-wave full-wave bridge ripple piv capacitor filter",
+    "checkpoints": [
+      [
+        "Peak output / DC with cap",
+        "9.3 V / 9.22 V"
+      ],
+      [
+        "Ripple / PIV",
+        "155 mV / 20 V"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "half-wave-rectifier-with-filter",
+        "cap": "Half-wave rectifier with filter",
+        "cir": "lesson06_half-wave-rectifier-with-filter.cir"
+      }
+    ],
+    "cirs": [
+      "lesson06_half-wave-rectifier-with-filter.cir"
+    ]
+  },
+  {
+    "n": 7,
+    "track": "foundations",
+    "pathTag": "Core · A + B",
+    "paths": [
+      "A",
+      "B"
+    ],
+    "title": "Clippers, Clampers, Zener Regulators",
+    "question": "How do clippers, clampers, and Zener regulators reshape or stabilize a waveform?",
+    "tags": "clipper clamper zener regulator diode clamp level",
+    "checkpoints": [
+      [
+        "Clipper clip level",
+        "2.7 V"
+      ],
+      [
+        "Clamper negative peak",
+        "−9.3 V"
+      ],
+      [
+        "Zener IZ / line regulation",
+        "9.58 mA / 2.08%"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "positive-clipper-with-bias",
+        "cap": "Positive clipper with bias",
+        "cir": "lesson07_positive-clipper-with-bias.cir"
+      },
+      {
+        "fig": "positive-clamper",
+        "cap": "Positive clamper",
+        "cir": "lesson07_positive-clamper.cir"
+      },
+      {
+        "fig": "zener-regulator",
+        "cap": "Zener regulator",
+        "cir": "lesson07_zener-regulator.cir"
+      }
+    ],
+    "cirs": [
+      "lesson07_positive-clamper.cir",
+      "lesson07_positive-clipper-with-bias.cir",
+      "lesson07_zener-regulator.cir"
+    ]
+  },
+  {
+    "n": 8,
+    "track": "devices",
+    "pathTag": "Core · A + B",
+    "paths": [
+      "A",
+      "B"
+    ],
+    "title": "BJT as a Switch (Large-Signal)",
+    "question": "When is a BJT fully on, and how do I guarantee saturation with β and load?",
+    "tags": "bjt switch saturation cutoff large-signal 2n3904 base resistor",
+    "checkpoints": [
+      [
+        "IB / IC(sat)",
+        "0.43 mA / 4.8 mA"
+      ],
+      [
+        "VCE(sat) / RB at edge",
+        "0.2 V / 89.6 kΩ"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "bjt-switch-2n3904",
+        "cap": "BJT switch (2N3904)",
+        "cir": "lesson08_bjt-switch-2n3904.cir"
+      }
+    ],
+    "cirs": [
+      "lesson08_bjt-switch-2n3904.cir"
+    ]
+  },
+  {
+    "n": 9,
+    "track": "devices",
+    "pathTag": "Core · A + B",
+    "paths": [
+      "A",
+      "B"
+    ],
+    "title": "BJT Bias: Fixed, Emitter-Stabilized, Divider",
+    "question": "Which bias network keeps the operating point stable against β and temperature?",
+    "tags": "bjt bias voltage divider emitter stabilization operating point",
+    "checkpoints": [
+      [
+        "IC / VCE",
+        "1.286 mA / 4.67 V"
+      ],
+      [
+        "VBE",
+        "0.7 V"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "bjt-voltage-divider-bias",
+        "cap": "BJT voltage-divider bias",
+        "cir": "lesson09_bjt-voltage-divider-bias.cir"
+      }
+    ],
+    "cirs": [
+      "lesson09_bjt-voltage-divider-bias.cir"
+    ]
+  },
+  {
+    "n": 10,
+    "track": "devices",
+    "pathTag": "Core · A + B",
+    "paths": [
+      "A",
+      "B"
+    ],
+    "title": "Small-Signal Model; CE Midband Gain",
+    "question": "How do gm and rπ turn a DC bias point into midband common-emitter gain?",
+    "tags": "bjt small-signal model hybrid-pi gm rpi ce amplifier midband gain",
+    "checkpoints": [
+      [
+        "IC / gm / rπ",
+        "1.286 mA / 49.75 mA/V / 2.01 kΩ"
+      ],
+      [
+        "Av loaded / unloaded",
+        "−154 / −216"
+      ],
+      [
+        "Rin / Rout",
+        "1.61 kΩ / 4.35 kΩ"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "ce-amplifier-voltage-divider-bias-no-load",
+        "cap": "CE amplifier, voltage-divider bias, no load",
+        "cir": "lesson10_ce-amplifier-voltage-divider-bias-no-load.cir"
+      }
+    ],
+    "cirs": [
+      "lesson10_ce-amplifier-voltage-divider-bias-no-load.cir"
+    ]
+  },
+  {
+    "n": 11,
+    "track": "devices",
+    "pathTag": "Core · A + B",
+    "paths": [
+      "A",
+      "B"
+    ],
+    "title": "MOSFET I–V: Output and Transfer Curves",
+    "question": "How do VTH, K, and VDS regions shape a MOSFET's output and transfer curves?",
+    "tags": "mosfet i-v output transfer curves 2n7000 threshold k",
+    "checkpoints": [
+      [
+        "VTH / K",
+        "2.1 V / 0.1 A/V²"
+      ],
+      [
+        "ID at VGS = 4 V, VDS = 5 V",
+        "189.5 mA"
+      ],
+      [
+        "gm at that bias",
+        "190 mS"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "2n7000-i-v-curves",
+        "cap": "2N7000 I–V curves",
+        "cir": "lesson11_2n7000-i-v-curves.cir"
+      }
+    ],
+    "cirs": [
+      "lesson11_2n7000-i-v-curves.cir"
+    ]
+  },
+  {
+    "n": 12,
+    "track": "devices",
+    "pathTag": "Core · A + B",
+    "paths": [
+      "A",
+      "B"
+    ],
+    "title": "MOSFET Bias Circuits",
+    "question": "How do I bias a MOSFET into saturation with a resistor divider?",
+    "tags": "mosfet bias resistor divider saturation operating point 2n7000",
+    "checkpoints": [
+      [
+        "ID / VGS",
+        "1.715 mA / 2.285 V"
+      ],
+      [
+        "VDS / gm",
+        "8.57 V / 18.5 mS"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "2n7000-voltage-divider-bias",
+        "cap": "2N7000 voltage-divider bias",
+        "cir": "lesson12_2n7000-voltage-divider-bias.cir"
+      }
+    ],
+    "cirs": [
+      "lesson12_2n7000-voltage-divider-bias.cir"
+    ]
+  },
+  {
+    "n": 13,
+    "track": "devices",
+    "pathTag": "Core · A + B",
+    "paths": [
+      "A",
+      "B"
+    ],
+    "title": "Common-Source Amplifier",
+    "question": "What sets common-source gain, input resistance, and output resistance?",
+    "tags": "mosfet common-source amplifier bss138 gain gm rout",
+    "checkpoints": [
+      [
+        "gm / Av",
+        "100 mS / −0.333"
+      ],
+      [
+        "Rout",
+        "3.33 kΩ"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "cs-amplifier-bss138",
+        "cap": "Common-source amplifier (BSS138)",
+        "cir": "lesson13_cs-amplifier-bss138.cir"
+      }
+    ],
+    "cirs": [
+      "lesson13_cs-amplifier-bss138.cir"
+    ]
+  },
+  {
+    "n": 14,
+    "track": "devices",
+    "pathTag": "Core · A + B",
+    "paths": [
+      "A",
+      "B"
+    ],
+    "title": "Source Degeneration and Body Effect",
+    "question": "How do source degeneration and the body effect trade gain for linearity and control?",
+    "tags": "source degeneration body effect mosfet gm rs back gate",
+    "checkpoints": [
+      [
+        "Av no body / with body",
+        "−0.990 / −0.987"
+      ],
+      [
+        "Rout with degeneration",
+        "3.36 kΩ"
+      ]
+    ],
+    "plates": [],
+    "cirs": []
+  },
+  {
+    "n": 15,
+    "track": "devices",
+    "pathTag": "Core · A + B",
+    "paths": [
+      "A",
+      "B"
+    ],
+    "title": "Common-Drain and Common-Gate",
+    "question": "When do I choose a source follower or a common-gate stage?",
+    "tags": "common-drain source follower common-gate cd cg buffer input resistance",
+    "checkpoints": [
+      [
+        "CD Av / Rin / Rout",
+        "0.763 / high / 7.63 Ω"
+      ],
+      [
+        "CG Av / Rin / Rout",
+        "1.3 / 7.69 Ω / 3.33 kΩ"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "common-drain-source-follower",
+        "cap": "Common-drain source follower",
+        "cir": "lesson15_common-drain-source-follower.cir"
+      }
+    ],
+    "cirs": [
+      "lesson15_common-drain-source-follower.cir"
+    ]
+  },
+  {
+    "n": 16,
+    "track": "devices",
+    "pathTag": "Core · A + B",
+    "paths": [
+      "A",
+      "B"
+    ],
+    "title": "Current Mirrors",
+    "question": "How do simple, Wilson, and cascode current mirrors boost output resistance?",
+    "tags": "current mirror wilson cascode bjt mosfet output resistance",
+    "checkpoints": [
+      [
+        "Simple BJT mirror IOUT / ro",
+        "0.98 mA / 75.5 kΩ"
+      ],
+      [
+        "Simple MOS mirror IOUT / ro",
+        "1.0 mA / 100 kΩ"
+      ],
+      [
+        "Wilson / cascode ro",
+        "≈ β·ro / ≈ gm·ro²"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "simple-bjt-current-mirror",
+        "cap": "Simple BJT current mirror",
+        "cir": "lesson16_simple-bjt-current-mirror.cir"
+      },
+      {
+        "fig": "lesson16-wilson-mirror",
+        "cap": "Wilson current mirror",
+        "cir": "lesson16-wilson-mirror.cir"
+      },
+      {
+        "fig": "lesson16-cascode-mirror",
+        "cap": "Cascode current mirror",
+        "cir": "lesson16-cascode-mirror.cir"
+      }
+    ],
+    "cirs": [
+      "lesson16-cascode-mirror.cir",
+      "lesson16-wilson-mirror.cir",
+      "lesson16_simple-bjt-current-mirror.cir"
+    ]
+  },
+  {
+    "n": 17,
+    "track": "devices",
+    "pathTag": "Core · A + B",
+    "paths": [
+      "A",
+      "B"
+    ],
+    "title": "Active Load",
+    "question": "What happens when a PMOS current source replaces the resistor load?",
+    "tags": "active load pmos current source amplifier gain output resistance",
+    "checkpoints": [
+      [
+        "gm / Av",
+        "316 mS / −79"
+      ],
+      [
+        "Rout",
+        "250 Ω"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "active-loaded-cs-use-a-pmos-as-the-current-source",
+        "cap": "Active-loaded CS with PMOS current source",
+        "cir": "lesson17_active-loaded-cs-use-a-pmos-as-the-current-source.cir"
+      }
+    ],
+    "cirs": [
+      "lesson17_active-loaded-cs-use-a-pmos-as-the-current-source.cir"
+    ]
+  },
+  {
+    "n": 18,
+    "track": "amplifier",
+    "pathTag": "Core · A + B",
+    "paths": [
+      "A",
+      "B"
+    ],
+    "title": "BJT Emitter Follower: The Voltage Buffer",
+    "question": "How does an emitter follower buffer a voltage with near-unity gain?",
+    "tags": "bjt emitter follower voltage buffer cc gain input impedance output resistance",
+    "checkpoints": [
+      [
+        "VB / VE / IE",
+        "6.321 V / 5.643 V / 2.566 mA"
+      ],
+      [
+        "Av at 1 kHz / Rin",
+        "0.9941 / 11.35 kΩ"
+      ],
+      [
+        "Rout / lower corner",
+        "116.9 Ω / ~1.6 Hz"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "lesson18-emitter-follower",
+        "cap": "BJT emitter follower",
+        "cir": "lesson18_lesson-18-emitter-follower.cir"
+      },
+      {
+        "fig": "lesson18-output-resistance",
+        "cap": "Emitter follower, output resistance",
+        "cir": "lesson18_lesson-18-output-resistance.cir"
+      }
+    ],
+    "cirs": [
+      "lesson18_lesson-18-emitter-follower.cir",
+      "lesson18_lesson-18-output-resistance.cir"
+    ]
+  },
+  {
+    "n": 19,
+    "track": "amplifier",
+    "pathTag": "Core · A + B",
+    "paths": [
+      "A",
+      "B"
+    ],
+    "title": "BJT Cascode: Output Resistance and the Base-Current Limit",
+    "question": "Why does a cascode multiply output resistance, and what limits its swing?",
+    "tags": "bjt cascode output resistance base current swing gain",
+    "checkpoints": [
+      [
+        "IC / VC1 / VC2",
+        "0.87 mA / 4.017 V / 6.784 V"
+      ],
+      [
+        "Av at 1 kHz",
+        "−200.8"
+      ],
+      [
+        "Rout cascode / CE",
+        "9.6 MΩ / 115 kΩ"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "lesson19-bjt-cascode",
+        "cap": "BJT cascode",
+        "cir": "lesson19_lesson-19-bjt-cascode.cir"
+      },
+      {
+        "fig": "lesson19-output-resistance-fix-the-collector-and-sweep-it",
+        "cap": "BJT cascode, output resistance sweep",
+        "cir": "lesson19_lesson-19-output-resistance-fix-the-collector-and-.cir"
+      }
+    ],
+    "cirs": [
+      "lesson19_lesson-19-bjt-cascode.cir",
+      "lesson19_lesson-19-output-resistance-fix-the-collector-and-.cir"
+    ]
+  },
+  {
+    "n": 20,
+    "track": "amplifier",
+    "pathTag": "Core · A + B",
+    "paths": [
+      "A",
+      "B"
+    ],
+    "title": "BJT Frequency Response and the Miller Effect",
+    "question": "How does the Miller effect set high-frequency roll-off in a CE stage?",
+    "tags": "bjt frequency response miller effect cpi cu high frequency pole",
+    "checkpoints": [
+      [
+        "IC / gm",
+        "0.909 mA / 35.15 mS"
+      ],
+      [
+        "Av at 1 kHz",
+        "−72.77"
+      ],
+      [
+        "fH predicted / reference",
+        "527 kHz / 495 kHz"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "lesson20-ce-frequency-response",
+        "cap": "CE frequency response",
+        "cir": "lesson20_lesson-20-ce-frequency-response.cir"
+      }
+    ],
+    "cirs": [
+      "lesson20_lesson-20-ce-frequency-response.cir"
+    ]
+  },
+  {
+    "n": 21,
+    "track": "amplifier",
+    "pathTag": "Core · A + B",
+    "paths": [
+      "A",
+      "B"
+    ],
+    "title": "MOSFET Cascode: Output Resistance and Miller Suppression",
+    "question": "How does a MOS cascode suppress Miller capacitance and raise output resistance?",
+    "tags": "mosfet cascode miller suppression output resistance body effect",
+    "checkpoints": [
+      [
+        "ID / VD1 / VD2",
+        "1.080 mA / 0.793 V / 1.198 V"
+      ],
+      [
+        "Av at 1 kHz",
+        "−331.0"
+      ],
+      [
+        "Rout cascode (body / no body)",
+        "100 MΩ / ~70 MΩ"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "lesson21-mos-cascode",
+        "cap": "MOS cascode",
+        "cir": "lesson21_lesson-21-mos-cascode.cir"
+      },
+      {
+        "fig": "lesson21-output-resistance-fix-the-drain-and-sweep-it",
+        "cap": "MOS cascode, output resistance sweep",
+        "cir": "lesson21_lesson-21-output-resistance-fix-the-drain-and-swee.cir"
+      }
+    ],
+    "cirs": [
+      "lesson21_lesson-21-mos-cascode.cir",
+      "lesson21_lesson-21-output-resistance-fix-the-drain-and-swee.cir"
+    ]
+  },
+  {
+    "n": 22,
+    "track": "amplifier",
+    "pathTag": "Core · A + B",
+    "paths": [
+      "A",
+      "B"
+    ],
+    "title": "BJT Differential Pair: Difference Gain, Common-Mode Gain, CMRR",
+    "question": "How do differential drive, tail impedance, and mismatch set gain and CMRR?",
+    "tags": "bjt differential pair diffpair common-mode cmrr tail gain",
+    "checkpoints": [
+      [
+        "IEE / IC",
+        "2.007 mA / 1.004 mA"
+      ],
+      [
+        "Adm / Adm,se",
+        "−174.03 / −87.22"
+      ],
+      [
+        "Acm,se / CMRRdm",
+        "−0.414 / 420 (52.5 dB)"
+      ],
+      [
+        "Rin,dm / Rout",
+        "5.15 kΩ / 4.49 kΩ"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "lesson22-bjt-differential-pair-differential-drive",
+        "cap": "BJT differential pair, differential drive",
+        "cir": "lesson22_lesson-22-bjt-differential-pair-differential-drive.cir"
+      }
+    ],
+    "cirs": [
+      "lesson22_lesson-22-bjt-differential-pair-differential-drive.cir"
+    ]
+  },
+  {
+    "n": 23,
+    "track": "amplifier",
+    "pathTag": "Core · A + B",
+    "paths": [
+      "A",
+      "B"
+    ],
+    "title": "MOSFET Differential Pair and Active Load",
+    "question": "How does a PMOS active load transform a MOS differential pair?",
+    "tags": "mosfet differential pair active load pmos resistor load cmrr gain",
+    "checkpoints": [
+      [
+        "Each ID / VS / VD",
+        "1.016 mA / 2.031 V / 7.226 V"
+      ],
+      [
+        "Adm resistor / active",
+        "−144.85 / 928"
+      ],
+      [
+        "CMRRdm / Rout active",
+        "72.0 (37.1 dB) / 26.9 kΩ"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "lesson23-mos-differential-pair-resistor-load",
+        "cap": "MOS differential pair, resistor load",
+        "cir": "lesson23_lesson-23-mos-differential-pair-resistor-load.cir"
+      },
+      {
+        "fig": "lesson23-mos-differential-pair-pmos-active-load",
+        "cap": "MOS differential pair, PMOS active load",
+        "cir": "lesson23_lesson-23-mos-differential-pair-pmos-active-load.cir"
+      }
+    ],
+    "cirs": [
+      "lesson23_lesson-23-mos-differential-pair-pmos-active-load.cir",
+      "lesson23_lesson-23-mos-differential-pair-resistor-load.cir"
+    ]
+  },
+  {
+    "n": 24,
+    "track": "amplifier",
+    "pathTag": "Core · A + B",
+    "paths": [
+      "A",
+      "B"
+    ],
+    "title": "Offset, Mismatch, and CMRR",
+    "question": "How much offset and CMRR loss does a 1% resistor or device mismatch cause?",
+    "tags": "offset mismatch cmrr resistor tail current source differential pair",
+    "checkpoints": [
+      [
+        "VOS (1% RC mismatch)",
+        "0.2584 mV"
+      ],
+      [
+        "CMRRdm resistor / current-source tail",
+        "420 (52.5 dB) / 20,268 (86.1 dB)"
+      ],
+      [
+        "Tail current",
+        "1.96 mA"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "lesson24-offset-from-1-rc-mismatch",
+        "cap": "Offset from 1% RC mismatch",
+        "cir": "lesson24_lesson-24-offset-from-1-rc-mismatch.cir"
+      },
+      {
+        "fig": "lesson24-cmrr-with-a-current-source-tail",
+        "cap": "CMRR with a current-source tail",
+        "cir": "lesson24_lesson-24-cmrr-with-a-current-source-tail.cir"
+      }
+    ],
+    "cirs": [
+      "lesson24_lesson-24-cmrr-with-a-current-source-tail.cir",
+      "lesson24_lesson-24-offset-from-1-rc-mismatch.cir"
+    ]
+  },
+  {
+    "n": 25,
+    "track": "amplifier",
+    "pathTag": "Core · A + B",
+    "paths": [
+      "A",
+      "B"
+    ],
+    "title": "Two-Stage Op-Amp: Architecture, Gain, and Miller Compensation",
+    "question": "How do two stages, Miller compensation, and load capacitance set A0, UGF, and phase margin?",
+    "tags": "two-stage op-amp miller compensation cmos gain ugf phase margin slew",
+    "checkpoints": [
+      [
+        "A0 / UGF",
+        "827.7k (118.4 dB) / 5.49 MHz"
+      ],
+      [
+        "Phase margin / slew rate",
+        "94.5° / 2.89 V/µs"
+      ],
+      [
+        "Vout open loop / VD2",
+        "5.989 V / 10.437 V"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "lesson25-two-stage-cmos-op-amp-open-loop",
+        "cap": "Two-stage CMOS op-amp, open loop",
+        "cir": "lesson25_lesson-25-two-stage-cmos-op-amp-open-loop.cir"
+      },
+      {
+        "fig": "lesson25-two-stage-cmos-op-amp-unity-gain-step",
+        "cap": "Two-stage CMOS op-amp, unity-gain step",
+        "cir": "lesson25_lesson-25-two-stage-cmos-op-amp-unity-gain-step.cir"
+      }
+    ],
+    "cirs": [
+      "lesson25_lesson-25-two-stage-cmos-op-amp-open-loop.cir",
+      "lesson25_lesson-25-two-stage-cmos-op-amp-unity-gain-step.cir"
+    ]
+  },
+  {
+    "n": 26,
+    "track": "amplifier",
+    "pathTag": "Core · A + B",
+    "paths": [
+      "A",
+      "B"
+    ],
+    "title": "Folded-Cascode OTA: Gain Without a Second Stage",
+    "question": "How can a single folded-cascode stage reach 116 dB of intrinsic gain?",
+    "tags": "folded-cascode ota cmos gain output resistance input common-mode range",
+    "checkpoints": [
+      [
+        "ISS / ID1,2",
+        "2.0607 mA / 1.0303 mA"
+      ],
+      [
+        "Rout / A0",
+        "19.69 MΩ / 664k (116.4 dB)"
+      ],
+      [
+        "fp / unity-gain swing",
+        "2.51 kHz / 1.6–11.0 V"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "lesson26-folded-cascode-ota-ac-gain",
+        "cap": "Folded-cascode OTA, AC gain",
+        "cir": "lesson26_lesson-26-folded-cascode-ota-ac-gain.cir"
+      }
+    ],
+    "cirs": [
+      "lesson26_lesson-26-device-currents-and-small-signal-parameters.cir",
+      "lesson26_lesson-26-folded-cascode-ota-ac-gain.cir",
+      "lesson26_lesson-26-output-resistance.cir",
+      "lesson26_same-devices-and-models-with-vinp-and-vinn-driven-.cir"
+    ]
+  },
+  {
+    "n": 27,
+    "track": "amplifier",
+    "pathTag": "Core · A + B",
+    "paths": [
+      "A",
+      "B"
+    ],
+    "title": "Output Stages: Class A, B, and AB",
+    "question": "What do Class A, B, and AB output stages trade between efficiency, distortion, and bias?",
+    "tags": "output stage class a class b class ab efficiency thd crossover distortion",
+    "checkpoints": [
+      [
+        "Quiescent current A / AB",
+        "250 mA / 20.3 mA"
+      ],
+      [
+        "Efficiency A / B / AB",
+        "3.9% / 20.3% / 22.9%"
+      ],
+      [
+        "THD A / B / AB",
+        "0.86% / 11.91% / 0.55%"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "lesson27-class-ab-output-stage-10-ma-bias",
+        "cap": "Class AB output stage, 10 mA bias",
+        "cir": "lesson27_lesson-27-class-ab-output-stage-10-ma-bias.cir"
+      },
+      {
+        "fig": "lesson27-class-b-output-stage",
+        "cap": "Class B output stage",
+        "cir": "lesson27_lesson-27-class-b-output-stage.cir"
+      },
+      {
+        "fig": "lesson27-class-a-emitter-follower-250-ma-bias",
+        "cap": "Class A emitter follower, 250 mA bias",
+        "cir": "lesson27_lesson-27-class-a-emitter-follower-250-ma-bias.cir"
+      }
+    ],
+    "cirs": [
+      "lesson27_lesson-27-class-a-emitter-follower-250-ma-bias.cir",
+      "lesson27_lesson-27-class-ab-output-stage-10-ma-bias.cir",
+      "lesson27_lesson-27-class-b-output-stage.cir"
+    ]
+  },
+  {
+    "n": 28,
+    "track": "amplifier",
+    "pathTag": "Core · A + B",
+    "paths": [
+      "A",
+      "B"
+    ],
+    "title": "Frequency Response and Stability: Poles, Phase Margin, and Capacitive Loads",
+    "question": "Why does a capacitive load erode phase margin, and how do I read poles and peaking?",
+    "tags": "frequency response stability poles phase margin capacitive load peaking bode",
+    "checkpoints": [
+      [
+        "A0 / UGF",
+        "827.6k (118.36 dB) / 5.49 MHz"
+      ],
+      [
+        "Gain-10 PM: 10 pF / 100 nF",
+        "90.8° / 19.8°"
+      ],
+      [
+        "Open-loop UGF: 10 nF / 100 nF",
+        "1.71 MHz / 552 kHz"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "lesson28-open-loop-op-amp-with-cl-10p",
+        "cap": "Open-loop op-amp with CL = 10 pF",
+        "cir": "lesson28_lesson-28-open-loop-op-amp-with-cl-10p.cir"
+      },
+      {
+        "fig": "lesson28-two-stage-op-amp-non-inverting-gain-10",
+        "cap": "Two-stage op-amp, non-inverting gain 10 (AC)",
+        "cir": "lesson28_lesson-28-two-stage-op-amp-non-inverting-gain-10.cir"
+      },
+      {
+        "fig": "lesson28-unity-gain-buffer-ac-cl-100n",
+        "cap": "Unity-gain buffer, AC, CL = 100 nF",
+        "cir": "lesson28_lesson-28-unity-gain-buffer-ac-cl-100n.cir"
+      },
+      {
+        "fig": "lesson-28-two-stage-op-amp-non-inverting-gain-10-step",
+        "cap": "Two-stage op-amp, non-inverting gain 10, step response",
+        "cir": "lesson28_lesson-28-two-stage-op-amp-non-inverting-gain-10-s.cir"
+      }
+    ],
+    "cirs": [
+      "lesson28_lesson-28-open-loop-op-amp-with-cl-10p.cir",
+      "lesson28_lesson-28-two-stage-op-amp-non-inverting-gain-10-s.cir",
+      "lesson28_lesson-28-two-stage-op-amp-non-inverting-gain-10.cir",
+      "lesson28_lesson-28-unity-gain-buffer-ac-cl-100n.cir"
+    ]
+  },
+  {
+    "n": 29,
+    "track": "amplifier",
+    "pathTag": "Core · A + B",
+    "paths": [
+      "A",
+      "B"
+    ],
+    "title": "Op-Amp Characterization: Offset, CMRR, PSRR, Swing, Slew, and Settling",
+    "question": "How do I measure offset, CMRR, PSRR, swing, slew rate, and settling on one op-amp?",
+    "tags": "op-amp characterization offset cmrr psrr swing slew rate settling macromodel",
+    "checkpoints": [
+      [
+        "VOS / 1 mV injected error",
+        "17.3 µV / 0.983 mV"
+      ],
+      [
+        "CMRR closed / open loop",
+        "95.8 dB / 102.9 dB"
+      ],
+      [
+        "PSRR 1 Hz / 1 MHz",
+        "−126.9 dB / −16.4 dB"
+      ],
+      [
+        "Slew rate 1 V / 2 V",
+        "3.73 / 4.63 V/µs"
+      ],
+      [
+        "1% settling 1 V / 2 V",
+        "0.306 / 0.454 µs"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "lesson29-op-amp-characterization-unity-gain-dc-sweep",
+        "cap": "Op-amp characterization: unity-gain DC sweep",
+        "cir": "lesson29_lesson-29-op-amp-characterization-unity-gain-dc-sw.cir"
+      },
+      {
+        "fig": "lesson29-input-offset-test-1-mv-injected",
+        "cap": "Input offset test, 1 mV injected",
+        "cir": "lesson29_lesson-29-input-offset-test-1-mv-injected.cir"
+      },
+      {
+        "fig": "lesson29-cmrr-unity-gain-common-mode-sweep",
+        "cap": "CMRR, unity gain, common-mode sweep",
+        "cir": "lesson29_lesson-29-cmrr-unity-gain-common-mode-sweep.cir"
+      },
+      {
+        "fig": "lesson-29-open-loop-cmrr-at-4-v-cm",
+        "cap": "Open-loop CMRR at 4 V common mode",
+        "cir": "lesson29_lesson-29-open-loop-cmrr-at-4-v-cm.cir"
+      },
+      {
+        "fig": "lesson-29-2-input-pair-width-mismatch-common-mode-sweep",
+        "cap": "2% input-pair width mismatch, common-mode sweep",
+        "cir": "lesson29_lesson-29-2-input-pair-width-mismatch-common-mode-.cir"
+      },
+      {
+        "fig": "lesson-29-psrr-test-unity-gain-vdd-ac-1",
+        "cap": "PSRR test, unity gain, VDD AC 1 V",
+        "cir": "lesson29_lesson-29-psrr-test-unity-gain-vdd-ac-1.cir"
+      },
+      {
+        "fig": "lesson-29-slew-rate-and-settling-unity-gain-1-v-step",
+        "cap": "Slew rate and settling, unity gain, 1 V step",
+        "cir": "lesson29_lesson-29-slew-rate-and-settling-unity-gain-1-v-st.cir"
+      }
+    ],
+    "cirs": [
+      "lesson29_lesson-29-2-input-pair-width-mismatch-common-mode-.cir",
+      "lesson29_lesson-29-cmrr-unity-gain-common-mode-sweep.cir",
+      "lesson29_lesson-29-input-offset-test-1-mv-injected.cir",
+      "lesson29_lesson-29-op-amp-characterization-unity-gain-dc-sw.cir",
+      "lesson29_lesson-29-open-loop-cmrr-at-4-v-cm.cir",
+      "lesson29_lesson-29-psrr-test-unity-gain-vdd-ac-1.cir",
+      "lesson29_lesson-29-slew-rate-and-settling-unity-gain-1-v-st.cir"
+    ]
+  },
+  {
+    "n": 30,
+    "track": "amplifier",
+    "pathTag": "Core · A + B",
+    "paths": [
+      "A",
+      "B"
+    ],
+    "title": "Behavioral Op-Amp Macromodel: Turning Measurements into a Usable Model",
+    "question": "How do I turn measured op-amp limits into a reusable behavioral macromodel?",
+    "tags": "behavioral op-amp macromodel spice subcircuit gain poles slew limit rails",
+    "checkpoints": [
+      [
+        "A0 / UGF / PM",
+        "10⁶ / 910 kHz / 65.5°"
+      ],
+      [
+        "Slew rate / offset",
+        "0.976 V/µs / 1.000 mV"
+      ],
+      [
+        "Unity-gain / gain-10 −3 dB",
+        "1.403 MHz / 103.3 kHz"
+      ],
+      [
+        "1 V step overshoot / settling",
+        "1.04% / 1.345 µs"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "lesson30-behavioral-op-amp-macromodel-test",
+        "cap": "Behavioral op-amp macromodel test",
+        "cir": "lesson30_lesson-30-behavioral-op-amp-macromodel-test.cir"
+      },
+      {
+        "fig": "lesson30-macromodel-non-inverting-gain-10",
+        "cap": "Macromodel, non-inverting gain 10",
+        "cir": "lesson30_lesson-30-macromodel-non-inverting-gain-10.cir"
+      },
+      {
+        "fig": "lesson30-macromodel-unity-gain-step",
+        "cap": "Macromodel, unity-gain step",
+        "cir": "lesson30_lesson-30-macromodel-unity-gain-step.cir"
+      },
+      {
+        "fig": "lesson30-macromodel-dc-transfer-and-rails",
+        "cap": "Macromodel, DC transfer and rails",
+        "cir": "lesson30_lesson-30-macromodel-dc-transfer-and-rails.cir"
+      },
+      {
+        "fig": "lesson30-macromodel-open-loop-ac",
+        "cap": "Macromodel, open-loop AC",
+        "cir": "lesson30_lesson-30-macromodel-open-loop-ac.cir"
+      }
+    ],
+    "cirs": [
+      "lesson30_lesson-30-behavioral-op-amp-macromodel-test.cir",
+      "lesson30_lesson-30-macromodel-dc-transfer-and-rails.cir",
+      "lesson30_lesson-30-macromodel-non-inverting-gain-10.cir",
+      "lesson30_lesson-30-macromodel-open-loop-ac.cir",
+      "lesson30_lesson-30-macromodel-unity-gain-step.cir"
+    ]
+  },
+  {
+    "n": 31,
+    "track": "applications",
+    "pathTag": "Core · A + B",
+    "paths": [
+      "A",
+      "B"
+    ],
+    "title": "Inverting, Non-Inverting, and Difference Amplifiers",
+    "question": "What sets gain, input impedance, bandwidth, and CMRR in inverting and difference amplifiers?",
+    "tags": "inverting non-inverting difference amplifier op-amp gain bandwidth cmrr offset",
+    "checkpoints": [
+      [
+        "Inverting / non-inverting DC gain",
+        "9.999888 / 9.999898"
+      ],
+      [
+        "Inverting / non-inverting BW",
+        "93.5 kHz / 103.3 kHz"
+      ],
+      [
+        "Difference amp CMRR matched / 1% mismatch",
+        "179.33 dB / 60.8–60.9 dB"
+      ],
+      [
+        "100 kHz, 3 Vpk sine THD",
+        "5.07% (H3 5.05%)"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "lesson31-inverting-amplifier-gain-10",
+        "cap": "Inverting amplifier, gain −10",
+        "cir": "lesson31_lesson-31-inverting-amplifier-gain-10.cir"
+      },
+      {
+        "fig": "lesson31-non-inverting-amplifier-gain-10",
+        "cap": "Non-inverting amplifier, gain +10",
+        "cir": "lesson31_lesson-31-non-inverting-amplifier-gain-10.cir"
+      },
+      {
+        "fig": "lesson31-difference-amplifier-differential-input-v2-1-v1-0",
+        "cap": "Difference amplifier, differential input V2 = 1, V1 = 0",
+        "cir": "lesson31_lesson-31-difference-amplifier-differential-input-.cir"
+      },
+      {
+        "fig": "lesson31-slew-limited-sine-non-inverting-gain-10-100-khz-3-vpk-input",
+        "cap": "Slew-limited sine: non-inverting gain 10, 100 kHz, 3 Vpk input",
+        "cir": "lesson31_lesson-31-slew-limited-sine-non-inverting-gain-10-.cir"
+      }
+    ],
+    "cirs": [
+      "lesson31_lesson-31-difference-amplifier-differential-input-.cir",
+      "lesson31_lesson-31-inverting-amplifier-gain-10.cir",
+      "lesson31_lesson-31-non-inverting-amplifier-gain-10.cir",
+      "lesson31_lesson-31-slew-limited-sine-non-inverting-gain-10-.cir"
+    ]
+  },
+  {
+    "n": 32,
+    "track": "applications",
+    "pathTag": "Core · A + B",
+    "paths": [
+      "A",
+      "B"
+    ],
+    "title": "Integrators and Differentiators",
+    "question": "How do integrators and differentiators convert square, triangle, and sine waveforms?",
+    "tags": "integrator differentiator op-amp square triangle sine lossy offset drift",
+    "checkpoints": [
+      [
+        "Pure integrator slope / rail time",
+        "10.053 V/s / 1.138 s"
+      ],
+      [
+        "Lossy integrator DC gain / fL",
+        "99.79 (39.98 dB) / 15.95 Hz"
+      ],
+      [
+        "Triangle→square edge",
+        "19.2 µs (10–90%)"
+      ],
+      [
+        "Integrator clean / slew-clamped slope",
+        "0.295 V/µs / 0.993 V/µs"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "lesson32-pure-integrator-offset-drifts-output-to-the-rail",
+        "cap": "Pure integrator: offset drifts output to the rail",
+        "cir": "lesson32_lesson-32-pure-integrator-offset-drifts-output-to-.cir"
+      },
+      {
+        "fig": "lesson32-integrator-square-in-triangle-out-r-10k-c-10n-rc-100-us",
+        "cap": "Integrator: square in, triangle out (R = 10 kΩ, C = 10 nF, RC = 100 µs)",
+        "cir": "lesson32_lesson-32-integrator-square-in-triangle-out-r-10k-.cir"
+      },
+      {
+        "fig": "lesson32-lossy-integrator-ac-r1-10k-c-10n-rf-1meg",
+        "cap": "Lossy integrator AC: R1 = 10 kΩ, C = 10 nF, Rf = 1 MΩ",
+        "cir": "lesson32_lesson-32-lossy-integrator-ac-r1-10k-c-10n-rf-1meg.cir"
+      },
+      {
+        "fig": "lesson32-practical-differentiator-r1-1k-c1-10n-rf-10k-cf-100p",
+        "cap": "Practical differentiator: R1 = 1 kΩ, C1 = 10 nF, Rf = 10 kΩ, Cf = 100 pF",
+        "cir": "lesson32_lesson-32-practical-differentiator-r1-1k-c1-10n-rf.cir"
+      },
+      {
+        "fig": "lesson32-differentiator-triangle-in-square-out-cf-100p",
+        "cap": "Differentiator: triangle in, square out (Cf = 100 pF)",
+        "cir": "lesson32_lesson-32-differentiator-triangle-in-square-out-cf.cir"
+      }
+    ],
+    "cirs": [
+      "lesson32_lesson-32-differentiator-triangle-in-square-out-cf.cir",
+      "lesson32_lesson-32-integrator-square-in-triangle-out-r-10k-.cir",
+      "lesson32_lesson-32-lossy-integrator-ac-r1-10k-c-10n-rf-1meg.cir",
+      "lesson32_lesson-32-practical-differentiator-r1-1k-c1-10n-rf.cir",
+      "lesson32_lesson-32-pure-integrator-offset-drifts-output-to-.cir"
+    ]
+  },
+  {
+    "n": 33,
+    "track": "applications",
+    "pathTag": "Core · A + B",
+    "paths": [
+      "A",
+      "B"
+    ],
+    "title": "Active Filters: Sallen–Key and Multiple-Feedback",
+    "question": "How do Sallen–Key and multiple-feedback topologies set f0, Q, and K?",
+    "tags": "active filter sallen-key multiple-feedback mfb band-pass low-pass f0 q",
+    "checkpoints": [
+      [
+        "SK LP f0",
+        "1591.7 Hz (K = 1.586)"
+      ],
+      [
+        "SK BP f0 / Q",
+        "2239 Hz / Q = 5.00"
+      ],
+      [
+        "MFB f0 / Q peak",
+        "996.7 Hz / 5.04"
+      ],
+      [
+        "MFB f0 at 100 kHz (finite GBW)",
+        "70.5 kHz, Q = 6.98"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "lesson33-sallen-key-low-pass-r-10k-c-10n-f0-1591-5-hz-k-1-586",
+        "cap": "Sallen-Key low-pass, R = 10k, C = 10n, f0 = 1591.5 Hz, K = 1.586",
+        "cir": "lesson33_lesson-33-sallen-key-low-pass-r-10k-c-10n-f0-1591-.cir"
+      },
+      {
+        "fig": "lesson33-sallen-key-band-pass-equal-r-10k-c-10n-f0-2250-8-hz-q-5",
+        "cap": "Sallen-Key band-pass, equal R = 10k C = 10n, f0 = 2250.8 Hz, Q = 5",
+        "cir": "lesson33_lesson-33-sallen-key-band-pass-equal-r-10k-c-10n-f.cir"
+      },
+      {
+        "fig": "lesson33-mfb-band-pass-f0-1-khz-q-5-h0-1",
+        "cap": "MFB band-pass, f0 = 1 kHz, Q = 5, H0 = 1",
+        "cir": "lesson33_lesson-33-mfb-band-pass-f0-1-khz-q-5-h0-1.cir"
+      }
+    ],
+    "cirs": [
+      "lesson33_lesson-33-mfb-band-pass-f0-1-khz-q-5-h0-1.cir",
+      "lesson33_lesson-33-sallen-key-band-pass-equal-r-10k-c-10n-f.cir",
+      "lesson33_lesson-33-sallen-key-low-pass-r-10k-c-10n-f0-1591-.cir"
+    ]
+  },
+  {
+    "n": 34,
+    "track": "applications",
+    "pathTag": "Core · A + B",
+    "paths": [
+      "A",
+      "B"
+    ],
+    "title": "Comparators and Op-Amp Non-Idealities",
+    "question": "How do comparators, hysteresis, window thresholds, and relaxation oscillators make decisions?",
+    "tags": "comparator schmitt trigger hysteresis window comparator relaxation oscillator",
+    "checkpoints": [
+      [
+        "Comparator threshold / swing",
+        "0.501 V / ±11.414 V"
+      ],
+      [
+        "Schmitt thresholds / hysteresis",
+        "+1.139 / −1.141 V / ~2.28 V"
+      ],
+      [
+        "Window thresholds",
+        "±0.501 V"
+      ],
+      [
+        "Relaxation oscillator frequency",
+        "~12.82 kHz"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "lesson34-basic-comparator-open-loop-op-amp-comparing-input-to-0-5-v-reference",
+        "cap": "Basic comparator: open-loop op-amp comparing input to 0.5 V reference",
+        "cir": "lesson34_lesson-34-basic-comparator-open-loop-op-amp-compar.cir"
+      },
+      {
+        "fig": "lesson34-comparator-dc-sweep-vin-swept-ref-0-5-v",
+        "cap": "Comparator DC sweep: vin swept, ref = 0.5 V",
+        "cir": "lesson34_lesson-34-comparator-dc-sweep-vin-swept-ref-0-5-v.cir"
+      },
+      {
+        "fig": "lesson34-schmitt-trigger-non-inverting-configuration-with-hysteresis",
+        "cap": "Schmitt trigger: non-inverting configuration with hysteresis",
+        "cir": "lesson34_lesson-34-schmitt-trigger-non-inverting-configurat.cir"
+      },
+      {
+        "fig": "lesson34-window-comparator-two-thresholds-0-5-v-and-0-5-v",
+        "cap": "Window comparator: thresholds +0.5 V and −0.5 V",
+        "cir": "lesson34_lesson-34-window-comparator-two-thresholds-0-5-v-a.cir"
+      },
+      {
+        "fig": "lesson34-relaxation-oscillator-schmitt-trigger-rc-integrator",
+        "cap": "Relaxation oscillator: Schmitt trigger + RC integrator",
+        "cir": "lesson34_lesson-34-relaxation-oscillator-schmitt-trigger-rc.cir"
+      }
+    ],
+    "cirs": [
+      "lesson34_lesson-34-basic-comparator-open-loop-op-amp-compar.cir",
+      "lesson34_lesson-34-comparator-dc-sweep-vin-swept-ref-0-5-v.cir",
+      "lesson34_lesson-34-relaxation-oscillator-schmitt-trigger-rc.cir",
+      "lesson34_lesson-34-schmitt-trigger-non-inverting-configurat.cir",
+      "lesson34_lesson-34-window-comparator-two-thresholds-0-5-v-a.cir"
+    ]
+  },
+  {
+    "n": 35,
+    "track": "systems",
+    "pathTag": "RF · Path B",
+    "paths": [
+      "B"
+    ],
+    "title": "Phase-Locked Loop Basics: PD, Charge Pump, Loop Filter, VCO",
+    "question": "How do a phase detector, charge pump, loop filter, and VCO lock a PLL?",
+    "tags": "pll phase-locked loop phase detector charge pump loop filter lag-lead vco",
+    "checkpoints": [
+      [
+        "Charge pump current / 100 µs step",
+        "10 µA / ~10 mV"
+      ],
+      [
+        "Loop filter RC / lag-lead τ1, τ2",
+        "1 ms / 1 ms, 0.2 ms"
+      ],
+      [
+        "VCO frequency with C = 10 nF",
+        "~240 kHz"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "lesson35-charge-pump-and-loop-filter",
+        "cap": "Charge pump and loop filter",
+        "cir": "lesson35_lesson-35-charge-pump-and-loop-filter.cir"
+      },
+      {
+        "fig": "lesson35-lag-lead-loop-filter",
+        "cap": "Lag-lead loop filter",
+        "cir": "lesson35_lesson-35-lag-lead-loop-filter.cir"
+      }
+    ],
+    "cirs": [
+      "lesson35_lesson-35-charge-pump-and-loop-filter.cir",
+      "lesson35_lesson-35-lag-lead-loop-filter.cir"
+    ]
+  },
+  {
+    "n": 36,
+    "track": "systems",
+    "pathTag": "RF · Path B",
+    "paths": [
+      "B"
+    ],
+    "title": "PLL Design: LC VCO and Complete PLL",
+    "question": "How do I design an LC VCO and close the loop for a defined lock range?",
+    "tags": "pll design colpitts lc vco lock range capture range loop filter",
+    "checkpoints": [
+      [
+        "Colpitts f0 theory / sim",
+        "225.1 kHz / ~240 kHz"
+      ],
+      [
+        "VCO range C = 5–25 nF",
+        "~352 kHz to ~147 kHz"
+      ],
+      [
+        "Frequency tuning ratio",
+        "~2.4:1"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "lesson36-colpitts-oscillator-vco-core",
+        "cap": "Colpitts oscillator / VCO core",
+        "cir": "lesson36_lesson-36-colpitts-oscillator-vco-core.cir"
+      },
+      {
+        "fig": "lesson36-complete-behavioral-pll-lock-in-demo",
+        "cap": "Complete behavioral PLL lock-in demo",
+        "cir": "lesson36_pll-lock-in-demonstration.cir"
+      }
+    ],
+    "cirs": [
+      "lesson36_lesson-36-colpitts-oscillator-vco-core.cir",
+      "lesson36_pll-lock-in-demonstration.cir"
+    ]
+  },
+  {
+    "n": 37,
+    "track": "systems",
+    "pathTag": "RF · Path B",
+    "paths": [
+      "B"
+    ],
+    "title": "Feedback Fundamentals: Loop Gain, Stability, and Bandwidth",
+    "question": "How do loop gain, feedback factor, phase margin, and closed-loop bandwidth relate?",
+    "tags": "feedback loop gain stability phase margin closed-loop bandwidth gain-bandwidth",
+    "checkpoints": [
+      [
+        "Closed-loop gain non-inv / inv",
+        "9.9998 / −9.9999"
+      ],
+      [
+        "−3 dB bandwidth non-inv / inv",
+        "103.3 kHz / 93.5 kHz"
+      ],
+      [
+        "Open-loop UGF / PM",
+        "910 kHz / 65.5°"
+      ],
+      [
+        "Gain-10 loop PM / unity frequency",
+        "87.7° / ~99 kHz"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "lesson37-non-inverting-amplifier-with-feedback-loop-gain-measurement",
+        "cap": "Non-inverting amplifier with feedback — loop gain measurement",
+        "cir": "lesson37_lesson-37-non-inverting-amplifier-with-feedback-lo.cir"
+      },
+      {
+        "fig": "lesson37-inverting-amplifier-with-feedback",
+        "cap": "Inverting amplifier with feedback",
+        "cir": "lesson37_lesson-37-inverting-amplifier-with-feedback.cir"
+      },
+      {
+        "fig": "lesson37-loop-gain-measurement-break-feedback-at-fb",
+        "cap": "Loop gain measurement: break feedback at fb",
+        "cir": "lesson37_lesson-37-loop-gain-measurement-break-feedback-at-.cir"
+      }
+    ],
+    "cirs": [
+      "lesson37_lesson-37-inverting-amplifier-with-feedback.cir",
+      "lesson37_lesson-37-loop-gain-measurement-break-feedback-at-.cir",
+      "lesson37_lesson-37-non-inverting-amplifier-with-feedback-lo.cir"
+    ]
+  },
+  {
+    "n": 38,
+    "track": "systems",
+    "pathTag": "RF · Path B",
+    "paths": [
+      "B"
+    ],
+    "title": "Oscillators: Barkhausen, Wien Bridge, Phase Shift, Relaxation",
+    "question": "What does Barkhausen's criterion require for Wien, phase-shift, and relaxation oscillators?",
+    "tags": "oscillator barkhausen wien bridge phase-shift relaxation frequency",
+    "checkpoints": [
+      [
+        "Wien bridge f0 / gain",
+        "~1551 Hz / 3.2"
+      ],
+      [
+        "Wien output swing",
+        "±11.38 V clipped"
+      ],
+      [
+        "Phase-shift f0 / required gain",
+        "~2676 Hz / ≥ 8"
+      ],
+      [
+        "Relaxation oscillator",
+        "~12.82 kHz"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "lesson38-wien-bridge-oscillator",
+        "cap": "Wien bridge oscillator",
+        "cir": "lesson38_lesson-38-wien-bridge-oscillator.cir"
+      },
+      {
+        "fig": "lesson38-phase-shift-oscillator-three-rc-stages-inverting-op-amp",
+        "cap": "Phase-shift oscillator: three RC stages + inverting op-amp",
+        "cir": "lesson38_lesson-38-phase-shift-oscillator-three-rc-stages-i.cir"
+      }
+    ],
+    "cirs": [
+      "lesson38_lesson-38-phase-shift-oscillator-three-rc-stages-i.cir",
+      "lesson38_lesson-38-wien-bridge-oscillator.cir"
+    ]
+  },
+  {
+    "n": 39,
+    "track": "systems",
+    "pathTag": "RF · Path B",
+    "paths": [
+      "B"
+    ],
+    "title": "Mixers: Frequency Conversion",
+    "question": "How do multipliers, diode rings, and Gilbert cells convert RF by a local oscillator?",
+    "tags": "mixer frequency conversion multiplier diode ring gilbert cell if lo rf",
+    "checkpoints": [
+      [
+        "Ideal mixer IF / amplitude",
+        "457 kHz / ~25 mV"
+      ],
+      [
+        "Ideal conversion gain",
+        "2.5 (7.96 dB)"
+      ],
+      [
+        "Diode ring IF output",
+        "≈4 mV from 10 mV RF"
+      ],
+      [
+        "Gilbert cell IF / conversion gain",
+        "≈59 mV peak / ~2–4 (6–12 dB)"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "lesson39-ideal-behavioral-mixer-multiplier",
+        "cap": "Ideal behavioral mixer (multiplier)",
+        "cir": "lesson39_lesson-39-ideal-behavioral-mixer-multiplier.cir"
+      },
+      {
+        "fig": "lesson39-diode-ring-mixer",
+        "cap": "Diode ring mixer",
+        "cir": "lesson39_lesson-39-diode-ring-mixer.cir"
+      },
+      {
+        "fig": "lesson39-gilbert-cell-mixer",
+        "cap": "Gilbert cell mixer",
+        "cir": "lesson39_lesson-39-gilbert-cell-mixer.cir"
+      }
+    ],
+    "cirs": [
+      "lesson39_lesson-39-diode-ring-mixer.cir",
+      "lesson39_lesson-39-gilbert-cell-mixer.cir",
+      "lesson39_lesson-39-ideal-behavioral-mixer-multiplier.cir"
+    ]
+  },
+  {
+    "n": 40,
+    "track": "systems",
+    "pathTag": "RF · Path B",
+    "paths": [
+      "B"
+    ],
+    "title": "LNA: Low Noise Amplifier",
+    "question": "What sets gain, bandwidth, and noise figure in a common-emitter LNA?",
+    "tags": "lna low noise amplifier common-emitter rf gain bandwidth noise figure",
+    "checkpoints": [
+      [
+        "LNA gain 100 MHz / 1 MHz",
+        "8.47 (18.56 dB) / 7.67 (17.7 dB)"
+      ],
+      [
+        "−3 dB bandwidth",
+        "251 MHz (rel. 1 MHz) / 173.8 MHz (rel. peak)"
+      ],
+      [
+        "Noise figure (hand estimate)",
+        "~3 dB"
+      ],
+      [
+        "Higher-gain RC = 1 kΩ at 100 MHz",
+        "12.82 (22.2 dB)"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "lesson40-lna-common-emitter-amplifier",
+        "cap": "LNA: common-emitter amplifier",
+        "cir": "lesson40_lesson-40-lna-common-emitter-amplifier.cir"
+      },
+      {
+        "fig": "lesson40-lna-higher-gain",
+        "cap": "LNA: higher gain",
+        "cir": "lesson40_lesson-40-lna-higher-gain.cir"
+      }
+    ],
+    "cirs": [
+      "lesson40_lesson-40-lna-common-emitter-amplifier.cir",
+      "lesson40_lesson-40-lna-higher-gain.cir"
+    ]
+  },
+  {
+    "n": 41,
+    "track": "systems",
+    "pathTag": "RF · Path B",
+    "paths": [
+      "B"
+    ],
+    "title": "AM: Amplitude Modulation",
+    "question": "How do carrier and modulation create sidebands, and how does an envelope detector recover them?",
+    "tags": "am amplitude modulation sideband carrier envelope detector demodulation",
+    "checkpoints": [
+      [
+        "Modulation index / carrier",
+        "0.5 (50%) / ~1 V peak"
+      ],
+      [
+        "Sidebands / frequencies",
+        "0.25 V each / 999 & 1001 kHz"
+      ],
+      [
+        "Envelope detector / ripple",
+        "~0.6–0.8 V DC + mod / visible 1 MHz ripple"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "lesson41-am-modulation-and-demodulation",
+        "cap": "AM modulation and demodulation",
+        "cir": "lesson41_lesson-41-am-modulation-and-demodulation.cir"
+      },
+      {
+        "fig": "lesson41-am-modulator-using-transistor-nonlinearity",
+        "cap": "AM modulator using transistor nonlinearity",
+        "cir": "lesson41_lesson-41-am-modulator-using-transistor-nonlineari.cir"
+      }
+    ],
+    "cirs": [
+      "lesson41_lesson-41-am-modulation-and-demodulation.cir",
+      "lesson41_lesson-41-am-modulator-using-transistor-nonlineari.cir"
+    ]
+  },
+  {
+    "n": 42,
+    "track": "systems",
+    "pathTag": "RF · Path B",
+    "paths": [
+      "B"
+    ],
+    "title": "Superheterodyne Receiver",
+    "question": "How does an RF front end mix, filter, amplify, and demodulate a 100 MHz signal to audio?",
+    "tags": "superheterodyne receiver rf mixer if filter detector audio chain",
+    "checkpoints": [
+      [
+        "IF / image frequency",
+        "10.7 MHz / 121.4 MHz"
+      ],
+      [
+        "Receiver gain (RF to IF2)",
+        "≈55 dB (5 mV to 2.78 V)"
+      ],
+      [
+        "IF filter / detector",
+        "27.9 mV peak at 10.7 MHz / 0.895 V at 1 kHz"
+      ]
+    ],
+    "plates": [
+      {
+        "fig": "lesson42-superheterodyne-receiver-complete-chain",
+        "cap": "Superheterodyne receiver: complete chain",
+        "cir": "lesson42_lesson-42-superheterodyne-receiver-complete-chain.cir"
+      }
+    ],
+    "cirs": [
+      "lesson42_lesson-42-superheterodyne-receiver-complete-chain.cir"
+    ]
+  }
+];
+
+        const FEATURED = [
+  {
+    "lesson": 1,
+    "label": "PLATE 01.1",
+    "title": "RC Low-Pass Step & AC Response",
+    "fig": "rc-low-pass-step-response-and-frequency-response",
+    "cir": "lesson01_rc-low-pass-step-response-and-frequency-response.cir",
+    "caption": "One RC network sets both the time-domain step response and the frequency-domain corner.",
+    "stat": "τ = 1.000 ms · fc = 159.15 Hz"
+  },
+  {
+    "lesson": 7,
+    "label": "PLATE 07.3",
+    "title": "Zener Shunt Regulator",
+    "fig": "zener-regulator",
+    "cir": "lesson07_zener-regulator.cir",
+    "caption": "A Zener diode holds the load voltage while line and load current shift.",
+    "stat": "IZ = 9.58 mA · line regulation 2.08%"
+  },
+  {
+    "lesson": 16,
+    "label": "PLATE 16.3",
+    "title": "Cascode Current Mirror",
+    "fig": "lesson16-cascode-mirror",
+    "cir": "lesson16-cascode-mirror.cir",
+    "caption": "Stacking a cascode device multiplies output resistance far beyond a simple mirror.",
+    "stat": "Simple ro 75.5 kΩ → cascode boosts Rout"
+  },
+  {
+    "lesson": 22,
+    "label": "PLATE 22.1",
+    "title": "BJT Differential Pair",
+    "fig": "lesson22-bjt-differential-pair-differential-drive",
+    "cir": "lesson22_lesson-22-bjt-differential-pair-differential-drive.cir",
+    "caption": "Differential drive amplifies the difference while rejecting a shared tail voltage.",
+    "stat": "Adm −174.03 · CMRRdm 52.5 dB"
+  },
+  {
+    "lesson": 30,
+    "label": "PLATE 30.1",
+    "title": "Behavioral Op-Amp Macromodel",
+    "fig": "lesson30-behavioral-op-amp-macromodel-test",
+    "cir": "lesson30_lesson-30-behavioral-op-amp-macromodel-test.cir",
+    "caption": "Measured limits — gain, poles, slew, offset, and rails — become a reusable subcircuit.",
+    "stat": "A0 10⁶ · UGF 910 kHz · PM 65.5°"
+  },
+  {
+    "lesson": 42,
+    "label": "PLATE 42.1",
+    "title": "Superheterodyne Receiver Chain",
+    "fig": "lesson42-superheterodyne-receiver-complete-chain",
+    "cir": "lesson42_lesson-42-superheterodyne-receiver-complete-chain.cir",
+    "caption": "RF front end, mixer, IF filter, IF amplifier, and detector recover a 1 kHz audio tone.",
+    "stat": "IF 10.7 MHz · image 121.4 MHz · ~55 dB chain"
+  }
+];
+
+        const trackLabel = {
+            foundations: 'Foundations',
+            devices: 'Devices',
+            amplifier: 'Amplifier Core',
+            applications: 'Applications',
+            systems: 'Systems & RF'
+        };
+
+        const pad2 = n => String(n).padStart(2, '0');
+
+        function escapeHtml(s) {
+            return String(s).replace(/[&<>"']/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[ch]);
+        }
+
+        function lessonDoc(n) {
+            if (n <= 17) return 'LESSON1-17.md';
+            if (n <= 25) return 'LESSON18-25.md';
+            return 'LESSON26-42.md';
+        }
+
+        /* Render Featured Gallery */
+        const featuredGrid = document.getElementById('featuredGrid');
+        featuredGrid.innerHTML = FEATURED.map(item => `
+            <article class="plate featured-card">
+                <div class="plate-head">
+                    <span class="plate-id">${escapeHtml(item.label)}</span>
+                    <span>${escapeHtml(item.cir)}</span>
+                </div>
+                <button class="plate-btn js-open-plate" type="button"
+                    data-src="figures/${escapeHtml(item.fig)}.png"
+                    data-kicker="Lesson ${item.lesson} · ${escapeHtml(trackLabel[LESSONS[item.lesson - 1].track])}"
+                    data-title="${escapeHtml(item.title)}"
+                    data-note="${escapeHtml(item.stat + ' — ' + item.caption)}"
+                    data-asc="schematics/${escapeHtml(item.fig)}.asc"
+                    data-cir="netlist/${escapeHtml(item.cir)}"
+                    data-md="${lessonDoc(item.lesson)}">
+                    <img src="figures/${escapeHtml(item.fig)}.png" alt="${escapeHtml(item.title)}" loading="lazy">
+                </button>
+                <div class="featured-meta">
+                    <div>
+                        <h3 class="featured-title">${escapeHtml(item.title)}</h3>
+                        <p class="featured-caption">${escapeHtml(item.caption)}</p>
+                    </div>
+                    <span class="featured-val">${escapeHtml(item.stat)}</span>
+                </div>
+            </article>
+        `).join('');
+
+        /* Render Milestone Thumbnails */
+        function renderCapstoneThumbs(lessonNum, containerId) {
+            const lesson = LESSONS.find(l => l.n === lessonNum);
+            const el = document.getElementById(containerId);
+            el.innerHTML = lesson.plates.map((p, idx) => `
+                <button class="cap-thumb js-open-plate" type="button"
+                    data-src="figures/${escapeHtml(p.fig)}.png"
+                    data-kicker="Lesson ${lesson.n} · Plate ${lesson.n}.${idx + 1}"
+                    data-title="${escapeHtml(p.cap)}"
+                    data-note="${escapeHtml(lesson.checkpoints.map(c => c[0] + ': ' + c[1]).join(' · '))}"
+                    data-asc="schematics/${escapeHtml(p.fig)}.asc"
+                    data-cir="netlist/${escapeHtml(p.cir)}"
+                    data-md="${lessonDoc(lesson.n)}">
+                    <img src="figures/${escapeHtml(p.fig)}.png" alt="${escapeHtml(p.cap)}" loading="lazy">
+                    <span>${escapeHtml(p.cap)}</span>
+                </button>
+            `).join('');
+        }
+        renderCapstoneThumbs(30, 'cap30Thumbs');
+        renderCapstoneThumbs(42, 'cap42Thumbs');
+
+        /* Verified waveform catalog (94 graphs across Lessons 1–42) */
+        const LESSON_GRAPHS = {
+  "1": [
+    {
+      "g": "rc_tran",
+      "cap": "RC low-pass step response (Transient)",
+      "cir": "lesson01_rc-low-pass-step-response-and-frequency-response.cir"
+    },
+    {
+      "g": "rc_ac",
+      "cap": "RC low-pass frequency response (AC)",
+      "cir": "lesson01_rc-low-pass-step-response-and-frequency-response.cir"
+    }
+  ],
+  "2": [
+    {
+      "g": "rc_hp_tran",
+      "cap": "RC high-pass step response (Transient)",
+      "cir": "lesson02_rc-high-pass-r-1k-c-1u-v-1v-step.cir"
+    },
+    {
+      "g": "rc_hp_ac",
+      "cap": "RC high-pass frequency response (AC)",
+      "cir": "lesson02_rc-high-pass-r-1k-c-1u-v-1v-step.cir"
+    },
+    {
+      "g": "rl_lp_tran",
+      "cap": "Corrected RL low-pass step response, output across R (Transient)",
+      "cir": "lesson02_rl-low-pass-r-1k-l-10mh-output-across-r.cir"
+    },
+    {
+      "g": "rl_lp_ac",
+      "cap": "Corrected RL low-pass frequency response, output across R (AC)",
+      "cir": "lesson02_rl-low-pass-r-1k-l-10mh-output-across-r.cir"
+    },
+    {
+      "g": "rl_lp_step_tran",
+      "cap": "RL main-text deck, output across L (Transient)",
+      "cir": "lesson02_rl-low-pass-r-1k-l-10mh-v-1v-step.cir"
+    },
+    {
+      "g": "rl_lp_step_ac",
+      "cap": "RL main-text deck, output across L (AC)",
+      "cir": "lesson02_rl-low-pass-r-1k-l-10mh-v-1v-step.cir"
+    }
+  ],
+  "3": [
+    {
+      "g": "rlc_tran",
+      "cap": "Series RLC step response (Transient)",
+      "cir": "lesson03_rlc-series-r-10-l-1mh-c-1u-v-1v-step.cir"
+    },
+    {
+      "g": "rlc_ac",
+      "cap": "Series RLC frequency response (AC)",
+      "cir": "lesson03_rlc-series-r-10-l-1mh-c-1u-v-1v-step.cir"
+    }
+  ],
+  "4": [
+    {
+      "g": "so_tran",
+      "cap": "Second-order low-pass RLC step response",
+      "cir": "lesson04_second-order-low-pass-rlc-output-across-c.cir"
+    }
+  ],
+  "5": [
+    {
+      "g": "diode_iv",
+      "cap": "Diode I–V curve and load line",
+      "cir": "lesson05_diode-i-v-and-load-line.cir"
+    }
+  ],
+  "6": [
+    {
+      "g": "hw",
+      "cap": "Half-wave rectifier with filter",
+      "cir": "lesson06_half-wave-rectifier-with-filter.cir"
+    }
+  ],
+  "7": [
+    {
+      "g": "clamper",
+      "cap": "Positive clamper",
+      "cir": "lesson07_positive-clamper.cir"
+    },
+    {
+      "g": "clipper",
+      "cap": "Positive clipper with bias",
+      "cir": "lesson07_positive-clipper-with-bias.cir"
+    },
+    {
+      "g": "zener",
+      "cap": "Zener regulator",
+      "cir": "lesson07_zener-regulator.cir"
+    }
+  ],
+  "8": [
+    {
+      "g": "bjt_switch",
+      "cap": "BJT switch (2N3904)",
+      "cir": "lesson08_bjt-switch-2n3904.cir"
+    }
+  ],
+  "10": [
+    {
+      "g": "ce_ac",
+      "cap": "CE amplifier, voltage-divider bias, no load",
+      "cir": "lesson10_ce-amplifier-voltage-divider-bias-no-load.cir"
+    }
+  ],
+  "11": [
+    {
+      "g": "mosfet_iv",
+      "cap": "2N7000 I–V curves",
+      "cir": "lesson11_2n7000-i-v-curves.cir"
+    }
+  ],
+  "13": [
+    {
+      "g": "cs_ac",
+      "cap": "CS amplifier (BSS138)",
+      "cir": "lesson13_cs-amplifier-bss138.cir"
+    }
+  ],
+  "15": [
+    {
+      "g": "cd_ac",
+      "cap": "Common-drain source follower",
+      "cir": "lesson15_common-drain-source-follower.cir"
+    }
+  ],
+  "16": [
+    {
+      "g": "cascode_dc",
+      "cap": "Cascode current mirror",
+      "cir": "lesson16-cascode-mirror.cir"
+    },
+    {
+      "g": "wilson_dc",
+      "cap": "Wilson current mirror",
+      "cir": "lesson16-wilson-mirror.cir"
+    },
+    {
+      "g": "mirror_dc",
+      "cap": "Simple BJT current mirror (operating point)",
+      "cir": "lesson16_simple-bjt-current-mirror.cir"
+    }
+  ],
+  "17": [
+    {
+      "g": "aload_ac",
+      "cap": "Active-loaded CS with PMOS current source",
+      "cir": "lesson17_active-loaded-cs-use-a-pmos-as-the-current-source.cir"
+    }
+  ],
+  "18": [
+    {
+      "g": "ef_ac",
+      "cap": "BJT emitter follower, AC response",
+      "cir": "lesson18_lesson-18-emitter-follower.cir"
+    },
+    {
+      "g": "ef_rout_ac",
+      "cap": "BJT emitter follower, output resistance",
+      "cir": "lesson18_lesson-18-output-resistance.cir"
+    }
+  ],
+  "19": [
+    {
+      "g": "cascode_ac",
+      "cap": "BJT cascode, AC gain",
+      "cir": "lesson19_lesson-19-bjt-cascode.cir"
+    },
+    {
+      "g": "cascode_rout_dc",
+      "cap": "BJT cascode, output resistance sweep",
+      "cir": "lesson19_lesson-19-output-resistance-fix-the-collector-and-.cir"
+    }
+  ],
+  "20": [
+    {
+      "g": "ce_freq_ac",
+      "cap": "BJT CE frequency response (Miller effect)",
+      "cir": "lesson20_lesson-20-ce-frequency-response.cir"
+    }
+  ],
+  "21": [
+    {
+      "g": "mos_cascode_ac",
+      "cap": "MOS cascode, AC gain",
+      "cir": "lesson21_lesson-21-mos-cascode.cir"
+    },
+    {
+      "g": "mos_cascode_rout_dc",
+      "cap": "MOS cascode, output resistance sweep",
+      "cir": "lesson21_lesson-21-output-resistance-fix-the-drain-and-swee.cir"
+    }
+  ],
+  "22": [
+    {
+      "g": "diffpair_ac",
+      "cap": "BJT differential pair, differential drive",
+      "cir": "lesson22_lesson-22-bjt-differential-pair-differential-drive.cir"
+    }
+  ],
+  "23": [
+    {
+      "g": "mos_diffpair_al_ac",
+      "cap": "MOS differential pair, PMOS active load",
+      "cir": "lesson23_lesson-23-mos-differential-pair-pmos-active-load.cir"
+    },
+    {
+      "g": "mos_diffpair_ac",
+      "cap": "MOS differential pair, resistor load",
+      "cir": "lesson23_lesson-23-mos-differential-pair-resistor-load.cir"
+    }
+  ],
+  "24": [
+    {
+      "g": "diff_cmrr_cs_ac",
+      "cap": "CMRR with a current-source tail",
+      "cir": "lesson24_lesson-24-cmrr-with-a-current-source-tail.cir"
+    },
+    {
+      "g": "diff_offset_dc",
+      "cap": "Offset from 1% RC mismatch",
+      "cir": "lesson24_lesson-24-offset-from-1-rc-mismatch.cir"
+    }
+  ],
+  "25": [
+    {
+      "g": "opamp_ac",
+      "cap": "Two-stage CMOS op-amp, open loop",
+      "cir": "lesson25_lesson-25-two-stage-cmos-op-amp-open-loop.cir"
+    },
+    {
+      "g": "opamp_buffer_tran",
+      "cap": "Two-stage CMOS op-amp, unity-gain step",
+      "cir": "lesson25_lesson-25-two-stage-cmos-op-amp-unity-gain-step.cir"
+    }
+  ],
+  "26": [
+    {
+      "g": "fc_ac10m",
+      "cap": "Folded-cascode OTA, AC gain",
+      "cir": "lesson26_lesson-26-folded-cascode-ota-ac-gain.cir"
+    },
+    {
+      "g": "fc_rout",
+      "cap": "Folded-cascode OTA, output resistance",
+      "cir": "lesson26_lesson-26-output-resistance.cir"
+    },
+    {
+      "g": "fc_icmr",
+      "cap": "Folded-cascode OTA, input common-mode sweep",
+      "cir": "lesson26_same-devices-and-models-with-vinp-and-vinn-driven-.cir"
+    }
+  ],
+  "27": [
+    {
+      "g": "a_tran",
+      "cap": "Class A emitter follower, 250 mA bias",
+      "cir": "lesson27_lesson-27-class-a-emitter-follower-250-ma-bias.cir"
+    },
+    {
+      "g": "ab4_tran",
+      "cap": "Class AB output stage, 10 mA bias",
+      "cir": "lesson27_lesson-27-class-ab-output-stage-10-ma-bias.cir"
+    },
+    {
+      "g": "b_tran",
+      "cap": "Class B output stage",
+      "cir": "lesson27_lesson-27-class-b-output-stage.cir"
+    }
+  ],
+  "28": [
+    {
+      "g": "ol10p_ac",
+      "cap": "Open-loop op-amp with CL = 10 pF",
+      "cir": "lesson28_lesson-28-open-loop-op-amp-with-cl-10p.cir"
+    },
+    {
+      "g": "cl_step_slow_10p",
+      "cap": "Two-stage op-amp, non-inverting gain 10, step",
+      "cir": "lesson28_lesson-28-two-stage-op-amp-non-inverting-gain-10-s.cir"
+    },
+    {
+      "g": "cl_ac_10p",
+      "cap": "Two-stage op-amp, non-inverting gain 10, AC",
+      "cir": "lesson28_lesson-28-two-stage-op-amp-non-inverting-gain-10.cir"
+    },
+    {
+      "g": "buf100n_ac",
+      "cap": "Unity-gain buffer, AC, CL = 100 nF",
+      "cir": "lesson28_lesson-28-unity-gain-buffer-ac-cl-100n.cir"
+    }
+  ],
+  "29": [
+    {
+      "g": "mismatch_cm",
+      "cap": "2% input-pair width mismatch, common-mode sweep",
+      "cir": "lesson29_lesson-29-2-input-pair-width-mismatch-common-mode-.cir"
+    },
+    {
+      "g": "cmrr",
+      "cap": "CMRR, unity gain, common-mode sweep",
+      "cir": "lesson29_lesson-29-cmrr-unity-gain-common-mode-sweep.cir"
+    },
+    {
+      "g": "char_dc_5v",
+      "cap": "Op-amp characterization: unity-gain DC sweep",
+      "cir": "lesson29_lesson-29-op-amp-characterization-unity-gain-dc-sw.cir"
+    },
+    {
+      "g": "cmrr_open2_cm",
+      "cap": "Open-loop CMRR at 4 V common mode",
+      "cir": "lesson29_lesson-29-open-loop-cmrr-at-4-v-cm.cir"
+    },
+    {
+      "g": "psrr_ac",
+      "cap": "PSRR test, unity gain, VDD AC 1 V",
+      "cir": "lesson29_lesson-29-psrr-test-unity-gain-vdd-ac-1.cir"
+    },
+    {
+      "g": "step_tran",
+      "cap": "Slew rate and settling, unity gain, 1 V step",
+      "cir": "lesson29_lesson-29-slew-rate-and-settling-unity-gain-1-v-st.cir"
+    }
+  ],
+  "30": [
+    {
+      "g": "mac_ac",
+      "cap": "Behavioral op-amp macromodel test",
+      "cir": "lesson30_lesson-30-behavioral-op-amp-macromodel-test.cir"
+    },
+    {
+      "g": "mac_dc2",
+      "cap": "Macromodel DC transfer and rails",
+      "cir": "lesson30_lesson-30-macromodel-dc-transfer-and-rails.cir"
+    },
+    {
+      "g": "mac_g10_ac",
+      "cap": "Macromodel, non-inverting gain 10",
+      "cir": "lesson30_lesson-30-macromodel-non-inverting-gain-10.cir"
+    },
+    {
+      "g": "mac_ol2",
+      "cap": "Macromodel, open-loop AC",
+      "cir": "lesson30_lesson-30-macromodel-open-loop-ac.cir"
+    },
+    {
+      "g": "mac_step",
+      "cap": "Macromodel, unity-gain step",
+      "cir": "lesson30_lesson-30-macromodel-unity-gain-step.cir"
+    }
+  ],
+  "31": [
+    {
+      "g": "l31_diff_dm",
+      "cap": "Difference amplifier, differential input V2 = 1, V1 = 0",
+      "cir": "lesson31_lesson-31-difference-amplifier-differential-input-.cir"
+    },
+    {
+      "g": "l31_inv_ac",
+      "cap": "Inverting amplifier, gain −10",
+      "cir": "lesson31_lesson-31-inverting-amplifier-gain-10.cir"
+    },
+    {
+      "g": "l31_noninv_ac",
+      "cap": "Non-inverting amplifier, gain +10",
+      "cir": "lesson31_lesson-31-non-inverting-amplifier-gain-10.cir"
+    },
+    {
+      "g": "l31_sine_100k_3v",
+      "cap": "Slew-limited sine: non-inverting gain 10, 100 kHz, 3 Vpk input",
+      "cir": "lesson31_lesson-31-slew-limited-sine-non-inverting-gain-10-.cir"
+    }
+  ],
+  "32": [
+    {
+      "g": "l32_tri_square",
+      "cap": "Differentiator: triangle in, square out (Cf = 100 pF)",
+      "cir": "lesson32_lesson-32-differentiator-triangle-in-square-out-cf.cir"
+    },
+    {
+      "g": "l32_int_square",
+      "cap": "Integrator: square in, triangle out (R = 10 kΩ, C = 10 nF)",
+      "cir": "lesson32_lesson-32-integrator-square-in-triangle-out-r-10k-.cir"
+    },
+    {
+      "g": "l32_lossy_ac",
+      "cap": "Lossy integrator AC: R1 = 10 kΩ, C = 10 nF, Rf = 1 MΩ",
+      "cir": "lesson32_lesson-32-lossy-integrator-ac-r1-10k-c-10n-rf-1meg.cir"
+    },
+    {
+      "g": "l32_diff_ac",
+      "cap": "Practical differentiator: R1 = 1 kΩ, C1 = 10 nF, Rf = 10 kΩ, Cf = 100 pF",
+      "cir": "lesson32_lesson-32-practical-differentiator-r1-1k-c1-10n-rf.cir"
+    },
+    {
+      "g": "l32_int_drift",
+      "cap": "Pure integrator: offset drifts output to the rail",
+      "cir": "lesson32_lesson-32-pure-integrator-offset-drifts-output-to-.cir"
+    }
+  ],
+  "33": [
+    {
+      "g": "l33_mfb_1k_q5",
+      "cap": "MFB band-pass, f0 = 1 kHz, Q = 5, H0 = 1",
+      "cir": "lesson33_lesson-33-mfb-band-pass-f0-1-khz-q-5-h0-1.cir"
+    },
+    {
+      "g": "l33_skbp_q5",
+      "cap": "Sallen–Key band-pass, f0 = 2250.8 Hz, Q = 5",
+      "cir": "lesson33_lesson-33-sallen-key-band-pass-equal-r-10k-c-10n-f.cir"
+    },
+    {
+      "g": "l33_sklp_k1586",
+      "cap": "Sallen–Key low-pass, f0 = 1591.5 Hz, K = 1.586",
+      "cir": "lesson33_lesson-33-sallen-key-low-pass-r-10k-c-10n-f0-1591-.cir"
+    }
+  ],
+  "34": [
+    {
+      "g": "l34_comp_tran",
+      "cap": "Basic comparator: input compared to 0.5 V reference",
+      "cir": "lesson34_lesson-34-basic-comparator-open-loop-op-amp-compar.cir"
+    },
+    {
+      "g": "l34_comp_dcsweep",
+      "cap": "Comparator DC sweep: vin swept, ref = 0.5 V",
+      "cir": "lesson34_lesson-34-comparator-dc-sweep-vin-swept-ref-0-5-v.cir"
+    },
+    {
+      "g": "l34_relax_tran",
+      "cap": "Relaxation oscillator: Schmitt trigger + RC integrator",
+      "cir": "lesson34_lesson-34-relaxation-oscillator-schmitt-trigger-rc.cir"
+    },
+    {
+      "g": "l34_schmitt_tran",
+      "cap": "Schmitt trigger, non-inverting hysteresis",
+      "cir": "lesson34_lesson-34-schmitt-trigger-non-inverting-configurat.cir"
+    },
+    {
+      "g": "l34_window_dc",
+      "cap": "Window comparator: thresholds ±0.5 V",
+      "cir": "lesson34_lesson-34-window-comparator-two-thresholds-0-5-v-a.cir"
+    }
+  ],
+  "35": [
+    {
+      "g": "l35_cp_lf_tran",
+      "cap": "Charge pump and loop filter",
+      "cir": "lesson35_lesson-35-charge-pump-and-loop-filter.cir"
+    },
+    {
+      "g": "l35_lag_lead_tran",
+      "cap": "Lag-lead loop filter",
+      "cir": "lesson35_lesson-35-lag-lead-loop-filter.cir"
+    }
+  ],
+  "36": [
+    {
+      "g": "l36_colpitts_tran",
+      "cap": "Colpitts oscillator / VCO core",
+      "cir": "lesson36_lesson-36-colpitts-oscillator-vco-core.cir"
+    },
+    {
+      "g": "pll_data",
+      "cap": "Complete behavioral PLL lock-in demo",
+      "cir": "lesson36_pll-lock-in-demonstration.cir"
+    }
+  ],
+  "37": [
+    {
+      "g": "l37_inv_ac",
+      "cap": "Inverting amplifier with feedback",
+      "cir": "lesson37_lesson-37-inverting-amplifier-with-feedback.cir"
+    },
+    {
+      "g": "l37_loopgain",
+      "cap": "Loop gain measurement, break feedback at fb",
+      "cir": "lesson37_lesson-37-loop-gain-measurement-break-feedback-at-.cir"
+    },
+    {
+      "g": "l37_fb_ac",
+      "cap": "Non-inverting amplifier with feedback, loop gain",
+      "cir": "lesson37_lesson-37-non-inverting-amplifier-with-feedback-lo.cir"
+    }
+  ],
+  "38": [
+    {
+      "g": "l38_phase_shift_tran",
+      "cap": "Phase-shift oscillator, three buffered RC stages",
+      "cir": "lesson38_lesson-38-phase-shift-oscillator-three-rc-stages-i.cir"
+    },
+    {
+      "g": "l38_wien_tran",
+      "cap": "Wien bridge oscillator",
+      "cir": "lesson38_lesson-38-wien-bridge-oscillator.cir"
+    }
+  ],
+  "39": [
+    {
+      "g": "l39_ring_tran",
+      "cap": "Diode ring mixer with ideal baluns",
+      "cir": "lesson39_lesson-39-diode-ring-mixer.cir"
+    },
+    {
+      "g": "l39_gilbert_tran",
+      "cap": "Gilbert cell mixer",
+      "cir": "lesson39_lesson-39-gilbert-cell-mixer.cir"
+    },
+    {
+      "g": "l39_ideal_tran",
+      "cap": "Ideal behavioral mixer (multiplier)",
+      "cir": "lesson39_lesson-39-ideal-behavioral-mixer-multiplier.cir"
+    }
+  ],
+  "40": [
+    {
+      "g": "l40_lna_ac",
+      "cap": "LNA common-emitter amplifier",
+      "cir": "lesson40_lesson-40-lna-common-emitter-amplifier.cir"
+    },
+    {
+      "g": "l40_lna_gain_ac",
+      "cap": "LNA higher gain",
+      "cir": "lesson40_lesson-40-lna-higher-gain.cir"
+    }
+  ],
+  "41": [
+    {
+      "g": "l41_am_tran",
+      "cap": "AM modulation and demodulation",
+      "cir": "lesson41_lesson-41-am-modulation-and-demodulation.cir"
+    },
+    {
+      "g": "l41_am_tx_tran",
+      "cap": "AM modulator using transistor nonlinearity",
+      "cir": "lesson41_lesson-41-am-modulator-using-transistor-nonlineari.cir"
+    }
+  ],
+  "42": [
+    {
+      "g": "l42_superhet_tran",
+      "cap": "Superheterodyne receiver, complete chain",
+      "cir": "lesson42_lesson-42-superheterodyne-receiver-complete-chain.cir"
+    }
+  ]
+};
+
+        /* Quick lookup: cir filename -> primary waveform entry */
+        const CIR_TO_GRAPH = {};
+        Object.entries(LESSON_GRAPHS).forEach(([ln, list]) => {
+            list.forEach(item => {
+                if (!CIR_TO_GRAPH[item.cir]) {
+                    CIR_TO_GRAPH[item.cir] = { ...item, lesson: Number(ln) };
+                }
+            });
+        });
+
+        /* Quick lookup: graph src -> matching schematic plate (if one exists) */
+        const CIR_TO_PLATE = {};
+        LESSONS.forEach(l => {
+            l.plates.forEach((p, idx) => {
+                if (!CIR_TO_PLATE[p.cir]) {
+                    CIR_TO_PLATE[p.cir] = {
+                        src: `figures/${p.fig}.png`,
+                        kicker: `Lesson ${l.n} · ${trackLabel[l.track]} · Plate ${l.n}.${idx + 1}`,
+                        title: p.cap,
+                        note: l.checkpoints.map(c => `${c[0]}: ${c[1]}`).join(' · '),
+                        asc: `schematics/${p.fig}.asc`,
+                        cir: `netlist/${p.cir}`,
+                        md: lessonDoc(l.n),
+                        kind: 'schem'
+                    };
+                }
+            });
+        });
+
+        /* Render 42-Lesson Interactive Atlas */
+        const state = { track: 'all', path: 'all', q: '' };
+        const openSet = new Set([1, 18, 30]);
+        const activeView = new Map(); /* lessonNum -> 'schem' | 'wave' */
+
+        const atlasList = document.getElementById('atlasList');
+        const atlasCount = document.getElementById('atlasCount');
+
+        function filterNorm(s) {
+            return String(s)
+                .replace(/[µμ]/g, 'u')
+                .replace(/[Ωω]/g, 'ohm')
+                .replace(/²/g, '2')
+                .replace(/β/g, 'beta')
+                .replace(/[−–—]/g, '-')
+                .replace(/[’‘]/g, "'")
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, ' ')
+                .trim();
+        }
+
+        function matchesQueryToken(words, token) {
+            if (token.length <= 2) return words.includes(token);
+            return words.some(w => w.startsWith(token));
+        }
+
+        function filteredLessons() {
+            const tokens = filterNorm(state.q).split(' ').filter(Boolean);
+            return LESSONS.filter(l => {
+                if (state.track !== 'all' && l.track !== state.track) return false;
+                if (state.path !== 'all' && !l.paths.includes(state.path)) return false;
+                if (tokens.length) {
+                    const waves = LESSON_GRAPHS[l.n] || [];
+                    const words = filterNorm([
+                        'l' + l.n, 'lesson ' + l.n, l.title, l.question, l.tags,
+                        l.track, trackLabel[l.track], l.pathTag,
+                        ...l.checkpoints.flat(),
+                        ...l.plates.flatMap(p => [p.fig, p.cap, p.cir]),
+                        ...(l.cirs || []),
+                        ...waves.flatMap(w => [w.g, w.cap, w.cir])
+                    ].join(' ')).split(' ');
+                    if (!tokens.every(t => matchesQueryToken(words, t))) return false;
+                }
+                return true;
+            });
+        }
+
+        function syncAtlasFilterUi() {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.track === state.track));
+            document.querySelectorAll('.pill-btn').forEach(b => b.classList.toggle('active', b.dataset.path === state.path));
+        }
+
+        function renderAtlas() {
+            const items = filteredLessons();
+            const plateSum = items.reduce((acc, l) => acc + l.plates.length, 0);
+            const waveSum = items.reduce((acc, l) => acc + (LESSON_GRAPHS[l.n] || []).length, 0);
+            atlasCount.textContent = `Showing ${items.length} of ${LESSONS.length} lessons · ${plateSum} schematic plate${plateSum === 1 ? '' : 's'} · ${waveSum} waveform${waveSum === 1 ? '' : 's'}`;
+
+            if (items.length === 0) {
+                const scopes = [];
+                if (state.track !== 'all') scopes.push(trackLabel[state.track] + ' track');
+                if (state.path !== 'all') scopes.push('Path ' + state.path);
+                const query = state.q.trim();
+                const what = query ? `“${escapeHtml(query)}”` : 'that filter';
+                const where = scopes.length ? ` in ${escapeHtml(scopes.join(' + '))}` : '';
+                atlasList.innerHTML = `<div class="empty-state">No lessons match ${what}${where}. <button class="mini-btn" type="button" data-reset-atlas>Show all ${LESSONS.length} lessons</button></div>`;
+                return;
+            }
+
+            atlasList.innerHTML = items.map(l => {
+                const isOpen = openSet.has(l.n);
+                const waves = LESSON_GRAPHS[l.n] || [];
+                const view = activeView.get(l.n) || 'schem';
+                const badgeClass = l.track === 'systems' ? 'badge-copper' : (l.paths.includes('A') ? 'badge-emerald' : '');
+                return `
+                <article class="lesson-card ${isOpen ? 'open' : ''}" data-lesson="${l.n}">
+                    <button class="lesson-summary" type="button" aria-expanded="${isOpen}" data-toggle-lesson="${l.n}">
+                        <span class="lesson-num ${l.track === 'systems' ? 'capstone' : ''}">L${pad2(l.n)}</span>
+                        <div class="lesson-main">
+                            <h3 class="lesson-title">${escapeHtml(l.title)}</h3>
+                            <p class="lesson-q">${escapeHtml(l.question)}</p>
+                        </div>
+                        <div class="lesson-badges">
+                            <span class="badge ${badgeClass}">${escapeHtml(l.pathTag)}</span>
+                            <span class="badge">${l.plates.length} plate${l.plates.length === 1 ? '' : 's'}</span>
+                            <span class="badge">${waves.length} wave${waves.length === 1 ? '' : 's'}</span>
+                        </div>
+                        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                            <path d="m6 9 6 6 6-6"></path>
+                        </svg>
+                    </button>
+                    <div class="lesson-body">
+                        <p class="body-section-label">${l.n === 14 ? 'Hand-Derived Checkpoints (no standalone netlist)' : 'Reference Checkpoints (ngspice 36 @ 27 °C)'}</p>
+                        <div class="checkpoint-grid">
+                            ${l.checkpoints.map(([k, v]) => `
+                                <div class="cp-item">
+                                    <div class="cp-label">${escapeHtml(k)}</div>
+                                    <div class="cp-val">${escapeHtml(v)}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div class="view-bar">
+                            <div class="view-toggle" role="tablist" aria-label="Lesson ${l.n} media view">
+                                <button class="view-btn ${view === 'schem' ? 'active' : ''}" type="button" data-view-lesson="${l.n}" data-view="schem">Schematics (${l.plates.length})</button>
+                                <button class="view-btn wave-btn ${view === 'wave' ? 'active' : ''}" type="button" data-view-lesson="${l.n}" data-view="wave">Waveforms (${waves.length})</button>
+                            </div>
+                            <span class="body-section-label" style="margin:0;">Click any item to enlarge · Solid [L] / Dashed [R] on dual-axis scopes</span>
+                        </div>
+
+                        <div class="view-panel" data-panel-lesson="${l.n}" data-panel="schem" ${view === 'schem' ? '' : 'hidden'}>
+                            ${l.plates.length ? `<div class="plate-grid">
+                                ${l.plates.map((p, idx) => `
+                                    <div class="mini-plate">
+                                        <div class="mini-plate-head">
+                                            <span>FIG ${l.n}.${idx + 1}</span>
+                                            <span style="color:var(--muted); font-weight:500;">${escapeHtml(p.cir)}</span>
+                                        </div>
+                                        <button class="mini-plate-btn js-open-plate" type="button"
+                                            data-src="figures/${escapeHtml(p.fig)}.png"
+                                            data-kicker="Lesson ${l.n} · ${escapeHtml(trackLabel[l.track])} · Plate ${l.n}.${idx + 1}"
+                                            data-title="${escapeHtml(p.cap)}"
+                                            data-note="${escapeHtml(l.checkpoints.map(c => c[0] + ': ' + c[1]).join(' · '))}"
+                                            data-asc="schematics/${escapeHtml(p.fig)}.asc"
+                                            data-cir="netlist/${escapeHtml(p.cir)}"
+                                            data-md="${lessonDoc(l.n)}">
+                                            <img src="figures/${escapeHtml(p.fig)}.png" alt="${escapeHtml(p.cap)}" loading="lazy">
+                                        </button>
+                                        <div class="mini-plate-cap">${escapeHtml(p.cap)}</div>
+                                        <div class="mini-plate-links">
+                                            <a href="schematics/${escapeHtml(p.fig)}.asc">.asc</a>
+                                            <a href="netlist/${escapeHtml(p.cir)}">.cir</a>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>` : `<div class="empty-state">No standalone schematic plate is provided for Lesson ${l.n}.${l.n === 14 ? ` Lesson 14 asks you to modify the <a href="netlist/lesson13_cs-amplifier-bss138.cir">Lesson 13 CS deck</a>; see the lesson notes.` : ' See the lesson notes.'}</div>`}
+                        </div>
+
+                        <div class="view-panel" data-panel-lesson="${l.n}" data-panel="wave" ${view === 'wave' ? '' : 'hidden'}>
+                            ${waves.length ? `<div class="plate-grid">
+                                ${waves.map((w, idx) => `
+                                    <div class="mini-plate scope-mini">
+                                        <div class="mini-plate-head">
+                                            <span>SCOPE ${l.n}.${idx + 1}</span>
+                                            <span style="color:#93a7b4; font-weight:500;">${escapeHtml(w.cir)}</span>
+                                        </div>
+                                        <button class="mini-plate-btn js-open-wave" type="button"
+                                            data-src="graphs/${escapeHtml(w.g)}.png"
+                                            data-kicker="Lesson ${l.n} · ${escapeHtml(trackLabel[l.track])} · Waveform ${l.n}.${idx + 1}"
+                                            data-title="${escapeHtml(w.cap)}"
+                                            data-note="${escapeHtml(l.checkpoints.map(c => c[0] + ': ' + c[1]).join(' · '))}"
+                                            data-cir="netlist/${escapeHtml(w.cir)}"
+                                            data-md="${lessonDoc(l.n)}">
+                                            <img src="graphs/${escapeHtml(w.g)}.png" alt="${escapeHtml(w.cap)}" loading="lazy">
+                                        </button>
+                                        <div class="mini-plate-cap">${escapeHtml(w.cap)}</div>
+                                        <div class="mini-plate-links">
+                                            <a href="netlist/${escapeHtml(w.cir)}">.cir</a>
+                                            <a href="graphs/${escapeHtml(w.g)}.png" target="_blank" rel="noopener">raw PNG</a>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>` : `<div class="empty-state">No waveform graph is provided for Lesson ${l.n}.${l.n === 14 ? ' Lesson 14 is a hand-analysis extension of the Lesson 13 circuit; no standalone netlist was written for it.' : ' See the lesson notes.'}</div>`}
+                        </div>
+
+                        <div class="lesson-links">
+                            <a class="file-chip primary" href="${lessonDoc(l.n)}">Lesson ${l.n} Notes (.md)</a>
+                            ${l.cirs.map(c => `<a class="file-chip" href="netlist/${escapeHtml(c)}">${escapeHtml(c)}</a>`).join('')}
+                        </div>
+                    </div>
+                </article>`;
+            }).join('');
+        }
+
+        renderAtlas();
+
+        /* Atlas Controls */
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.track = btn.dataset.track;
+                syncAtlasFilterUi();
+                renderAtlas();
+            });
+        });
+
+        document.querySelectorAll('.pill-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.path = btn.dataset.path;
+                syncAtlasFilterUi();
+                renderAtlas();
+            });
+        });
+
+        const atlasSearch = document.getElementById('atlasSearch');
+        function onAtlasSearch(e) {
+            const value = e.target.value;
+            if (value === state.q) return;
+            state.q = value;
+            if (value.trim()) {
+                /* Keyword search is global: clear stale track/path filters that could hide matches. */
+                state.track = 'all';
+                state.path = 'all';
+                syncAtlasFilterUi();
+            }
+            renderAtlas();
+        }
+        atlasSearch.addEventListener('input', onAtlasSearch);
+        atlasSearch.addEventListener('search', onAtlasSearch);
+
+        document.getElementById('expandAllBtn').addEventListener('click', () => {
+            filteredLessons().forEach(l => openSet.add(l.n));
+            renderAtlas();
+        });
+
+        document.getElementById('collapseAllBtn').addEventListener('click', () => {
+            openSet.clear();
+            renderAtlas();
+        });
+
+        atlasList.addEventListener('click', e => {
+            const resetBtn = e.target.closest('[data-reset-atlas]');
+            if (resetBtn) {
+                state.track = 'all';
+                state.path = 'all';
+                state.q = '';
+                atlasSearch.value = '';
+                syncAtlasFilterUi();
+                renderAtlas();
+                return;
+            }
+            const viewBtn = e.target.closest('[data-view-lesson]');
+            if (viewBtn) {
+                const ln = Number(viewBtn.dataset.viewLesson);
+                const view = viewBtn.dataset.view;
+                activeView.set(ln, view);
+                const card = viewBtn.closest('.lesson-card');
+                card.querySelectorAll('[data-view-lesson]').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+                card.querySelectorAll('[data-panel-lesson]').forEach(p => { p.hidden = (p.dataset.panel !== view); });
+                return;
+            }
+            const toggle = e.target.closest('[data-toggle-lesson]');
+            if (!toggle) return;
+            const n = Number(toggle.dataset.toggleLesson);
+            if (openSet.has(n)) {
+                openSet.delete(n);
+            } else {
+                openSet.add(n);
+            }
+            const card = toggle.closest('.lesson-card');
+            card.classList.toggle('open');
+            toggle.setAttribute('aria-expanded', openSet.has(n) ? 'true' : 'false');
+        });
+
+        /* Copy buttons */
+        document.querySelectorAll('.copy-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = document.getElementById(btn.dataset.copy);
+                const text = target.textContent;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(() => {
+                        const prev = btn.textContent;
+                        btn.textContent = 'Copied';
+                        setTimeout(() => { btn.textContent = prev; }, 1400);
+                    });
+                }
+            });
+        });
+
+        /* Dual-mode Lightbox viewer (Schematics <-> Dark Oscilloscope Waveforms) */
+        const lb = document.getElementById('lightbox');
+        const lbDialog = lb.querySelector('.lb-dialog');
+        const lbImg = document.getElementById('lbImg');
+        const lbKicker = document.getElementById('lbKicker');
+        const lbTitle = document.getElementById('lbTitle');
+        const lbNote = document.getElementById('lbNote');
+        const lbCounter = document.getElementById('lbCounter');
+        const lbLinks = document.getElementById('lbLinks');
+        const lbModeToggle = document.getElementById('lbModeToggle');
+        const lbModeSchem = document.getElementById('lbModeSchem');
+        const lbModeWave = document.getElementById('lbModeWave');
+
+        const ALL_PLATES = [];
+        LESSONS.forEach(l => {
+            l.plates.forEach((p, idx) => {
+                ALL_PLATES.push({
+                    src: `figures/${p.fig}.png`,
+                    kicker: `Lesson ${l.n} · ${trackLabel[l.track]} · Plate ${l.n}.${idx + 1}`,
+                    title: p.cap,
+                    note: l.checkpoints.map(c => `${c[0]}: ${c[1]}`).join(' · '),
+                    asc: `schematics/${p.fig}.asc`,
+                    cir: `netlist/${p.cir}`,
+                    md: lessonDoc(l.n),
+                    kind: 'schem'
+                });
+            });
+        });
+
+        const ALL_GRAPHS = [];
+        LESSONS.forEach(l => {
+            (LESSON_GRAPHS[l.n] || []).forEach((w, idx) => {
+                ALL_GRAPHS.push({
+                    src: `graphs/${w.g}.png`,
+                    kicker: `Lesson ${l.n} · ${trackLabel[l.track]} · Waveform ${l.n}.${idx + 1}`,
+                    title: w.cap,
+                    note: l.checkpoints.map(c => `${c[0]}: ${c[1]}`).join(' · '),
+                    cir: `netlist/${w.cir}`,
+                    md: lessonDoc(l.n),
+                    kind: 'wave'
+                });
+            });
+        });
+
+        let lbList = ALL_PLATES;
+        let lbIndex = 0;
+        let currentItem = null;
+        let pairedSchem = null;
+        let pairedWave = null;
+
+        function cirBase(cirPath) {
+            return cirPath ? cirPath.split('/').pop() : '';
+        }
+
+        function showItem(data) {
+            currentItem = data;
+            const isWave = data.kind === 'wave';
+            lbList = isWave ? ALL_GRAPHS : ALL_PLATES;
+            const foundIdx = lbList.findIndex(p => p.src === data.src);
+            if (foundIdx >= 0) lbIndex = foundIdx;
+
+            lbDialog.classList.toggle('is-wave', isWave);
+            lbImg.src = data.src;
+            lbImg.alt = data.title || (isWave ? 'Waveform graph' : 'Schematic plate');
+            lbKicker.textContent = data.kicker || '';
+            lbTitle.textContent = data.title || '';
+            lbNote.textContent = data.note || '';
+            lbCounter.textContent = `${lbIndex + 1} / ${lbList.length}`;
+
+            const cbase = cirBase(data.cir);
+            if (isWave) {
+                pairedWave = data;
+                pairedSchem = CIR_TO_PLATE[cbase] || null;
+            } else {
+                pairedSchem = data;
+                const gw = CIR_TO_GRAPH[cbase];
+                pairedWave = gw ? {
+                    src: `graphs/${gw.g}.png`,
+                    kicker: `Lesson ${gw.lesson} · ${trackLabel[LESSONS[gw.lesson - 1].track]} · Waveform`,
+                    title: gw.cap,
+                    note: data.note,
+                    cir: `netlist/${gw.cir}`,
+                    md: lessonDoc(gw.lesson),
+                    kind: 'wave'
+                } : null;
+            }
+
+            if (pairedSchem && pairedWave) {
+                lbModeToggle.hidden = false;
+                lbModeSchem.classList.toggle('active', !isWave);
+                lbModeWave.classList.toggle('active', isWave);
+            } else {
+                lbModeToggle.hidden = true;
+            }
+
+            lbLinks.innerHTML = [
+                data.md ? `<a class="file-chip primary" href="${data.md}">Lesson .md</a>` : '',
+                data.asc ? `<a class="file-chip" href="${data.asc}">aiSPICE .asc</a>` : '',
+                data.cir ? `<a class="file-chip" href="${data.cir}">ngspice .cir</a>` : '',
+                `<a class="file-chip" href="${data.src}" target="_blank" rel="noopener">Raw PNG</a>`
+            ].join('');
+            lb.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+            lb.classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        function stepItem(delta) {
+            lbIndex = (lbIndex + delta + lbList.length) % lbList.length;
+            showItem(lbList[lbIndex]);
+        }
+
+        document.addEventListener('click', e => {
+            const pTrigger = e.target.closest('.js-open-plate');
+            if (pTrigger) {
+                showItem({
+                    src: pTrigger.dataset.src,
+                    kicker: pTrigger.dataset.kicker,
+                    title: pTrigger.dataset.title,
+                    note: pTrigger.dataset.note,
+                    asc: pTrigger.dataset.asc,
+                    cir: pTrigger.dataset.cir,
+                    md: pTrigger.dataset.md,
+                    kind: 'schem'
+                });
+                return;
+            }
+            const wTrigger = e.target.closest('.js-open-wave');
+            if (wTrigger) {
+                showItem({
+                    src: wTrigger.dataset.src,
+                    kicker: wTrigger.dataset.kicker,
+                    title: wTrigger.dataset.title,
+                    note: wTrigger.dataset.note,
+                    cir: wTrigger.dataset.cir,
+                    md: wTrigger.dataset.md,
+                    kind: 'wave'
+                });
+            }
+        });
+
+        lbModeSchem.addEventListener('click', () => {
+            if (pairedSchem) showItem(pairedSchem);
+        });
+        lbModeWave.addEventListener('click', () => {
+            if (pairedWave) showItem(pairedWave);
+        });
+        document.getElementById('lbClose').addEventListener('click', closeLightbox);
+        document.getElementById('lbPrev').addEventListener('click', () => stepItem(-1));
+        document.getElementById('lbNext').addEventListener('click', () => stepItem(1));
+        lb.addEventListener('click', e => {
+            if (e.target === lb) closeLightbox();
+        });
+        document.addEventListener('keydown', e => {
+            if (!lb.classList.contains('open')) return;
+            if (e.key === 'Escape') closeLightbox();
+            if (e.key === 'ArrowLeft') stepItem(-1);
+            if (e.key === 'ArrowRight') stepItem(1);
+        });
+    </script>
+</body>
+</html>

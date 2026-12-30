@@ -17,9 +17,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 **Unified prerequisite and reference handbook for:**
 - **`AED`** — *Analog Electronics Design* (`analog_electronics_design`, Lessons 1–42)
-- **`EFE`** — *Electronics for Embedded Hardware & PCB Engineering* (`electronics_for_embedded`, Lessons 1–33)
 
-> **Purpose.** Both courses assume you are fluent in linear network theory, frequency-domain analysis, coupled/resonant networks, feedback stability, and distributed transmission lines—and know *when* lumped circuit theory breaks down on a real PCB. This document collects every theorem, derivation, equation, convention, worked example, and trap required across both tracks into one self-contained reference.
+> **Purpose.** This course assumes you are fluent in linear network theory, frequency-domain analysis, coupled/resonant networks, feedback stability, and distributed transmission lines—and know *when* lumped circuit theory breaks down on a real PCB. This document collects every theorem, derivation, equation, convention, worked example, and trap into one self-contained reference.
 
 ---
 
@@ -57,7 +56,7 @@ Classical circuit theory (KCL, KVL, lumped $R, L, C$) assumes **instantaneous** 
 
 $$l \ll \lambda_{\min} = \frac{v_p}{f_{\max}}, \qquad f_{\max} \approx f_\text{knee} \approx \frac{0.35\text{ to }0.5}{t_r}$$
 
-Using the conservative PCB rule from `EFE L4`:
+Using the conservative PCB rule:
 
 $$l_{\text{crit}} \approx \frac{t_r}{6\,t_{pd}'}$$
 
@@ -65,7 +64,7 @@ where $t_{pd}' \approx 6\,\text{ns/m}$ ($152\,\text{ps/in}$) on FR-4 microstrip.
 - If $l < l_{\text{crit}}$: **lumped network theory** (Parts I–VII) is accurate.
 - If $l \ge l_{\text{crit}}$: **distributed transmission line theory** (Parts VIII–IX) is required.
 
-> **Practical check:** For a $1\,\text{ns}$ edge on FR-4, $l_\text{crit} \approx 2.8\,\text{cm}$. For a $100\,\text{ps}$ edge, $l_\text{crit} \approx 2.8\,\text{mm}$. At low frequencies, even a 10 cm trace still looks like a lumped parasitic $R + j\omega L$ in series and $C$ to ground (`EFE L3`).
+> **Practical check:** For a $1\,\text{ns}$ edge on FR-4, $l_\text{crit} \approx 2.8\,\text{cm}$. For a $100\,\text{ps}$ edge, $l_\text{crit} \approx 2.8\,\text{mm}$. At low frequencies, even a 10 cm trace still looks like a lumped parasitic $R + j\omega L$ in series and $C$ to ground.
 
 ## 1.2 Fundamental Elements
 
@@ -90,7 +89,7 @@ where $t_{pd}' \approx 6\,\text{ns/m}$ ($152\,\text{ps/in}$) on FR-4 microstrip.
   *(Conservation of charge; fails only if displacement current outside the node isn't modeled as parasitic capacitance.)*
 - **KVL (Kirchhoff's Voltage Law):** Around any closed loop, algebraic sum of voltage drops equals zero:
   $$\sum_{k} v_k(t) = 0$$
-  *(Conservative electric field; fails when a changing magnetic flux threads the loop: $\oint \mathbf{E}\cdot d\mathbf{l} = -d\Phi_B/dt$. That exact loop term is what creates ground bounce, inductive crosstalk, and switching EMI in `EFE L3, L10, L13`!)*
+  *(Conservative electric field; fails when a changing magnetic flux threads the loop: $\oint \mathbf{E}\cdot d\mathbf{l} = -d\Phi_B/dt$. That exact loop term is what creates ground bounce, inductive crosstalk, and switching EMI!)*
 
 ## 1.4 Nodal Analysis & Modified Nodal Analysis (MNA)
 
@@ -143,7 +142,7 @@ $$Y \to \Delta:\quad Z_{ab} = \frac{Z_1Z_2 + Z_2Z_3 + Z_3Z_1}{Z_3},\quad Z_{bc} 
 
 Symmetric shortcut: $Z_\Delta = 3 Z_Y$.
 
-## 1.7 Worked Example — Loaded Voltage Divider with ADC Leakage (`EFE L1` / `L15`)
+## 1.7 Worked Example — Loaded Voltage Divider with ADC Leakage
 
 A $12\,\text{V}$ rail feeds an ADC pin via $R_1 = 30\,\text{k}\Omega$ (top), $R_2 = 10\,\text{k}\Omega$ (bottom). The ADC input draws $I_\text{leak} = 1\,\mu\text{A}$ into the pin (or equivalently loads the node with $R_L$).
 
@@ -171,8 +170,8 @@ In a linear circuit with multiple independent sources, any voltage or current re
 > **Trap:** Superposition does **NOT** apply to power ($P = v^2/R$ is quadratic). Compute total $v$ or $i$ first, then compute $P$. (Exception: uncorrelated noise powers or orthogonal Fourier harmonics at different frequencies *do* add in power/mean-square.)
 
 Used heavily in:
-- Difference amplifiers & offset analysis (`AED L24, L31`, `EFE L17`)
-- Rail + signal ripple (PSRR) analysis (`AED L29`, `EFE L12`)
+- Difference amplifiers & offset analysis (`AED L24, L31`)
+- Rail + signal ripple (PSRR) analysis (`AED L29`)
 - Bias + small-signal separation (`AED L9–L10, L13`)
 
 ## 2.2 Source Transformation
@@ -208,9 +207,9 @@ Given a source $(V_\text{th}, Z_\text{th} = R_\text{th} + jX_\text{th})$ driving
 - **Resistive load on complex source:** Maximum power at $R_L = |Z_\text{th}| = \sqrt{R_\text{th}^2 + X_\text{th}^2}$.
 
 **When NOT to use max power transfer:**
-- **Power delivery / LDO / buck / PDN (`EFE L8, L12–L13`):** You want $R_\text{th} \ll R_L$ for high efficiency ($\eta \to 100\%$) and stiff voltage regulation.
-- **Voltage sensing / op-amp input (`AED L31`, `EFE L15–L16`):** You want $R_L \gg R_\text{th}$ to avoid loading attenuation.
-- **RF / high-speed lines (`AED L40`, `EFE L4, L9`):** You match $Z_L = Z_0$ (often $50\,\Omega$) to eliminate reflections *and* maximize power transfer from a weak antenna.
+- **Power delivery / LDO / buck / PDN:** You want $R_\text{th} \ll R_L$ for high efficiency ($\eta \to 100\%$) and stiff voltage regulation.
+- **Voltage sensing / op-amp input (`AED L31`):** You want $R_L \gg R_\text{th}$ to avoid loading attenuation.
+- **RF / high-speed lines (`AED L40`):** You match $Z_L = Z_0$ (often $50\,\Omega$) to eliminate reflections *and* maximize power transfer from a weak antenna.
 
 ## 2.5 Millman's Theorem
 
@@ -264,19 +263,19 @@ $$x(t) = x(\infty) + \big[x(0^+) - x(\infty)\big]\,e^{-t/\tau}, \qquad t \ge 0^+
 | $3.0$ | $95.0\%$ | $5.0\%$ | Rough settling |
 | $4.6$ | $99.0\%$ | $1.0\%$ | 1% settling |
 | $6.9$ | $99.9\%$ | $0.1\%$ | 10-bit ADC ($\approx 7\tau$) |
-| $8.3$ | $99.976\%$ | $0.024\%$ | **12-bit ADC ½-LSB settling:** $t \ge (N+1)\tau\ln 2 \approx 9.01\tau$ (`EFE L15`!) |
+| $8.3$ | $99.976\%$ | $0.024\%$ | **12-bit ADC ½-LSB settling:** $t \ge (N+1)\tau\ln 2 \approx 9.01\tau$ |
 
-- **RC low-pass** (output across $C$): $v_C(t) = V_s(1 - e^{-t/\tau})$ (`AED L1`, `EFE L2`).
+- **RC low-pass** (output across $C$): $v_C(t) = V_s(1 - e^{-t/\tau})$ (`AED L1`).
 - **RC high-pass** (output across $R$): $v_R(t) = V_s e^{-t/\tau}$ (`AED L2`). Also models AC-coupling droop: for pulse width $T_p \ll \tau$, fractional droop $\approx T_p/\tau$.
 - **RL low-pass** (output across $R$): $v_R(t) = V_s(1 - e^{-t/\tau})$; **across $L$:** $v_L(t) = V_s e^{-t/\tau}$ (`AED L2`).
 
 ## 3.2 Continuity Rules & Inductive Kickback
 
 In any circuit with **finite** voltages/currents (no impulses):
-- **Capacitor voltage cannot jump instantaneously:** $v_C(0^+) = v_C(0^-)$. (An ideal switch connecting a voltage source straight to a cap creates an infinite current impulse—in reality, trace $R$ and $L$ limit inrush, `EFE L11, L20`.)
-- **Inductor current cannot jump instantaneously:** $i_L(0^+) = i_L(0^-)$. (Opening a switch in series with a current-carrying inductor generates $v_L = L\,di/dt \to \infty$ until something breaks down or clamps it—relay flyback diode / Zener clamp in `EFE L6, L18`, and ground bounce in `EFE L3`!)
+- **Capacitor voltage cannot jump instantaneously:** $v_C(0^+) = v_C(0^-)$. (An ideal switch connecting a voltage source straight to a cap creates an infinite current impulse—in reality, trace $R$ and $L$ limit inrush.)
+- **Inductor current cannot jump instantaneously:** $i_L(0^+) = i_L(0^-)$. (Opening a switch in series with a current-carrying inductor generates $v_L = L\,di/dt \to \infty$ until something breaks down or clamps it—relay flyback diode / Zener clamp, and ground bounce!)
 
-**RC pulse / switch-clamp energy rule:** Charging an ideal capacitor $C$ from $0$ to $V$ through *any* series resistor $R$ transfers $CV^2$ from the supply, stores $\frac{1}{2}CV^2$ in $C$, and **always dissipates $\frac{1}{2}CV^2$ in $R$**—independent of $R$! (Same math governs CMOS dynamic switching loss $P = f C V^2$ and MOSFET gate-drive loss $P_g = Q_g V_{gs} f_{sw}$ in `EFE L18`.)
+**RC pulse / switch-clamp energy rule:** Charging an ideal capacitor $C$ from $0$ to $V$ through *any* series resistor $R$ transfers $CV^2$ from the supply, stores $\frac{1}{2}CV^2$ in $C$, and **always dissipates $\frac{1}{2}CV^2$ in $R$**—independent of $R$! (Same math governs CMOS dynamic switching loss $P = f C V^2$ and MOSFET gate-drive loss $P_g = Q_g V_{gs} f_{sw}$.)
 
 ## 3.3 Second-Order RLC Networks
 
@@ -286,7 +285,7 @@ $$\omega_0 = \frac{1}{\sqrt{LC}}, \qquad \zeta = \frac{\alpha}{\omega_0} = \frac
 
 | Topology | $\alpha$ (nepers/s) | Quality factor $Q$ | Damping ratio $\zeta$ |
 |---|---|---|---|
-| **Series RLC** (`AED L3–L4`, `EFE L11`) | $\dfrac{R}{2L}$ | $\dfrac{1}{R}\sqrt{\dfrac{L}{C}} = \dfrac{\omega_0 L}{R} = \dfrac{1}{\omega_0 RC}$ | $\dfrac{R}{2}\sqrt{\dfrac{C}{L}}$ |
+| **Series RLC** (`AED L3–L4`) | $\dfrac{R}{2L}$ | $\dfrac{1}{R}\sqrt{\dfrac{L}{C}} = \dfrac{\omega_0 L}{R} = \dfrac{1}{\omega_0 RC}$ | $\dfrac{R}{2}\sqrt{\dfrac{C}{L}}$ |
 | **Parallel RLC** (`AED L36`, tank circuits) | $\dfrac{1}{2RC}$ | $R\sqrt{\dfrac{C}{L}} = \omega_0 RC = \dfrac{R}{\omega_0 L}$ | $\dfrac{1}{2R}\sqrt{\dfrac{L}{C}}$ |
 
 **Three damping regimes** (roots $s_{1,2} = -\alpha \pm \sqrt{\alpha^2 - \omega_0^2}$):
@@ -300,7 +299,7 @@ $$\omega_0 = \frac{1}{\sqrt{LC}}, \qquad \zeta = \frac{\alpha}{\omega_0} = \frac
    - **Peak time:** $t_p = \pi / \omega_d$.
    - **2% settling time:** $t_s \approx 4 / (\zeta\omega_0)$.
 
-> **Hot-plug trap (`EFE L11`):** Plugging a $24\,\text{V}$ supply into a low-ESR $100\,\mu\text{F}$ ceramic/polymer bank through a $1\,\mu\text{H}$, $0.1\,\Omega$ cable creates an underdamped series RLC ($\zeta \approx 0.5$); the board voltage rings well past $24\,\text{V}$—nearly **$2\times V_{in}$** for low cable resistance! Fix with TVS + damping (electrolytic ESR or NTC inrush limiter).
+> **Hot-plug trap:** Plugging a $24\,\text{V}$ supply into a low-ESR $100\,\mu\text{F}$ ceramic/polymer bank through a $1\,\mu\text{H}$, $0.1\,\Omega$ cable creates an underdamped series RLC ($\zeta \approx 0.5$); the board voltage rings well past $24\,\text{V}$—nearly **$2\times V_{in}$** for low cable resistance! Fix with TVS + damping (electrolytic ESR or NTC inrush limiter).
 
 ## 3.4 Higher-Order Networks: Open-Circuit Time Constants (OCT / TTC)
 
@@ -333,17 +332,17 @@ All DC rules (KCL, KVL, nodal, mesh, dividers, Thévenin/Norton, $Y$-$\Delta$) h
 
 ## 4.2 Real-World Non-Ideal Passive Models
 
-Ideal $C$ and $L$ fail above a few MHz (`EFE L2, L8, L13`):
+Ideal $C$ and $L$ fail above a few MHz:
 
 - **Real Capacitor:** $R_\text{ESR}$ + $L_\text{ESL}$ in series with $C$ (plus parallel leakage $R_p$).
   $$Z_C(j\omega) = R_\text{ESR} + j\!\left(\omega L_\text{ESL} - \frac{1}{\omega C}\right), \qquad f_\text{SRF} = \frac{1}{2\pi\sqrt{L_\text{ESL} C}}$$
   - Below $f_\text{SRF}$: capacitive ($-20\,\text{dB/dec}$).
   - At $f_\text{SRF}$: $|Z| = R_\text{ESR}$ (minimum).
   - Above $f_\text{SRF}$: **inductive** ($+20\,\text{dB/dec}$) — dominated by loop inductance, NOT capacitance!
-  - Real MLCCs (X5R/X7R) lose 40–70% capacitance under DC bias (`EFE L8, L12`).
+  - Real MLCCs (X5R/X7R) lose 40–70% capacitance under DC bias.
 - **Real Inductor:** $(R_\text{DCR} + j\omega L)$ in parallel with inter-winding capacitance $C_p$.
   - Above $f_\text{SRF} = 1/(2\pi\sqrt{LC_p})$, an inductor acts like a **capacitor**!
-  - Core saturation drops $L$ sharply above $I_\text{sat}$ (`EFE L13`).
+  - Core saturation drops $L$ sharply above $I_\text{sat}$.
 - **Real Resistor:** $R$ with tiny series lead $L$ (~0.5–2 nH) and parallel end-cap $C_p$ (~0.05–0.5 pF).
 
 ## 4.3 RMS, AC Power & Waveform Math
@@ -355,10 +354,10 @@ $$X_\text{rms} = \sqrt{\frac{1}{T}\int_0^T x^2(t)\,dt}$$
 | Waveform | RMS value | Where used |
 |---|---|---|
 | Sine $V_\text{pk}\sin(\omega t)$ | $V_\text{pk}/\sqrt{2} \approx 0.707\,V_\text{pk}$ | AC signals, THD, Class A/B/AB (`AED L27`) |
-| DC + ripple $I_0 + \Delta I_\text{pp}$ (triangle) | $\sqrt{I_0^2 + \dfrac{\Delta I_\text{pp}^2}{12}}$ | Buck/boost inductor & output cap heating (`EFE L13`) |
-| Square wave (duty $D$, peak $I$) | $I\sqrt{D}$ | MOSFET conduction loss $I_\text{rms}^2 R_{DS(on)}$ (`EFE L13`) |
-| Buck input cap AC current | $I_\text{out}\sqrt{D(1-D)}$ | Hot-loop capacitor selection (`EFE L13`) |
-| Sum of orthogonal harmonics/noise | $\sqrt{X_0^2 + X_1^2 + X_2^2 + \dots}$ | Power, THD, noise budget (`EFE L15–L16`) |
+| DC + ripple $I_0 + \Delta I_\text{pp}$ (triangle) | $\sqrt{I_0^2 + \dfrac{\Delta I_\text{pp}^2}{12}}$ | Buck/boost inductor & output cap heating |
+| Square wave (duty $D$, peak $I$) | $I\sqrt{D}$ | MOSFET conduction loss $I_\text{rms}^2 R_{DS(on)}$ |
+| Buck input cap AC current | $I_\text{out}\sqrt{D(1-D)}$ | Hot-loop capacitor selection |
+| Sum of orthogonal harmonics/noise | $\sqrt{X_0^2 + X_1^2 + X_2^2 + \dots}$ | Power, THD, noise budget |
 
 **Complex AC Power:** $\mathbf{S} = \mathbf{V}_\text{rms}\mathbf{I}_\text{rms}^* = P + jQ = |\mathbf{S}|e^{j\theta}$
 - Real (average) power: $P = V_\text{rms}I_\text{rms}\cos\theta$ (W)
@@ -374,8 +373,8 @@ $$X_\text{rms} = \sqrt{\frac{1}{T}\int_0^T x^2(t)\,dt}$$
 - **Noise bandwidth** of a 1st-order low-pass filter with $-3\,\text{dB}$ frequency $f_c$:
   $$B_n = \frac{\pi}{2}f_c \approx 1.57\,f_c$$
 - **Shot noise** (PN junction, collector/base current): $i_{n,\text{rms}} = \sqrt{2qIB}$.
-- **Flicker ($1/f$) noise:** power spectral density $\propto 1/f$; dominates below corner frequency $f_\text{corner}$ (relevant in precision sensor amps, `EFE L16`, `AED L29`).
-- **Quantization noise & ideal ADC SNR** (`EFE L15`):
+- **Flicker ($1/f$) noise:** power spectral density $\propto 1/f$; dominates below corner frequency $f_\text{corner}$ (relevant in precision sensor amps, `AED L29`).
+- **Quantization noise & ideal ADC SNR**:
   $$\text{SNR}_\text{ideal} = 6.02\,N + 1.76\ \text{dB}, \qquad \text{ENOB} = \frac{\text{SINAD} - 1.76}{6.02}$$
 - **Total Harmonic Distortion (THD):**
   $$\text{THD} = \frac{\sqrt{V_2^2 + V_3^2 + V_4^2 + \dots}}{V_1}$$
@@ -392,11 +391,11 @@ $$\text{CMRR} = \left|\frac{A_d}{A_{cm}}\right|, \qquad \text{CMRR}_\text{dB} = 
 
 $$\text{PSRR}_\text{dB} = 20\log_{10}\left|\frac{A_d}{A_{dd}}\right| \quad \text{(or } 20\log_{10}\left|\frac{\Delta V_\text{supply}}{\Delta V_\text{os}}\right| \text{ input-referred)}$$
 
-**Resistor-mismatch CMRR limit (`AED L24, L31`, `EFE L17`):** For a 4-resistor difference amplifier of ideal gain $G = R_2/R_1$ and worst-case fractional resistor mismatch $\varepsilon$ (e.g. $0.01$ for 1%):
+**Resistor-mismatch CMRR limit (`AED L24, L31`):** For a 4-resistor difference amplifier of ideal gain $G = R_2/R_1$ and worst-case fractional resistor mismatch $\varepsilon$ (e.g. $0.01$ for 1%):
 
 $$\text{CMRR}_{\min} \approx \frac{G + 1}{4\varepsilon}$$
 
-*Example:* With $G = 1$ and 1% resistors ($\varepsilon = 0.01$), $\text{CMRR} \approx 2/0.04 = 50 \to \mathbf{34\,\text{dB}}$ worst case—no matter how expensive your op-amp is! Use 0.1% matched arrays or a dedicated current-sense amp (INA240) for high-side shunt sensing (`EFE L17`).
+*Example:* With $G = 1$ and 1% resistors ($\varepsilon = 0.01$), $\text{CMRR} \approx 2/0.04 = 50 \to \mathbf{34\,\text{dB}}$ worst case—no matter how expensive your op-amp is! Use 0.1% matched arrays or a dedicated current-sense amp (INA240) for high-side shunt sensing.
 
 ---
 
@@ -428,8 +427,8 @@ $$H(s) = \frac{Y(s)}{X(s)} = K\frac{(s - z_1)(s - z_2)\cdots(s - z_m)}{(s - p_1)
 - **Zeros** ($z_k$, roots of numerator): block specific complex frequencies and shape phase/step overshoot.
 - **Right-Half-Plane (RHP) Zero** ($s = +\omega_z$): gives **+20 dB/dec** magnitude boost *just like an LHP zero*, **BUT** adds **−90° of phase lag** *just like a pole*! It is non-minimum-phase and cannot be simply canceled by a pole. Where you meet it:
   1. **Miller compensation** in two-stage op-amps (`AED L25, L28`): $z_1 = +g_{m2}/C_C$ → canceled/pushed left with nulling resistor $R_Z$!
-  2. **Boost/flyback converters in CCM** (`EFE L13`): $f_\text{RHPZ} = \dfrac{R_L (1-D)^2}{2\pi L}$ → caps loop bandwidth to $\lesssim f_\text{RHPZ}/4$!
-- **ESR Zero (`AED L1 P5`, `EFE L8, L12`):** Capacitor ESR creates an LHP zero at $f_z = \dfrac{1}{2\pi R_\text{ESR} C}$ (adds $+20\,\text{dB/dec}$ and $+90^\circ$ phase lead—crucial for LDO stability!).
+  2. **Boost/flyback converters in CCM**: $f_\text{RHPZ} = \dfrac{R_L (1-D)^2}{2\pi L}$ → caps loop bandwidth to $\lesssim f_\text{RHPZ}/4$!
+- **ESR Zero (`AED L1 P5`):** Capacitor ESR creates an LHP zero at $f_z = \dfrac{1}{2\pi R_\text{ESR} C}$ (adds $+20\,\text{dB/dec}$ and $+90^\circ$ phase lead—crucial for LDO stability!).
 
 ## 5.3 Bode Plot Asymptotic Rules
 
@@ -458,11 +457,11 @@ $$x(t) = a_0 + \sum_{n=1}^{\infty}\big[a_n\cos(n\omega_0 t) + b_n\sin(n\omega_0 
 **Key EMC / Signal-Integrity Fourier facts:**
 - **Ideal square wave** (50% duty, amplitude $A$): only odd harmonics $n = 1, 3, 5, \dots$, falling at $1/n$ ($-20\,\text{dB/dec}$).
 - **Trapezoidal clock** (pulse width $\tau$, rise time $t_r$): envelope is flat below $f_1 = \frac{1}{\pi\tau}$, rolls off at **$-20\,\text{dB/dec}$** between $f_1$ and $f_\text{knee} = \frac{1}{\pi t_r}$, and rolls off at **$-40\,\text{dB/dec}$** above $f_\text{knee}$!
-  - *Takeaway (`EFE L4, L10, L19`):* **Edge rate ($t_r$), not clock frequency, drives reflections, crosstalk, and radiated EMI.**
+  - *Takeaway:* **Edge rate ($t_r$), not clock frequency, drives reflections, crosstalk, and radiated EMI.**
 - **Spectral envelope rule of thumb:** Significant signal energy extends to $f_\text{BW} \approx 0.35 / t_r$ (for a 1-pole RC edge) up to $0.5 / t_r$ (for fast digital edges).
-- **Nyquist–Shannon Sampling Theorem (`EFE L15–L16`):** To reconstruct a band-limited signal with max frequency $f_{\max}$ without aliasing, sample at $f_s > 2 f_{\max}$. Any frequency component $f$ folds into $[0, f_s/2]$ at:
+- **Nyquist–Shannon Sampling Theorem:** To reconstruct a band-limited signal with max frequency $f_{\max}$ without aliasing, sample at $f_s > 2 f_{\max}$. Any frequency component $f$ folds into $[0, f_s/2]$ at:
   $$f_\text{alias} = \big|f - k f_s\big| \quad \text{for the integer } k \text{ putting } f_\text{alias} \in [0, f_s/2]$$
-- **Practical FFT trap (`EFE L13, L15`):** ngspice uses adaptive variable time steps. Always **resample onto a uniform grid** before running `numpy.fft.rfft`, and apply a window (Hann/Blackman) if the capture is not an exact integer number of cycles!
+- **Practical FFT trap:** ngspice uses adaptive variable time steps. Always **resample onto a uniform grid** before running `numpy.fft.rfft`, and apply a window (Hann/Blackman) if the capture is not an exact integer number of cycles!
 
 ---
 
@@ -485,7 +484,7 @@ $$Q = 2\pi\frac{\text{Peak energy stored}}{\text{Energy dissipated per cycle}} =
 | Quality factor $Q$ | $\dfrac{\omega_0 L}{R} = \dfrac{1}{R}\sqrt{\dfrac{L}{C}}$ | $\dfrac{R_p}{\omega_0 L} = R_p\sqrt{\dfrac{C}{L}}$ |
 | $-3\,\text{dB}$ bandwidth | $\text{BW} = f_0 / Q = \dfrac{R}{2\pi L}$ | $\text{BW} = f_0 / Q = \dfrac{1}{2\pi R_p C}$ |
 
-## 6.2 Anti-Resonance & Filter Damping (`EFE L8, L11, L20`)
+## 6.2 Anti-Resonance & Filter Damping
 
 **Two parallel bypass caps (PDN anti-resonance):** Above its SRF, bulk cap $C_b$ looks inductive ($L_b$); below its SRF, ceramic cap $C_c$ looks capacitive. They form a **parallel resonant tank** whose impedance *spikes* sharply when ESR is low:
 
@@ -493,11 +492,11 @@ $$f_{ar} \approx \frac{1}{2\pi\sqrt{L_b C_c}}, \qquad Z_\text{peak} \approx \fra
 
 *Fixes:* Add controlled ESR (electrolytic/tantalum damping cap in parallel), insert intermediate decade values carefully (verify in AC sweep—blindly placing 10 µF + 1 µF + 100 nF can create *two* peaks!), or reduce loop inductance $L_b$.
 
-**Input $\pi$/LC filter damping (Middlebrook criterion for buck converters, `EFE L13, L20`):** A buck regulator acts as a **negative incremental input resistance** at DC: $R_{in,\text{buck}} = -V_{in}^2 / P_{in}$. If an undamped input LC filter has output impedance peak $|Z_{o,\text{filter}}|$ approaching $|R_{in,\text{buck}}|$, the system oscillates!
+**Input $\pi$/LC filter damping (Middlebrook criterion for buck converters):** A buck regulator acts as a **negative incremental input resistance** at DC: $R_{in,\text{buck}} = -V_{in}^2 / P_{in}$. If an undamped input LC filter has output impedance peak $|Z_{o,\text{filter}}|$ approaching $|R_{in,\text{buck}}|$, the system oscillates!
 - Rule of thumb: keep $|Z_{o,\text{filter}}| \ll |R_{in,\text{buck}}|$ (at least $6$–$10\times$ lower).
 - Characteristic impedance of filter: $Z_0 = \sqrt{L/C}$. Optimal damping uses a shunt $R_d$-$C_d$ branch with $C_d \ge 4C$ and $R_d \approx Z_0$.
 
-## 6.3 Quartz Crystal Motional Model (`EFE L5, L14`)
+## 6.3 Quartz Crystal Motional Model
 
 A quartz crystal is modeled by the **Butterworth–Van Dyke (BVD)** network: a series motional arm ($L_m, C_m, R_m$) in parallel with package shunt capacitance $C_0$.
 
@@ -513,7 +512,7 @@ A quartz crystal is modeled by the **Butterworth–Van Dyke (BVD)** network: a s
   $$f_L \approx f_s\left(1 + \frac{C_m}{2(C_0 + C_L)}\right), \qquad \text{Pulling} \approx -\frac{C_m}{2(C_0 + C_L)^2}\ \text{(ppm/pF)}$$
 - **Startup criterion (negative resistance):** Inverter + feedback must present $|{-R}| \ge 5\times \text{ESR}_{\max}$ (3×–5× rule). Drive level: $P_D = \text{ESR}\cdot I_\text{rms}^2 \le P_{D,\max}$ (often 100 µW–500 µW).
 
-## 6.4 Passive & Active Filter Topologies (`AED L32–L33, L35`, `EFE L16, L29`)
+## 6.4 Passive & Active Filter Topologies (`AED L32–L33, L35`)
 
 **Classic 2nd-order filter responses** (for $H_{LP}(s) = \frac{\omega_0^2}{s^2 + (\omega_0/Q)s + \omega_0^2}$):
 
@@ -539,9 +538,9 @@ For Sallen–Key low-pass, $S_K^Q = \dfrac{K}{3-K} = KQ - 1$, which blows up at 
 
 **PLL lag-lead loop filter (`AED L35`):** Series $R_2$-$C_2$ in parallel with $C_1$: creates a zero at $\omega_z = 1/(R_2 C_2)$ for phase margin and a higher pole at $\omega_p = (C_1+C_2)/(R_2 C_1 C_2)$ to suppress charge-pump ripple.
 
-## 6.5 Bridge & RC Oscillator Networks (`AED L36, L38`, `EFE L16`)
+## 6.5 Bridge & RC Oscillator Networks (`AED L36, L38`)
 
-- **Wheatstone Bridge (`EFE L16`):** Balanced when $R_1 R_4 = R_2 R_3$. For four nominal $R$ resistors with one active strain gauge $R + \Delta R$:
+- **Wheatstone Bridge:** Balanced when $R_1 R_4 = R_2 R_3$. For four nominal $R$ resistors with one active strain gauge $R + \Delta R$:
   $$V_\text{diff} = V_\text{exc}\left(\frac{R+\Delta R}{2R+\Delta R} - \frac{1}{2}\right) = V_\text{exc}\frac{\Delta R}{4R + 2\Delta R} \approx V_\text{exc}\frac{\Delta R}{4R}$$
   *(Quarter-bridge; half-bridge doubles output, full-bridge gives $V_\text{exc}\Delta R/R$ and cancels temperature drift.)*
 - **Wien Bridge (`AED L38`):** Series $RC$ in series with parallel $RC$ gives feedback factor $\beta(j\omega) = \dfrac{1}{3 + j(\omega RC - 1/\omega RC)}$. At $f_0 = \dfrac{1}{2\pi RC}$, $\angle\beta = 0^\circ$ and $\beta = 1/3$, so non-inverting gain $A_v = 1 + R_f/R_g \ge 3$ is required for startup.
@@ -562,18 +561,18 @@ with **coupling coefficient** $k = \dfrac{M}{\sqrt{L_1 L_2}}$, $0 \le k \le 1$.
   $$\frac{V_1}{V_2} = n, \qquad \frac{I_1}{I_2} = \frac{1}{n}, \qquad Z_\text{in} = n^2 Z_L$$
   *(Impedance reflection scales by $n^2$—used in RF matching, isolated DC-DC, and audio output stages.)*
 - **Non-ideal transformer:** Leakage inductance $L_\ell = (1-k)L$ causes switching spikes when driving MOSFETs/diodes; magnetizing inductance $L_m = kL$ draws magnetizing current and stores energy (used intentionally in flyback converters!).
-- **Common-Mode Choke (CMC):** Two identical windings on one core (`EFE L30–L31`, USB/Ethernet/CAN):
+- **Common-Mode Choke (CMC):** Two identical windings on one core (USB/Ethernet/CAN):
   - **Differential currents** flow in opposite directions → fluxes cancel → sees only tiny leakage inductance $L_\ell$ (signal passes freely).
   - **Common-mode currents** flow in the *same* direction → fluxes add → sees high impedance $j\omega(L + M) \approx 2j\omega L$ (blocks EMI/CM noise!).
 
-## 6.7 Three-Phase Network Basics (`EFE L22, L24`)
+## 6.7 Three-Phase Network Basics
 
 For a balanced 3-phase system (phases $A, B, C$ displaced by $120^\circ$):
 - **Star (Wye, $Y$):** $I_L = I_\phi$, $V_L = \sqrt{3}\,V_\phi$ (line leads phase by $30^\circ$). Neutral current $= 0$ if balanced.
 - **Delta ($\Delta$):** $V_L = V_\phi$, $I_L = \sqrt{3}\,I_\phi$.
 - **Power (both $Y$ and $\Delta$):** $P = \sqrt{3}\,V_L I_L \cos\theta = 3 V_\phi I_\phi \cos\theta$.
 - **Phase-to-phase equivalence:** $Z_\Delta = 3 Z_Y$.
-- **Inverter DC-link reference (`EFE L24`):** With sinusoidal PWM, max linear line-to-line RMS voltage is $V_{L,\text{rms}} = \dfrac{\sqrt{3}\,V_{bus}}{2\sqrt{2}} \approx 0.612\,V_{bus}$ (SPWM) or $\dfrac{V_{bus}}{\sqrt{2}} \approx 0.707\,V_{bus}$ (space-vector / 3rd-harmonic injection, $+15.5\%$ utilization).
+- **Inverter DC-link reference:** With sinusoidal PWM, max linear line-to-line RMS voltage is $V_{L,\text{rms}} = \dfrac{\sqrt{3}\,V_{bus}}{2\sqrt{2}} \approx 0.612\,V_{bus}$ (SPWM) or $\dfrac{V_{bus}}{\sqrt{2}} \approx 0.707\,V_{bus}$ (space-vector / 3rd-harmonic injection, $+15.5\%$ utilization).
 
 ---
 
@@ -597,20 +596,20 @@ A linear two-port network has port variables $(V_1, I_1)$ entering port 1 and $(
 - Lossless transmission line ($Z_0, \beta l$): $\begin{bmatrix} \cos(\beta l) & jZ_0\sin(\beta l) \\ jY_0\sin(\beta l) & \cos(\beta l) \end{bmatrix}$
 - Ideal transformer ($n:1$): $\begin{bmatrix} n & 0 \\ 0 & 1/n \end{bmatrix}$
 
-## 7.2 Scattering ($S$) Parameters (`EFE L9`, `AED L40`)
+## 7.2 Scattering ($S$) Parameters (`AED L40`)
 
 At high frequencies, open/short circuits are hard to realize and oscillate active devices. **$S$-parameters** terminate ports in reference impedance $Z_0$ (usually $50\,\Omega$) and relate normalized incident ($a_k$) and reflected ($b_k$) power waves:
 
 $$a_k = \frac{V_k + Z_0 I_k}{2\sqrt{Z_0}}, \qquad b_k = \frac{V_k - Z_0 I_k}{2\sqrt{Z_0}}, \qquad \begin{bmatrix} b_1 \\ b_2 \end{bmatrix} = \begin{bmatrix} S_{11} & S_{12} \\ S_{21} & S_{22} \end{bmatrix}\begin{bmatrix} a_1 \\ a_2 \end{bmatrix}$$
 
 - **$S_{11}$:** Input reflection coefficient (with port 2 matched to $Z_0$). Equals $\Gamma_{in}$.
-- **$S_{21}$:** Forward voltage transmission gain. On a $50\,\Omega$ source-to-$50\,\Omega$ load bench (`EFE L9`), $S_{21} = 2\,V_\text{out}/V_s$.
+- **$S_{21}$:** Forward voltage transmission gain. On a $50\,\Omega$ source-to-$50\,\Omega$ load bench, $S_{21} = 2\,V_\text{out}/V_s$.
 - **$S_{12}$:** Reverse isolation.
 - **$S_{22}$:** Output reflection coefficient (with port 1 matched).
 - **Return Loss:** $\text{RL} = -20\log_{10}|S_{11}|\ \text{(dB)}$ (positive number; higher = better match! $\text{RL} = 20\,\text{dB} \implies |S_{11}| = 0.1 \implies 1\%$ reflected power).
 - **Insertion Loss:** $\text{IL} = -20\log_{10}|S_{21}|\ \text{(dB)}$.
 - **Lossless passive constraint:** $|S_{11}|^2 + |S_{21}|^2 = 1$.
-- **Shunt impedance $Z_s$ across a $Z_0$ line (`EFE L9` stub notch!):**
+- **Shunt impedance $Z_s$ across a $Z_0$ line (stub notch!):**
   $$S_{21} = \frac{2Z_s}{2Z_s + Z_0}, \qquad S_{11} = \frac{-Z_0}{2Z_s + Z_0}$$
 - **Series impedance $Z_s$ in a $Z_0$ line:**
   $$S_{21} = \frac{2Z_0}{2Z_0 + Z_s}, \qquad S_{11} = \frac{Z_s}{2Z_0 + Z_s}$$
@@ -631,7 +630,7 @@ $$C_\text{in,Miller} = C_f(1 + |A_v|), \qquad C_\text{out,Miller} = C_f\!\left(1
   - Choose $R_Z = 1/g_{m2}$: pushes zero to $\infty$ (eliminates it).
   - Choose $R_Z > 1/g_{m2}$: moves zero into LHP to cancel the second pole!
 
-## 7.4 Feedback Theory & Impedance Modification (`AED L37`, `EFE L7`)
+## 7.4 Feedback Theory & Impedance Modification (`AED L37`)
 
 For a negative feedback loop with forward gain $A_{ol}(s)$ and feedback factor $\beta(s)$:
 
@@ -696,7 +695,7 @@ A uniform transmission line is modeled as infinitely many infinitesimal slices o
 - **Propagation delay per unit length:** $t_{pd}' = \dfrac{1}{v_p} = \sqrt{L'C'}$.
 - **Phase constant:** $\beta = \dfrac{2\pi}{\lambda} = \dfrac{\omega}{v_p} = \omega\sqrt{L'C'}$ (rad/m).
 - **Electrical length:** $\theta = \beta l = \omega t_d$ (radians), where $t_d = l / v_p$ is one-way delay.
-- **FR-4 rule of thumb (`EFE L4`):** With $\varepsilon_\text{eff} \approx 3.2$ (microstrip), $v_p \approx 1.67\times 10^8\,\text{m/s}$, $t_{pd}' \approx 6\,\text{ns/m} = 152\,\text{ps/in}$. For $50\,\Omega$: $C' \approx 120\,\text{pF/m}$, $L' \approx 300\,\text{nH/m}$. *(In buried stripline, $\varepsilon_\text{eff} = \varepsilon_r \approx 4.2 \implies t_{pd}' \approx 6.8\,\text{ns/m} = 173\,\text{ps/in}$.)*
+- **FR-4 rule of thumb:** With $\varepsilon_\text{eff} \approx 3.2$ (microstrip), $v_p \approx 1.67\times 10^8\,\text{m/s}$, $t_{pd}' \approx 6\,\text{ns/m} = 152\,\text{ps/in}$. For $50\,\Omega$: $C' \approx 120\,\text{pF/m}$, $L' \approx 300\,\text{nH/m}$. *(In buried stripline, $\varepsilon_\text{eff} = \varepsilon_r \approx 4.2 \implies t_{pd}' \approx 6.8\,\text{ns/m} = 173\,\text{ps/in}$.)*
 
 ## 8.2 Telegrapher's Equations
 
@@ -743,7 +742,7 @@ $$\Gamma_L = \frac{Z_L - Z_0}{Z_L + Z_0}, \qquad \Gamma_S = \frac{Z_S - Z_0}{Z_S
 - **Reflected power fraction:** $P_\text{refl}/P_\text{inc} = |\Gamma|^2$.
 - **Mismatch Loss:** $\text{ML} = -10\log_{10}(1 - |\Gamma|^2)\ \text{(dB)}$.
 
-## 8.4 Time-Domain Reflections & Bounce (Lattice) Diagrams (`EFE L4`)
+## 8.4 Time-Domain Reflections & Bounce (Lattice) Diagrams
 
 For a step source $V_S$ with resistance $Z_S$ driving a lossless line $(Z_0, t_d)$ into load $Z_L$:
 1. **Initial launched wave at $t = 0$:** voltage divider between $Z_S$ and $Z_0$:
@@ -751,7 +750,7 @@ For a step source $V_S$ with resistance $Z_S$ driving a lossless line $(Z_0, t_d
 2. At each bounce: multiply by $\Gamma_L$ at the load, then $\Gamma_S$ at the source. The voltage at any point is the **running sum** of all waves that have passed it.
 3. **Final DC steady state** (after infinite bounces, assuming resistive $Z_L$): $V_\infty = V_S \dfrac{Z_L}{Z_S + Z_L}$.
 
-**Worked Lattice Diagram (`EFE L4` benchmark):** $V_S = 1\,\text{V}$, $Z_S = 10\,\Omega$, $Z_0 = 50\,\Omega$, $Z_L = \infty$ (open).
+**Worked Lattice Diagram:** $V_S = 1\,\text{V}$, $Z_S = 10\,\Omega$, $Z_0 = 50\,\Omega$, $Z_L = \infty$ (open).
 - $V_0^+ = 1 \times \dfrac{50}{10 + 50} = +0.833\,\text{V}$
 - $\Gamma_L = +1$, $\quad \Gamma_S = \dfrac{10 - 50}{10 + 50} = -\dfrac{2}{3} = -0.667$
 
@@ -773,7 +772,7 @@ For a step source $V_S$ with resistance $Z_S$ driving a lossless line $(Z_0, t_d
 - Shunt capacitance $C_L$ at load/pad: initial dip (looks like short at $t=0^+$), rises exponentially with $\tau = Z_0 C_L$ (or $\frac{Z_0}{2}C_L$ mid-line).
 - Series inductance $L_s$ (bondwire/via/stub): initial upward spike (looks open at $t=0^+$), decays with $\tau = L_s / Z_0$.
 
-## 8.5 Input Impedance of a Terminated Line & Stubs (`EFE L9`)
+## 8.5 Input Impedance of a Terminated Line & Stubs
 
 Looking into a lossless line of length $l$ terminated in $Z_L$:
 
@@ -788,7 +787,7 @@ $$Z_\text{in}(l) = Z_0 \frac{Z_L + jZ_0\tan(\beta l)}{Z_0 + jZ_L\tan(\beta l)}$$
 | **Open stub** ($Z_L = \infty$) | General $l$ | $Z_\text{in} = -jZ_0\cot(\beta l)$ | Capacitive for $l < \lambda/4$; **SHORT at $l = \lambda/4$!** |
 | **Shorted stub** ($Z_L = 0$) | General $l$ | $Z_\text{in} = +jZ_0\tan(\beta l)$ | Inductive for $l < \lambda/4$; **OPEN at $l = \lambda/4$!** |
 
-**Open shunt stub / via stub notch (`EFE L9`):** An unused via barrel or trace T-branch acts as an open stub of one-way delay $t_d = l / v_p$. It shorts the main line (deep $S_{21}$ notch!) at all **odd** quarter-wave frequencies:
+**Open shunt stub / via stub notch:** An unused via barrel or trace T-branch acts as an open stub of one-way delay $t_d = l / v_p$. It shorts the main line (deep $S_{21}$ notch!) at all **odd** quarter-wave frequencies:
 
 $$f_\text{notch} = \frac{1}{4 t_d},\ \frac{3}{4 t_d},\ \frac{5}{4 t_d}, \dots$$
 
@@ -819,7 +818,7 @@ At high frequency (hundreds of MHz to GHz), lossless assumptions fail:
    $$\alpha_d = \frac{\pi f \sqrt{\varepsilon_\text{eff}}}{c}\tan\delta \propto f$$
    Above ~1–2 GHz on FR-4, **dielectric loss dominates** over copper loss, rounding sharp edges (inter-symbol interference / eye closure).
 
-## 8.8 Termination Strategies & Impedance Matching (`EFE L4, L19`, `AED L40`)
+## 8.8 Termination Strategies & Impedance Matching (`AED L40`)
 
 | Termination | Placement | Pros | Cons |
 |---|---|---|---|
@@ -852,7 +851,7 @@ $$Z_0' = \frac{Z_0}{\sqrt{1 + C_L / C_\text{line}}}, \qquad t_{pd}' = t_{pd}\sqr
 | **Stripline** | Inner layer between 2 planes | $= \varepsilon_r$ (homogeneous) | Best EMI shielding; **near-zero FEXT**; slower |
 | **Coplanar Waveguide (CPW / CPWG)** | Signal flanked by GND pours (+ bottom GND) | Intermediate | Great for RF launches & dense boards; stitch GND vias |
 
-First-order **IPC-2141 microstrip** starting estimate (`EFE L4`):
+First-order **IPC-2141 microstrip** starting estimate:
 
 $$Z_0 \approx \frac{87}{\sqrt{\varepsilon_r + 1.41}}\ln\!\left(\frac{5.98\,h}{0.8w + t}\right)$$
 
@@ -867,12 +866,12 @@ Two identical parallel traces with self $(L', C')$ and mutual $(L_m', C_m')$ sup
 - **Odd mode** (differential drive: $v_1 = +V, v_2 = -V$): symmetry plane is a virtual ground (electric wall). Capacitance *increases*, inductance *decreases*:
   $$Z_{0o} = \sqrt{\frac{L' - L_m'}{C' + C_m'}}, \qquad Z_\text{diff} = 2 Z_{0o}$$
 - Always: $Z_{0e} > Z_0 > Z_{0o}$ (and for uncoupled lines $Z_{0e} = Z_{0o} = Z_0 \implies Z_\text{diff} = 2Z_0$).
-- Edge-coupled microstrip rule of thumb (`EFE L9`):
+- Edge-coupled microstrip rule of thumb:
   $$Z_\text{diff} \approx 2Z_0\!\left(1 - 0.48\,e^{-0.96\,s/h}\right)$$
   (At $s/h \ge 3$, coupling is loose and $Z_\text{diff} \approx 97\,\Omega$ for two $50\,\Omega$ traces.)
 - **Split termination:** Two $Z_{0o}$ resistors in series from $D+$ to $D-$ with a small capacitor from their midpoint to ground terminates **both** differential mode ($2 Z_{0o} = Z_\text{diff}$) **and** AC common mode ($Z_{0o}/2$ — note exact CM match is $Z_{0e}/2$).
 
-## 9.3 Crosstalk: NEXT & FEXT (`EFE L9`)
+## 9.3 Crosstalk: NEXT & FEXT
 
 When an aggressor edge travels down a coupled section of length $l$, mutual capacitance injects *symmetric* currents forward & backward, while mutual inductance injects a *negative* forward voltage and *positive* backward voltage:
 
@@ -886,13 +885,13 @@ When an aggressor edge travels down a coupled section of length $l$, mutual capa
 
 **Mitigation hierarchy:** (1) Closer reference plane (smaller $h$ drops coupling as $1/[1+(s/h)^2]$!), (2) Greater spacing (**3W** center-to-center baseline), (3) Route adjacent layers orthogonally, (4) Move sensitive lines to stripline, (5) Guard trace only if stitched heavily with GND vias (an unstitched floating guard trace *increases* crosstalk!).
 
-## 9.4 Skew, Mode Conversion & Differential Buses (`EFE L9, L30–L31`)
+## 9.4 Skew, Mode Conversion & Differential Buses
 
 - **Length-mismatch skew:** $\Delta t = \Delta l / v_p \approx 6\,\text{ps/mm}$ on FR-4. Converts differential energy into radiated common-mode energy ($S_{dc21}$ / $S_{cd21}$). Match to a fraction of the protocol's rise time / UI—not a blind fixed mil rule.
-- **RS-485 (`EFE L30`):** $120\,\Omega$ twisted-pair differential bus; terminate **only at the two physical ends** ($120\,\Omega$ each $\implies 60\,\Omega$ DC bus load). Keep stubs short. Add fail-safe bias resistors (pull $A$ high, $B$ low) so idle/open bus stays in known logic-high state (or use fail-safe receivers).
-- **CAN / CAN FD (`EFE L31`):** $120\,\Omega$ nominal impedance, $120\,\Omega$ at each end; **split termination** (two $60\,\Omega$ resistors + $4.7\,\text{nF}$ to GND at midpoint) filters common-mode RF noise. Watch total loop delay (bit timing + transceiver + cable) vs arbitration window.
+- **RS-485:** $120\,\Omega$ twisted-pair differential bus; terminate **only at the two physical ends** ($120\,\Omega$ each $\implies 60\,\Omega$ DC bus load). Keep stubs short. Add fail-safe bias resistors (pull $A$ high, $B$ low) so idle/open bus stays in known logic-high state (or use fail-safe receivers).
+- **CAN / CAN FD:** $120\,\Omega$ nominal impedance, $120\,\Omega$ at each end; **split termination** (two $60\,\Omega$ resistors + $4.7\,\text{nF}$ to GND at midpoint) filters common-mode RF noise. Watch total loop delay (bit timing + transceiver + cable) vs arbitration window.
 
-## 9.5 Return Paths, Loop Inductance & Ground Bounce (`EFE L3, L8, L10, L17`)
+## 9.5 Return Paths, Loop Inductance & Ground Bounce
 
 **Fundamental high-frequency rule:** Current always follows the path of **lowest impedance**—NOT lowest resistance!
 - At **DC / audio** ($\omega L \ll R$): return current spreads out across the plane (least resistance).
@@ -901,10 +900,10 @@ When an aggressor edge travels down a coupled section of length $l$, mutual capa
 **Consequences:**
 - **Slot / split in reference plane:** Forces high-speed return current to detour around the slot, exploding loop inductance, creating a magnetic-loop slot antenna (radiates EMI), and spiking crosstalk to every trace crossing the slot.
 - **Layer transition via:** Always place a **return/stitching via** right next to any signal via jumping between different reference planes (or a decoupling cap if jumping between GND and PWR planes).
-- **Ground bounce:** $V_\text{bounce} = L_\text{loop}\dfrac{di}{dt}$. Even $5\,\text{nH}$ with $1\,\text{A}$ switching in $10\,\text{ns}$ gives $0.5\,\text{V}$ of ground bounce (`EFE L3`)!
-- **Kelvin (4-wire) sensing (`EFE L17`):** For milliohm current shunts, route separate high-impedance sense traces from the *inner edges* of the shunt pads directly to the differential amp so high load-current $I R_\text{trace}$ drops never enter the measurement.
+- **Ground bounce:** $V_\text{bounce} = L_\text{loop}\dfrac{di}{dt}$. Even $5\,\text{nH}$ with $1\,\text{A}$ switching in $10\,\text{ns}$ gives $0.5\,\text{V}$ of ground bounce!
+- **Kelvin (4-wire) sensing:** For milliohm current shunts, route separate high-impedance sense traces from the *inner edges* of the shunt pads directly to the differential amp so high load-current $I R_\text{trace}$ drops never enter the measurement.
 
-## 9.6 PDN Network Theory (`EFE L8`)
+## 9.6 PDN Network Theory
 
 - **Target impedance:** Maximum allowed PDN impedance from regulator bandwidth up to max load edge frequency:
   $$Z_\text{target} = \frac{\Delta V_\text{allowed}}{\Delta I_\text{step}}$$
@@ -915,13 +914,13 @@ When an aggressor edge travels down a coupled section of length $l$, mutual capa
   4. Adjacent PWR/GND **plane capacitance** ($C_\text{plane} = \varepsilon_0\varepsilon_r A/d$) + IC package/on-die cap (>100 MHz).
 - **Mounting inductance dominates:** A 0402 cap with long traces + far vias easily has 3–5 nH loop inductance—making it worse than a poorly chosen value mounted with tight pad-to-plane via pairs (0.3–0.6 nH)!
 
-## 9.7 Galvanic Isolation & Common-Mode Coupling (`EFE L10, L21`)
+## 9.7 Galvanic Isolation & Common-Mode Coupling
 
 An isolation barrier is NOT an open circuit at high $dV/dt$! Its parasitic barrier capacitance $C_b$ (typically $0.5$–$10\,\text{pF}$) turns fast switching edges into injected displacement current:
 
 $$i_\text{CM} = C_b \frac{dV_\text{CM}}{dt}$$
 
-*Example (`EFE L21`):* $3\,\text{pF}$ barrier under a $20\,\text{kV}/\mu\text{s}$ inverter edge drives $i_\text{CM} = 60\,\text{mA}$! That current must return through the isolated board's stray capacitance to earth ($C_\text{iso}$), creating massive ground bounce across the floating domain unless controlled by low-$C_b$ layout, chassis/Y-capacitor return paths, and high-CMTI isolators.
+*Example:* $3\,\text{pF}$ barrier under a $20\,\text{kV}/\mu\text{s}$ inverter edge drives $i_\text{CM} = 60\,\text{mA}$! That current must return through the isolated board's stray capacitance to earth ($C_\text{iso}$), creating massive ground bounce across the floating domain unless controlled by low-$C_b$ layout, chassis/Y-capacitor return paths, and high-CMTI isolators.
 
 ---
 
@@ -950,7 +949,7 @@ $$i_\text{CM} = C_b \frac{dV_\text{CM}}{dt}$$
 3. **Confusing `1m` with `1Meg` in ngspice** — `1m` is 0.001 Ω; always write `1Meg` for $10^6$.
 4. **Assuming inverting amp bandwidth = $\text{UGF}/|A_v|$** — it's $\text{UGF}/\text{Noise Gain} = \text{UGF}/(1+R_f/R_g)$.
 5. **Confusing phase lag with phase margin** (`AED L25`) — if open-loop inverting phase is $94.5^\circ$ at UGF, PM is $94.5^\circ$ (lag is $85.5^\circ$).
-6. **Ignoring RHP zero phase lag** (`AED L25`, `EFE L13`) — magnitude rises $+20\,\text{dB/dec}$ while phase *drops* $-90^\circ$.
+6. **Ignoring RHP zero phase lag** (`AED L25`) — magnitude rises $+20\,\text{dB/dec}$ while phase *drops* $-90^\circ$.
 7. **Forgetting MLCC DC bias derating & loop inductance** — a "10 µF" cap can act like 4 µF at 5 V and an inductor above 5 MHz.
 8. **Designing PCB lines by clock frequency instead of edge rate** — a 10 MHz SPI clock with 500 ps edges *needs* transmission-line care!
 9. **Running FFT on non-uniform ngspice transient data** — always resample uniformly before `rfft`.
@@ -965,14 +964,14 @@ $$i_\text{CM} = C_b \frac{dV_\text{CM}}{dt}$$
 | Transient / bounce / step | `.tran 10p 20n` | Set max timestep small vs rise time & stub delay |
 | Small-signal transfer & $Z_\text{in}/Z_\text{out}$ | `.tf v(out) vin` | Exact DC gain, input & output resistance |
 | Pole-zero extraction | `.pz v(out) 0 vin 0 vol pz` | Finds LHP/RHP poles and zeros directly |
-| Lossless transmission line | `T1 in 0 out 0 Z0=50 TD=0.6n` | Ideal delay + $Z_0$ (`EFE L4, L9`); no DC-open floating nodes (`1Meg` to GND if open stub) |
+| Lossless transmission line | `T1 in 0 out 0 Z0=50 TD=0.6n` | Ideal delay + $Z_0$; no DC-open floating nodes (`1Meg` to GND if open stub) |
 | Lossy transmission line (LTRA) | `O1 in 0 out 0 MYLINE` + `.model MYLINE LTRA(R=.. L=.. C=.. LEN=..)` | Includes uniform $R', L', C', G'$ loss |
 | Coupled inductors / transformer | `K1 L1 L2 0.99` | Coupling factor $k$; dot = first node of each `L` |
 | Mutual coupling in `L` | Positive `K` links first terminals | Check dot polarity before trusting flyback/CMC sims |
 
 ## 10.4 Diagnostic Self-Check Problems (with Answers)
 
-Test yourself before diving into `AED` or `EFE`:
+Test yourself before diving into `AED`:
 
 1. **Thévenin with dependent source:** A transistor has $g_m = 50\,\text{mS}$, $r_o = 20\,\text{k}\Omega$, and emitter/source resistor $R_S = 1\,\text{k}\Omega$ (ignore $I_B$). Find $R_\text{out}$ at the collector/drain.
 2. **ADC settling:** A 12-bit SAR ADC samples a source of $R_\text{th} = 10\,\text{k}\Omega$ through a $C_s = 12\,\text{pF}$ sampling cap. What minimum acquisition time gives $\le \frac{1}{2}\text{LSB}$ settling error?
@@ -1001,7 +1000,7 @@ Test yourself before diving into `AED` or `EFE`:
 
 # Part XI — Worked Sample Numericals & Practice Exercises (No Simulation)
 
-All problems below are designed to be solved purely with paper, pencil, and a scientific calculator—no SPICE required. Every numerical maps directly to a concept in Parts I–IX and the `AED`/`EFE` courses.
+All problems below are designed to be solved purely with paper, pencil, and a scientific calculator—no SPICE required. Every numerical maps directly to a concept in Parts I–IX and the `AED` course.
 
 ---
 
@@ -1079,7 +1078,7 @@ A common-emitter stage has $R_\text{sig} = 1\,\text{k}\Omega$, $r_\pi = 2.6\,\te
 
 ---
 
-### WN5 — Real Capacitor Impedance & Buck RMS Currents *(Part IV / `EFE L2, L8, L13`)*
+### WN5 — Real Capacitor Impedance & Buck RMS Currents *(Part IV)*
 
 **(a) Non-ideal MLCC:** A $100\,\text{nF}$ cap has $\text{ESR} = 30\,\text{m}\Omega$ and loop $\text{ESL} = 2\,\text{nH}$. Find $f_\text{SRF}$ and $|Z|, \angle Z$ at $1\,\text{MHz}$, $f_\text{SRF}$, and $100\,\text{MHz}$.
 
@@ -1098,7 +1097,7 @@ A common-emitter stage has $R_\text{sig} = 1\,\text{k}\Omega$, $r_\pi = 2.6\,\te
 
 ---
 
-### WN6 — Noise Budget & High-Side Shunt CMRR *(Part IV / `EFE L16–L17`)*
+### WN6 — Noise Budget & High-Side Shunt CMRR *(Part IV)*
 
 **(a) Total RMS noise:** A $10\,\text{k}\Omega$ sensor feeds an op-amp with voltage noise $e_{n,\text{op}} = 8\,\text{nV}/\sqrt{\text{Hz}}$ followed by a 1st-order $10\,\text{kHz}$ low-pass filter ($T = 300\,\text{K}$). Find total input-referred RMS noise.
 
@@ -1117,27 +1116,27 @@ A common-emitter stage has $R_\text{sig} = 1\,\text{k}\Omega$, $r_\pi = 2.6\,\te
 
 ### WN7 — Boost RHP Zero, Sampling Aliasing & Clock Knee *(Part V)*
 
-1. **Boost RHP zero (`EFE L13`):** $V_\text{in} = 5\,\text{V}$, $V_\text{out} = 12\,\text{V}$, $R_L = 24\,\Omega$, $L = 10\,\mu\text{H}$ (CCM).
+1. **Boost RHP zero:** $V_\text{in} = 5\,\text{V}$, $V_\text{out} = 12\,\text{V}$, $R_L = 24\,\Omega$, $L = 10\,\mu\text{H}$ (CCM).
    - $D = 1 - \dfrac{5}{12} = 0.5833$.
    - $f_\text{RHPZ} = \dfrac{R_L (1-D)^2}{2\pi L} = \dfrac{24(0.4167)^2}{2\pi\cdot 10^{-5}} = \mathbf{66.31\,\text{kHz}}$.
    - Keep control-loop crossover $\le f_\text{RHPZ}/4 \approx \mathbf{16.6\,\text{kHz}}$ to maintain phase margin.
-2. **Aliasing (`EFE L15`):** Sampling at $f_s = 10\,\text{kHz}$, where do tones at $8.2\,\text{kHz}$, $13.5\,\text{kHz}$, and $22\,\text{kHz}$ appear in $[0, 5\,\text{kHz}]$?
+2. **Aliasing:** Sampling at $f_s = 10\,\text{kHz}$, where do tones at $8.2\,\text{kHz}$, $13.5\,\text{kHz}$, and $22\,\text{kHz}$ appear in $[0, 5\,\text{kHz}]$?
    - $8.2\,\text{kHz}$: $|8.2 - 1(10)| = \mathbf{1.8\,\text{kHz}}$.
    - $13.5\,\text{kHz}$: $|13.5 - 1(10)| = \mathbf{3.5\,\text{kHz}}$.
    - $22\,\text{kHz}$: $|22 - 2(10)| = \mathbf{2.0\,\text{kHz}}$.
-3. **Edge bandwidth (`EFE L4`):** A digital clock has $t_r = 0.8\,\text{ns}$.
+3. **Edge bandwidth:** A digital clock has $t_r = 0.8\,\text{ns}$.
    - Trapezoidal knee: $f_\text{knee} = \dfrac{1}{\pi t_r} = \mathbf{398\,\text{MHz}}$ (single-pole $0.35/t_r = \mathbf{438\,\text{MHz}}$). Even if the clock is only $10\,\text{MHz}$, you must lay it out for $\sim 400\,\text{MHz}$!
 
 ---
 
 ### WN8 — Crystal Pulling Sensitivity & Input-Filter Damping *(Part VI)*
 
-**(a) Quartz crystal (`EFE L5`):** An $8\,\text{MHz}$ crystal has $C_m = 15\,\text{fF}$, $C_0 = 4\,\text{pF}$, and target $C_L = 18\,\text{pF}$. Find the frequency shift above $f_s$ and pulling sensitivity per pF.
+**(a) Quartz crystal:** An $8\,\text{MHz}$ crystal has $C_m = 15\,\text{fF}$, $C_0 = 4\,\text{pF}$, and target $C_L = 18\,\text{pF}$. Find the frequency shift above $f_s$ and pulling sensitivity per pF.
 
 - Fractional shift: $\dfrac{\Delta f}{f_s} \approx \dfrac{C_m}{2(C_0 + C_L)} = \dfrac{15\times 10^{-15}}{2(22\times 10^{-12})} = +340.9\,\text{ppm}$ (**$+2.73\,\text{kHz}$**).
 - Pulling sensitivity: $-\dfrac{C_m}{2(C_0 + C_L)^2} = -\dfrac{15\times 10^{-15}}{2(22\times 10^{-12})^2}\times 10^{-12} = \mathbf{-15.5\,\text{ppm/pF}}$. *(Being off by $4\,\text{pF}$ in stray/load cap shifts the clock by $62\,\text{ppm}$!)*
 
-**(b) Middlebrook input-filter damping (`EFE L13, L20`):** A $12\,\text{V}$ bus feeds a $24\,\text{W}$ buck converter ($\eta = 90\%$) through an input filter $L = 4.7\,\mu\text{H}$, $C = 10\,\mu\text{F}$. Size a shunt $R_d$-$C_d$ damper.
+**(b) Middlebrook input-filter damping:** A $12\,\text{V}$ bus feeds a $24\,\text{W}$ buck converter ($\eta = 90\%$) through an input filter $L = 4.7\,\mu\text{H}$, $C = 10\,\mu\text{F}$. Size a shunt $R_d$-$C_d$ damper.
 
 - $P_\text{in} = 24 / 0.9 = 26.67\,\text{W} \implies |R_\text{in,buck}| = \dfrac{V_\text{in}^2}{P_\text{in}} = \dfrac{144}{26.67} = \mathbf{5.40\,\Omega}$.
 - Filter impedance & corner: $Z_0 = \sqrt{4.7\mu / 10\mu} = \mathbf{0.686\,\Omega}$, $\quad f_0 = \mathbf{23.2\,\text{kHz}}$.
@@ -1194,7 +1193,7 @@ With $R_L = 50\,\Omega$ ($I_\text{out} = V_2/50$), $V_1 = A V_2 + B(V_2/50) = (2
 - At $t = 3t_d$ (load): $V_3^- = \Gamma_L V_2^+ = -0.170\,\text{V} \implies V_L = 4.252 - 0.170 = \mathbf{4.082\,\text{V}}$.
 - DC limit: $V_\infty = 5 \times \dfrac{100}{20+100} = \mathbf{4.167\,\text{V}}$. *(Notice the damped oscillation $4.762 \to 4.082 \to 4.167$!)*
 
-**(c) Open shunt stub (`EFE L9`):** An open $50\,\Omega$ stub with $t_d = 0.2\,\text{ns}$ branches off a $50\,\Omega$ main line. Find $f_\text{notch}$ and $|S_{21}|$ at $1\,\text{GHz}$.
+**(c) Open shunt stub:** An open $50\,\Omega$ stub with $t_d = 0.2\,\text{ns}$ branches off a $50\,\Omega$ main line. Find $f_\text{notch}$ and $|S_{21}|$ at $1\,\text{GHz}$.
 - First notch: $f_\text{notch} = \dfrac{1}{4(0.2\,\text{ns})} = \mathbf{1.25\,\text{GHz}}$.
 - At $1\,\text{GHz}$: $\beta l = 2\pi(1\text{G})(0.2\text{n}) = 1.2566\,\text{rad} \implies Z_s = -j50\cot(1.2566) = \mathbf{-j16.25\,\Omega}$.
 - $S_{21} = \dfrac{2(-j16.25)}{50 - j32.5} \implies |S_{21}| = \dfrac{32.5}{\sqrt{50^2 + 32.5^2}} = \mathbf{0.545}$ (**$-5.27\,\text{dB}$**!).
@@ -1211,7 +1210,7 @@ With $R_L = 50\,\Omega$ ($I_\text{out} = V_2/50$), $V_1 = A V_2 + B(V_2/50) = (2
    - $Z_\text{diff} = 2 Z_{0o} = \mathbf{80\,\Omega}$, $\quad Z_{cm} = Z_{0e}/2 = \mathbf{32.5\,\Omega}$. (Geometric single-ended $Z_0 = \sqrt{65\cdot 40} = \mathbf{51.0\,\Omega}$.)
 3. **Near-end crosstalk (NEXT):** Two long coupled traces have $L_m'/L' = 0.08$, $C_m'/C' = 0.06$, aggressor step $3.3\,\text{V}$.
    - $K_\text{NE} = \frac{1}{4}(0.08 + 0.06) = \mathbf{0.035}$ (**$-29.1\,\text{dB}$**), pulse amplitude $= 0.035 \times 3.3 = \mathbf{115.5\,\text{mV}}$.
-4. **Isolation barrier transient (`EFE L21`):** A digital isolator has $C_b = 2.5\,\text{pF}$ exposed to a $40\,\text{kV}/\mu\text{s}$ switch-node edge.
+4. **Isolation barrier transient:** A digital isolator has $C_b = 2.5\,\text{pF}$ exposed to a $40\,\text{kV}/\mu\text{s}$ switch-node edge.
    - Displacement current: $i_\text{CM} = C_b \dfrac{dV}{dt} = (2.5\times 10^{-12})(40\times 10^9) = \mathbf{100\,\text{mA}}$!
 
 ---
@@ -1329,4 +1328,4 @@ Solve on paper before checking the answer key below. **`E1`–`E20`** build core
 
 ---
 
-*Primary textbooks referenced across `AED` and `EFE`: Razavi, Fundamentals of Microelectronics & RF Microelectronics; Sedra & Smith, Microelectronic Circuits; Hajimiri, EE 44 Circuits & Systems; Johnson & Graham, High-Speed Digital Design; Bogatin, Signal and Power Integrity — Simplified; Pozar, Microwave Engineering.*
+*Primary textbooks referenced across `AED`: Razavi, Fundamentals of Microelectronics & RF Microelectronics; Sedra & Smith, Microelectronic Circuits; Hajimiri, EE 44 Circuits & Systems; Johnson & Graham, High-Speed Digital Design; Bogatin, Signal and Power Integrity — Simplified; Pozar, Microwave Engineering.*

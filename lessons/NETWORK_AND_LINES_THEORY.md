@@ -25,19 +25,19 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 ## Contents & Cross-Course Map
 
-| Part | Topic | Primary `AED` Lessons | Primary `EFE` Lessons |
-|---|---|---|---|
-| **I** | Circuit Laws, Topology, Nodal/Mesh, Dividers, $Y$-$\Delta$ | L1–L4, L9–L10, L22–L24, L31 | L1, L3, L16–L17 |
-| **II** | Network Theorems (Superposition, Thévenin/Norton, Test-Source, Max Power) | L5, L9–L10, L13–L19, L26, L31 | L1, L4, L15–L17, L19 |
-| **III** | Time-Domain Transients (1st/2nd-Order, Continuity, Kickback, OCT/TTC) | L1–L4, L20, L28, L32 | L2–L3, L6, L11, L14–L15, L18–L20 |
-| **IV** | AC Steady-State, Phasors, Real Passives, RMS Power, dB, Noise, CM/DM | L1–L3, L22–L24, L27, L29, L40 | L2, L7–L8, L12–L13, L15–L17 |
-| **V** | Laplace ($s$-Domain), Poles/Zeros, RHP Zero, Bode, Fourier/FFT, Aliasing | L1–L4, L20, L25, L28, L32–L33, L37 | L2, L7, L12–L13, L15–L16, L20 |
-| **VI** | Resonance, Anti-Resonance, Crystals, Filters, Bridges, Coupled Inductors, 3-Phase | L3, L26, L33, L35–L36, L38, L40–L42 | L5, L8, L13–L14, L16, L20, L22–L25 |
-| **VII** | Two-Port Networks ($Z/Y/h/ABCD/S$), Miller, Feedback, Loop Gain, Friis Noise | L10, L18–L21, L25, L28, L37–L40, L42 | L7, L9, L12–L13, L16 |
-| **VIII** | Transmission Lines, Telegrapher's, Lattice, Stubs, Smith Chart, Loss, Matching | L36, L40, L42 | L4, L9, L19–L20 |
-| **IX** | PCB Lines, Even/Odd Modes, Crosstalk, Differential Buses, Return Paths, PDN, Isolation | L24, L29 | L3–L4, L8–L10, L17, L19, L21, L30–L31 |
-| **X** | One-Page Formula Sheet, Traps, ngspice Directives & Diagnostic Numericals | All | All |
-| **XI** | Worked Sample Numericals (12) & Practice Exercises (40, Hand-Only) | All | All |
+| Part | Topic | Primary `AED` Lessons |
+|---|---|---|
+| **I** | Circuit Laws, Topology, Nodal/Mesh, Dividers, $Y$-$\Delta$ | L1–L4, L9–L10, L22–L24, L31 |
+| **II** | Network Theorems (Superposition, Thévenin/Norton, Test-Source, Max Power) | L5, L9–L10, L13–L19, L26, L31 |
+| **III** | Time-Domain Transients (1st/2nd-Order, Continuity, Kickback, OCT/TTC) | L1–L4, L20, L28, L32 |
+| **IV** | AC Steady-State, Phasors, Real Passives, RMS Power, dB, Noise, CM/DM | L1–L3, L22–L24, L27, L29, L40 |
+| **V** | Laplace ($s$-Domain), Poles/Zeros, RHP Zero, Bode, Fourier/FFT, Aliasing | L1–L4, L20, L25, L28, L32–L33, L37 |
+| **VI** | Resonance, Anti-Resonance, Crystals, Filters, Bridges, Coupled Inductors, 3-Phase | L3, L26, L33, L35–L36, L38, L40–L42 |
+| **VII** | Two-Port Networks ($Z/Y/h/ABCD/S$), Miller, Feedback, Loop Gain, Friis Noise | L10, L18–L21, L25, L28, L37–L40, L42 |
+| **VIII** | Transmission Lines, Telegrapher's, Lattice, Stubs, Smith Chart, Loss, Matching | L36, L40, L42 |
+| **IX** | PCB Lines, Even/Odd Modes, Crosstalk, Differential Buses, Return Paths, PDN, Isolation | L24, L29 |
+| **X** | One-Page Formula Sheet, Traps, ngspice Directives & Diagnostic Numericals | All |
+| **XI** | Worked Sample Numericals (12) & Practice Exercises (40, Hand-Only) | All |
 
 ### Conventions Used Throughout
 

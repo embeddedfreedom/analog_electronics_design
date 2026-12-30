@@ -4709,7 +4709,12 @@ done</pre>
             atlasList.innerHTML = items.map(l => {
                 const isOpen = openSet.has(l.n);
                 const waves = LESSON_GRAPHS[l.n] || [];
-                const view = activeView.get(l.n) || 'schem';
+                const hasSchem = l.plates.length > 0;
+                const hasWaves = waves.length > 0;
+                const hasMedia = hasSchem || hasWaves;
+                let view = activeView.get(l.n) || (hasSchem ? 'schem' : 'wave');
+                if (!hasSchem) view = 'wave';
+                if (!hasWaves) view = 'schem';
                 const badgeClass = l.track === 'systems' ? 'badge-copper' : (l.paths.includes('A') ? 'badge-emerald' : '');
                 return `
                 <article class="lesson-card ${isOpen ? 'open' : ''}" data-lesson="${l.n}">
@@ -4739,16 +4744,17 @@ done</pre>
                             `).join('')}
                         </div>
 
+                        ${hasMedia ? `
                         <div class="view-bar">
                             <div class="view-toggle" role="tablist" aria-label="Lesson ${l.n} media view">
-                                <button class="view-btn ${view === 'schem' ? 'active' : ''}" type="button" data-view-lesson="${l.n}" data-view="schem">Schematics (${l.plates.length})</button>
-                                <button class="view-btn wave-btn ${view === 'wave' ? 'active' : ''}" type="button" data-view-lesson="${l.n}" data-view="wave">Waveforms (${waves.length})</button>
+                                ${hasSchem ? `<button class="view-btn ${view === 'schem' ? 'active' : ''}" type="button" data-view-lesson="${l.n}" data-view="schem">Schematics (${l.plates.length})</button>` : ''}
+                                ${hasWaves ? `<button class="view-btn wave-btn ${view === 'wave' ? 'active' : ''}" type="button" data-view-lesson="${l.n}" data-view="wave">Waveforms (${waves.length})</button>` : ''}
                             </div>
                             <span class="body-section-label" style="margin:0;">Click any item to enlarge · Solid [L] / Dashed [R] on dual-axis scopes</span>
                         </div>
 
-                        <div class="view-panel" data-panel-lesson="${l.n}" data-panel="schem" ${view === 'schem' ? '' : 'hidden'}>
-                            ${l.plates.length ? `<div class="plate-grid">
+                        ${hasSchem ? `<div class="view-panel" data-panel-lesson="${l.n}" data-panel="schem" ${view === 'schem' ? '' : 'hidden'}>
+                            <div class="plate-grid">
                                 ${l.plates.map((p, idx) => `
                                     <div class="mini-plate">
                                         <div class="mini-plate-head">
@@ -4772,11 +4778,11 @@ done</pre>
                                         </div>
                                     </div>
                                 `).join('')}
-                            </div>` : `<div class="empty-state">No standalone schematic plate is provided for Lesson ${l.n}.${l.n === 14 ? ` Lesson 14 asks you to modify the <a href="netlist/lesson13_cs-amplifier-bss138.cir">Lesson 13 CS deck</a>; see the lesson notes.` : ' See the lesson notes.'}</div>`}
-                        </div>
+                            </div>
+                        </div>` : ''}
 
-                        <div class="view-panel" data-panel-lesson="${l.n}" data-panel="wave" ${view === 'wave' ? '' : 'hidden'}>
-                            ${waves.length ? `<div class="plate-grid">
+                        ${hasWaves ? `<div class="view-panel" data-panel-lesson="${l.n}" data-panel="wave" ${view === 'wave' ? '' : 'hidden'}>
+                            <div class="plate-grid">
                                 ${waves.map((w, idx) => `
                                     <div class="mini-plate scope-mini">
                                         <div class="mini-plate-head">
@@ -4799,8 +4805,9 @@ done</pre>
                                         </div>
                                     </div>
                                 `).join('')}
-                            </div>` : `<div class="empty-state">No waveform graph is provided for Lesson ${l.n}.${l.n === 14 ? ' Lesson 14 is a hand-analysis extension of the Lesson 13 circuit; no standalone netlist was written for it.' : ' See the lesson notes.'}</div>`}
-                        </div>
+                            </div>
+                        </div>` : ''}
+                        ` : `<div class="empty-state">No standalone schematic or waveform graph is provided for Lesson ${l.n}.${l.n === 14 ? ` Lesson 14 asks you to modify the <a href="netlist/lesson13_cs-amplifier-bss138.cir">Lesson 13 CS deck</a>; see the lesson notes.` : ' See the lesson notes.'}</div>`}
 
                         <div class="lesson-links">
                             <a class="file-chip primary" href="${lessonDoc(l.n)}">Lesson ${l.n} Notes (.md)</a>

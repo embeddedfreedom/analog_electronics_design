@@ -26,6 +26,44 @@ def norm(s: str) -> str:
     return s.replace("\u2212", "-").replace("\u2013", "-").strip()
 
 
+LICENSE_COMMENT_RE = re.compile(
+    r"^(?:"
+    r"Copyright\s+\(C\)|"
+    r"This program is free software|"
+    r"it under the terms of|"
+    r"the Free Software Foundation|"
+    r"\(at your option\)|"
+    r"This program is distributed in the hope|"
+    r"but WITHOUT ANY WARRANTY|"
+    r"MERCHANTABILITY or FITNESS|"
+    r"GNU General Public License|"
+    r"You should have received a copy|"
+    r"along with this program|"
+    r"of MERCHANTABILITY"
+    r")",
+    re.I,
+)
+
+
+def strip_license_header(txt: str) -> str:
+    """Drop a leading `*` comment copyright/GPL block from a deck."""
+    lines = txt.splitlines()
+    out = []
+    skipping = True
+    for line in lines:
+        if skipping:
+            s = line.strip()
+            if not s:
+                continue
+            if s.startswith("*"):
+                cand = s.lstrip("*").strip()
+                if not cand or LICENSE_COMMENT_RE.match(cand):
+                    continue
+            skipping = False
+        out.append(line)
+    return "\n".join(out).strip()
+
+
 def blocks(lines: list[str]):
     i = 0
     while i < len(lines):
@@ -46,10 +84,10 @@ def main() -> int:
     lines = MD.read_text().splitlines()
     files = {}
     for f in sorted(glob.glob(str(NET / "lesson*.cir"))):
-        txt = Path(f).read_text().strip()
+        txt = strip_license_header(Path(f).read_text().strip())
         first = txt.splitlines()[0] if txt else ""
         files[norm(first)] = (Path(f).name, txt)
-    opamp = (NET / "opamp.sub").read_text().strip()
+    opamp = strip_license_header((NET / "opamp.sub").read_text().strip())
 
     replacements = {}
     unmatched = []

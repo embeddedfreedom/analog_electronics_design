@@ -942,7 +942,7 @@ $$i_\text{CM} = C_b \frac{dV_\text{CM}}{dt}$$
 | **Coupled / Crosstalk** | $Z_\text{diff}=2Z_{0o}$; $Z_{cm}=Z_{0e}/2$; $K_\text{NE}=\frac{1}{4}(L_m'/L'+C_m'/C')$; $\Delta t=\Delta l/v_p$ |
 | **PDN / Isolation** | $Z_\text{target}=\Delta V/\Delta I$; $Z_\text{peak}\approx L_b/(C_c R_\text{tot})$; $V=L\,di/dt$; $i_\text{CM}=C_b\,dV/dt$ |
 
-## 10.2 Common Traps Across Both Courses
+## 10.2 Common Traps
 
 1. **Turning off dependent sources** in Superposition or Thévenin resistance — always keep them active!
 2. **Applying superposition to power** — add voltages/currents first, then square.

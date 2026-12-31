@@ -23,13 +23,13 @@ This plan covers the complete analog electronics course contained in three docum
 
 | Document | Lessons | Topics |
 |----------|---------|--------|
-| `LESSON1-17.md` | Lessons 1–17 | Linear basics (RC, RL, RLC), diodes, BJT fundamentals, MOSFET fundamentals, current mirrors, active loads, differential pairs |
-| `LESSON18-25.md` | Lessons 18–25 | BJT emitter follower, cascode, frequency response/Miller effect, differential pairs, op-amp characterization, behavioral op-amp macromodel |
-| `LESSON26-42.md` | Lessons 26–42 | Folded-cascode OTA, output stages, frequency response, op-amp characterization/macromodel, amplifier applications, integrators/differentiators, active filters, comparators, PLL, oscillators, mixers, LNAs, AM modulation, superheterodyne receiver |
+| `lessons/LESSON1-17.md` | Lessons 1–17 | Linear basics (RC, RL, RLC), diodes, BJT fundamentals, MOSFET fundamentals, current mirrors, active loads |
+| `lessons/LESSON18-25.md` | Lessons 18–25 | BJT emitter follower, BJT and MOS cascodes, frequency response/Miller effect, differential pairs, offset/mismatch/CMRR, two-stage CMOS op-amp |
+| `lessons/LESSON26-42.md` | Lessons 26–42 | Folded-cascode OTA, output stages, stability, op-amp characterization, behavioral macromodel, amplifier applications, integrators/differentiators, active filters, comparators, PLL, feedback, oscillators, mixers, LNA, AM modulation, superheterodyne receiver |
 
-**Total: 42 lessons** — approximately 4,900 pages of material across ~9,000 lines.
+**Total: 42 lessons** — ~9,700 lines across the three lesson documents (plus ~1,330 lines in `lessons/NETWORK_AND_LINES_THEORY.md`).
 
-All reference values in Lessons 26–42 were verified with **ngspice 36** at 27 °C. Lessons 1–25 were developed in earlier sessions.
+All **93 standalone netlists** across Lessons 1–42 were validated with **ngspice 36** at 27 °C (`python3 scripts/validate_netlists.py --all`). Lesson 14 has no standalone deck—it asks you to modify the Lesson 13 common-source netlist.
 
 ---
 
@@ -56,27 +56,32 @@ Each lesson follows the same 7-part structure:
 
 ---
 
-## Study Order and Tracks
+## Study Order and Paths
 
-### Track A: Sequential (Recommended for first pass)
+The repository README and `index.html` define two overall study paths:
 
-Work through lessons in numerical order: 1 → 42. Each lesson builds on the previous one. Do not skip lessons unless you already know the material cold.
+- **Path A — Core Analog (Lessons 1–34):** foundations, devices, amplifier core, and op-amp applications
+- **Path B — Complete + RF (Lessons 1–42):** everything in Path A plus PLL, feedback, oscillators, mixers, LNA, AM, and the superheterodyne receiver
 
-### Track B: Focused (If you have limited time)
+### Option 1: Sequential (Recommended for first pass)
 
-If you only need specific topics, follow these sub-tracks:
+Work through lessons in numerical order: 1 → 42 (or stop at 34 for Path A). Each lesson builds on the previous one. Do not skip lessons unless you already know the material cold.
 
-| Track | Lessons | Topic |
-|-------|---------|-------|
-| **Linear basics** | 1–4 | RC, RL, RLC, second-order systems |
-| **Diodes** | 5–7 | Diode I–V, rectifiers, clippers/clampers, Zener |
-| **BJT fundamentals** | 8–13 | BJT switch, bias, CE amplifier, small-signal |
-| **MOSFET fundamentals** | 14–18 | MOSFET I–V, bias, CS, CD/CG |
-| **Current mirrors & diff pairs** | 19–24 | Current mirrors, differential pairs, offset/mismatch/CMRR |
-| **Op-amp internals** | 25–30 | Two-stage op-amp, folded-cascode, output stages, frequency response, characterization, macromodel |
-| **Op-amp applications** | 31–33 | Inverting/non-inverting/difference amps, integrators/differentiators, active filters |
-| **Comparator/PLL/filter** | 34–38 | Comparators, PLL basics/design, feedback, oscillators |
-| **RF/Analog systems** | 39–42 | Mixers, LNA, AM modulation, superheterodyne |
+### Option 2: Focused Sub-Tracks (If you have limited time)
+
+If you only need specific topics, follow these sub-tracks aligned with the delivered lesson order:
+
+| Sub-Track | Lessons | Topic |
+|-----------|---------|-------|
+| **Foundations — Linear** | 1–4 | RC, RL, RLC, second-order systems |
+| **Foundations — Diodes** | 5–7 | Diode I–V, rectifiers, clippers/clampers, Zener |
+| **BJT fundamentals** | 8–10 | BJT switch, bias, small-signal CE amplifier |
+| **MOSFET fundamentals** | 11–15 | MOSFET I–V, bias, CS, degeneration/body effect, CD/CG |
+| **Current mirrors & active loads** | 16–17 | Simple/Wilson/cascode mirrors, active-loaded CS |
+| **Cascodes, Miller & diff pairs** | 18–24 | Emitter follower, BJT/MOS cascodes, CE frequency response/Miller, BJT/MOS diff pairs, offset/mismatch/CMRR |
+| **Op-amp core & macromodel** | 25–30 | Two-stage CMOS op-amp, folded-cascode OTA, output stages, stability, characterization, macromodel |
+| **Applications** | 31–34 | Inverting/non-inverting/difference amps, integrators/differentiators, active filters, comparators |
+| **Systems & RF** | 35–42 | PLL basics/design, feedback fundamentals, oscillators, mixers, LNA, AM modulation, superheterodyne |
 
 ---
 
@@ -87,12 +92,12 @@ These are estimates for doing each lesson properly (reading, predicting, simulat
 | Lesson | Estimated Time |
 |--------|---------------|
 | Lessons 1–17 | ~3–4 hours each |
-| Lessons 18–25 | ~2–3 hours each |
-| Lessons 26–33 | ~2–3 hours each |
-| Lessons 34–42 | ~2–3 hours each |
-| **Total estimated time** | **~60–80 hours** |
+| Lessons 18–24 | ~2–3 hours each |
+| Lessons 25–34 | ~2–3 hours each |
+| Lessons 35–42 | ~2–3 hours each |
+| **Total estimated time** | **~100–140 hours** |
 
-At 1–2 lessons per week, this is a **6–12 month** self-study course.
+At 2–4 hours per week, this is a **6–12 month** self-study course.
 
 ---
 
@@ -138,7 +143,7 @@ If you are rusty on any of these, spend a week reviewing before starting Lesson 
 | 13 | Common-Source | $g_m$, $r_o$, gain |
 | 14 | Source Degeneration | $R_S$, body effect |
 | 15 | Common-Drain/Common-Gate | CD/CG gain |
-| 16 | Current Mirrors | Basic, cascode |
+| 16 | Current Mirrors | Simple, Wilson, cascode |
 | 17 | Active Load | CS with active load |
 | 18 | BJT Emitter Follower | Voltage buffer |
 | 19 | BJT Cascode | Output resistance, base-current limit |
@@ -172,12 +177,12 @@ If you are rusty on any of these, spend a week reviewing before starting Lesson 
 
 | Phase | Lessons | Focus | Estimated Time |
 |-------|---------|-------|----------------|
-| **Foundation** | 1–7 | Linear circuits, diodes | 3–4 weeks |
-| **Transistors** | 8–17 | BJT/MOSFET, bias, small-signal, mirrors | 6–8 weeks |
-| **Op-Amp Core** | 18–30 | Two-stage OTA, folded-cascode, output stages, stability, macromodel | 6–8 weeks |
-| **Applications** | 31–33 | Amplifiers, integrators, filters | 4–6 weeks |
-| **Systems** | 34–42 | Comparators, PLL, oscillators, mixer, LNA, AM, superhet | 6–8 weeks |
-| **Total** | **42 lessons** | **Complete analog electronics course** | **~6–12 months** |
+| **Foundations** | 1–7 | Linear circuits, diodes | 3–4 weeks |
+| **Devices** | 8–17 | BJT/MOSFET, bias, small-signal, mirrors, active loads | 6–8 weeks |
+| **Amplifier Core** | 18–30 | EF, cascodes, Miller, diff pairs, two-stage op-amp, folded-cascode OTA, output stages, stability, characterization, macromodel | 6–8 weeks |
+| **Applications** | 31–34 | Amplifiers, integrators, filters, comparators | 3–4 weeks |
+| **Systems & RF** | 35–42 | PLL, feedback, oscillators, mixers, LNA, AM, superhet | 5–6 weeks |
+| **Total** | **42 lessons** | **Complete analog electronics course** | **~6–8 months** |
 
 ---
 

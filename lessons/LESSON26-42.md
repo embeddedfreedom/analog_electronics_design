@@ -4989,7 +4989,7 @@ If RC is too small: carrier ripple on output.
 - Detector output follows the envelope: 0 to 0.827 V, with a 1 kHz fundamental of 0.409 V and about 0.039 V of 2 kHz ripple
 - Diode forward drop (~0.7 V) causes distortion for small signals
 
-**AM modulator using transistor nonlinearity** (`l41_am_transistor`): The corrected netlist biases Q1 as a common-emitter stage with the carrier (5 mV, 1 MHz) and modulating signal (10 mV, 1 kHz) coupled into the base. The exponential base-emitter characteristic generates sum and difference sidebands; the simulated output is 4.21–4.38 V with a 4.08 mV carrier component at 1 MHz and ≈0.7 mV sidebands at 999/1001 kHz.
+**AM modulator using transistor nonlinearity** (`l41_am_transistor`): Biases Q1 as a common-emitter stage with the carrier (5 mV, 1 MHz) and modulating signal (10 mV, 1 kHz) resistively summed (`RS1`, `RS2` = 1 kΩ) into the base so the two sources do not short each other out at RF. The exponential base-emitter characteristic generates sum and difference sidebands; the simulated output is 4.22–4.38 V with a 19.9 mV carrier component at 1 MHz and ≈2.29 mV sidebands at 999/1001 kHz (`m ≈ 22.9%`). Because there is no output bandpass/LC tank, the 1 kHz baseband (`58.0 mV`) also passes through to `out` — add a tuned LC load at 1 MHz to isolate the clean AM envelope.
 
 ---
 
@@ -5035,8 +5035,10 @@ VCAR carrier 0 SIN(0 5m 1meg)
 VMOD mod_in 0 SIN(0 10m 1k)
 RB1 vcc base 100k
 RB2 base 0 15k
-C1 carrier base 100n
-C2 mod_in base 1u
+C1 carrier c1_n 100n
+RS1 c1_n base 1k
+C2 mod_in c2_n 1u
+RS2 c2_n base 1k
 Q1 out base 0 QN3904
 RC out vcc 1k
 RL out 0 10k

@@ -21,8 +21,10 @@ VCAR carrier 0 SIN(0 5m 1meg)
 VMOD mod_in 0 SIN(0 10m 1k)
 RB1 vcc base 100k
 RB2 base 0 15k
-C1 carrier base 100n
-C2 mod_in base 1u
+C1 carrier c1_n 100n
+RS1 c1_n base 1k
+C2 mod_in c2_n 1u
+RS2 c2_n base 1k
 Q1 out base 0 QN3904
 RC out vcc 1k
 RL out 0 10k
